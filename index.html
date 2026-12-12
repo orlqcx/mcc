@@ -1,0 +1,3829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Daily Nest — A cozy, customizable pastel habit tracker, animated hydration tracker, semester study companion, Fitbit-ready step counter, and Google Calendar hub with cloud sync.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="mcc">
+<meta name="theme-color" content="#fdf3f0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>mcc</title>
+<style>
+:root {
+  --bg: #fdf3f0;
+  --bg-soft: #f9e8e3;
+  --card: #ffffff;
+  --card-elev: #fffaf8;
+  --ink: #473744;
+  --mute: #8e7b89;
+  --pink: #f7b6c8;
+  --pink-soft: #fde7ee;
+  --mint: #b2e2cb;
+  --mint-deep: #489f79;
+  --sky: #b4d5f5;
+  --sky-deep: #4c8fd6;
+  --butter: #f9e2a6;
+  --accent: #e47397;
+  --accent-deep: #c9587d;
+  --accent-soft: #fce6ed;
+  --line: #f1dce4;
+  --shadow: rgba(154, 114, 130, 0.14);
+  --water-top: #79c7ff;
+  --water-mid: #4eaef7;
+  --water-bot: #3794e0;
+  --radius: 22px;
+  --radius-sm: 14px;
+  color-scheme: light;
+}
+
+/* Pastel Theme Variants */
+:root[data-palette="matcha"] {
+  --bg: #f5f7f0;
+  --bg-soft: #ebf0e2;
+  --card: #ffffff;
+  --card-elev: #fbfcf8;
+  --ink: #344133;
+  --mute: #768574;
+  --pink: #c7dfb9;
+  --pink-soft: #eaf4e4;
+  --mint: #a8d9ba;
+  --mint-deep: #3d8c5f;
+  --sky: #f3d7a5;
+  --sky-deep: #c28836;
+  --accent: #689e64;
+  --accent-deep: #4f804c;
+  --accent-soft: #e6f2e4;
+  --line: #dfe7d7;
+  --shadow: rgba(93, 120, 88, 0.14);
+}
+:root[data-palette="sky"] {
+  --bg: #f1f6fc;
+  --bg-soft: #e4eef9;
+  --card: #ffffff;
+  --card-elev: #f8fbff;
+  --ink: #323f54;
+  --mute: #74849c;
+  --pink: #bfd8f8;
+  --pink-soft: #e8f1fd;
+  --mint: #b2e4d8;
+  --mint-deep: #3f9987;
+  --sky: #d7c7f8;
+  --sky-deep: #7a64c7;
+  --accent: #5d8fe0;
+  --accent-deep: #4472c2;
+  --accent-soft: #e4eefc;
+  --line: #d9e5f5;
+  --shadow: rgba(88, 116, 160, 0.14);
+}
+:root[data-palette="lavender"] {
+  --bg: #f6f2fb;
+  --bg-soft: #ece4f7;
+  --card: #ffffff;
+  --card-elev: #fbf9fe;
+  --ink: #3e344c;
+  --mute: #827594;
+  --pink: #d9c3f3;
+  --pink-soft: #efe7fb;
+  --mint: #b7e3d4;
+  --mint-deep: #45967c;
+  --sky: #f3c4da;
+  --sky-deep: #c66796;
+  --accent: #956fd4;
+  --accent-deep: #7852ba;
+  --accent-soft: #eee6fb;
+  --line: #e4daf2;
+  --shadow: rgba(120, 96, 158, 0.14);
+}
+:root[data-palette="peach"] {
+  --bg: #fdf5ee;
+  --bg-soft: #f9eadc;
+  --card: #ffffff;
+  --card-elev: #fffbf7;
+  --ink: #4a3931;
+  --mute: #927d73;
+  --pink: #f8c6a6;
+  --pink-soft: #feefe4;
+  --mint: #bce0c3;
+  --mint-deep: #4c965c;
+  --sky: #bdd8f2;
+  --sky-deep: #4d88c4;
+  --accent: #e5835c;
+  --accent-deep: #c96842;
+  --accent-soft: #fdece3;
+  --line: #f2dfd0;
+  --shadow: rgba(162, 118, 92, 0.14);
+}
+
+/* Cozy Dark Mode */
+:root[data-theme="dark"] {
+  --bg: #201a23;
+  --bg-soft: #2a222e;
+  --card: #2c2431;
+  --card-elev: #342b3a;
+  --ink: #f4e8f0;
+  --mute: #b29fad;
+  --pink: #7c445c;
+  --pink-soft: #3d2834;
+  --mint: #437e67;
+  --mint-deep: #75cba9;
+  --sky: #466996;
+  --sky-deep: #86bdf5;
+  --butter: #7e6b3d;
+  --accent: #ef8aad;
+  --accent-deep: #f5a6c1;
+  --accent-soft: #432b39;
+  --line: #413647;
+  --shadow: rgba(0, 0, 0, 0.35);
+  --water-top: #5eb8fa;
+  --water-mid: #3a97e3;
+  --water-bot: #2774ba;
+  color-scheme: dark;
+}
+:root[data-theme="dark"][data-palette="matcha"] {
+  --bg: #1b211b; --bg-soft: #232b23; --card: #262f26; --card-elev: #2e382e;
+  --ink: #e8f0e6; --mute: #9eae9c; --line: #394638; --accent: #569152; --accent-deep: #3f703c; --accent-soft: #2f3f2e;
+}
+:root[data-theme="dark"][data-palette="sky"] {
+  --bg: #181f2a; --bg-soft: #202938; --card: #232d3d; --card-elev: #2b374a;
+  --ink: #e7effa; --mute: #97a8c2; --line: #36455c; --accent: #7aa8f0; --accent-soft: #2a3952;
+}
+:root[data-theme="dark"][data-palette="lavender"] {
+  --bg: #1e1a27; --bg-soft: #272233; --card: #2a2438; --card-elev: #332c43;
+  --ink: #eee8f7; --mute: #a89dbc; --line: #403752; --accent: #b08ee8; --accent-soft: #382e4d;
+}
+:root[data-theme="dark"][data-palette="peach"] {
+  --bg: #231c18; --bg-soft: #2d241f; --card: #302621; --card-elev: #3a2f29;
+  --ink: #f5ebe4; --mute: #b5a196; --line: #493b33; --accent: #ee9774; --accent-soft: #443129;
+}
+
+* { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* App Shell */
+.app {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 16px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Cozy Banner (Optional Custom PNG/Cover) */
+.cover-banner {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid var(--line);
+  background: linear-gradient(135deg, var(--pink-soft), var(--card));
+  height: 128px;
+  display: none;
+  box-shadow: 0 5px 0 var(--line);
+}
+.cover-banner.visible { display: block; }
+.cover-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cover-banner .cover-actions {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: 0 5px 0 var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.mascot-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  border: 2px dashed var(--line);
+  background: var(--accent-soft);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+  position: relative;
+}
+.mascot-btn:hover { transform: scale(1.06) rotate(-2deg); border-color: var(--accent); }
+.mascot-btn img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.mascot-btn .emoji-mascot { font-size: 30px; line-height: 1; }
+.brand-text { min-width: 0; }
+.brand-text h1 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brand-text p {
+  margin: 2px 0 0;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* Sticker shelf in header */
+.sticker-shelf {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.desk-sticker {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  position: relative;
+  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1);
+}
+.desk-sticker:hover { transform: scale(1.16) rotate(4deg); }
+.desk-sticker img { width: 100%; height: 100%; object-fit: contain; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Buttons & Inputs */
+button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--pink-soft);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  font-size: 13.5px;
+}
+button:hover { background: var(--pink); }
+button:active { transform: translateY(1.5px) scale(0.98); }
+button.primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--accent-deep);
+}
+button.primary:hover { filter: brightness(1.04); background: var(--accent); }
+button.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-deep); }
+button.ghost {
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--ink);
+}
+button.ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
+button.icon-btn {
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+}
+button.icon-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+button.sm { padding: 5px 10px; font-size: 12.5px; border-radius: 10px; }
+button.danger { background: #fde4e8; color: #b83853; }
+:root[data-theme="dark"] button.danger { background: #4a232d; color: #ff9cb0; }
+
+input[type="text"],
+input[type="number"],
+input[type="url"],
+input[type="password"],
+select,
+textarea {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  min-width: 0;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+textarea { resize: vertical; width: 100%; }
+
+/* Cards & Grid Layout */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+  align-items: start;
+}
+.grid-even {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 780px) {
+  .grid-2, .grid-even { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 18px;
+  border: 2px solid var(--line);
+  box-shadow: 0 6px 0 var(--line);
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+:root[data-theme="dark"] .badge { color: var(--accent); }
+.mute { color: var(--mute); font-size: 13px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* Google Calendar Mini Widget */
+.gcal-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.gcal-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.cal-leaf {
+  width: 52px;
+  height: 54px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  background: var(--card-elev);
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 var(--line);
+}
+.cal-leaf-top {
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 0;
+}
+.cal-leaf-num {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+.gcal-embed-wrap {
+  margin-top: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  background: var(--bg);
+}
+.gcal-embed-wrap iframe {
+  width: 100%;
+  height: 320px;
+  border: 0;
+  display: block;
+}
+
+/* Weekly Overview + Day Zoom Bar */
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.day-pill {
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  position: relative;
+}
+.day-pill:hover { transform: translateY(-2px); border-color: var(--accent); }
+.day-pill.selected {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--accent-deep);
+  transform: translateY(-2px);
+}
+.day-pill.selected .day-wd,
+.day-pill.selected .day-ring-txt { color: rgba(255,255,255,0.92); }
+.day-pill.is-today:not(.selected) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.day-wd {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--mute);
+  letter-spacing: 0.04em;
+}
+.day-num {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.day-dots {
+  display: flex;
+  gap: 3px;
+  height: 7px;
+  align-items: center;
+}
+.day-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0.25;
+  background: currentColor;
+}
+.day-dot.on-water { opacity: 1; background: #48aef7; }
+.day-dot.on-steps { opacity: 1; background: #48b382; }
+.day-dot.on-study { opacity: 1; background: #f2a84b; }
+.day-pill.selected .day-dot.on-water { background: #d4f0ff; }
+.day-pill.selected .day-dot.on-steps { background: #c5f7df; }
+.day-pill.selected .day-dot.on-study { background: #ffe8b8; }
+
+.day-ring-txt {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+/* Weekly Habit Matrix */
+.matrix-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+  border-top: 2px dashed var(--line);
+  padding-top: 12px;
+}
+.matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  min-width: 440px;
+}
+.matrix-table th {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mute);
+  text-transform: uppercase;
+  padding: 2px 4px 6px;
+  text-align: center;
+}
+.matrix-table th:first-child { text-align: left; }
+.matrix-table td {
+  padding: 4px;
+  text-align: center;
+  vertical-align: middle;
+}
+.matrix-table td:first-child {
+  text-align: left;
+  font-weight: 700;
+  font-size: 13px;
+  max-width: 170px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m-cell-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 9px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  font-size: 13px;
+  margin: 0 auto;
+}
+.m-cell-btn.done {
+  border-color: transparent;
+  color: #fff;
+}
+.m-cell-btn.offday {
+  opacity: 0.35;
+  border-style: dotted;
+}
+.m-cell-btn.col-selected {
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* Daily Focus Habit List */
+.focus-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  flex-wrap: wrap;
+}
+.progress-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  overflow: hidden;
+  margin: 8px 0 12px;
+}
+.progress-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--pink));
+  transition: width 0.45s cubic-bezier(.22,1,.36,1);
+}
+.progress-bar.mint > i {
+  background: linear-gradient(90deg, var(--mint-deep), var(--mint));
+}
+
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.habit-item {
+  border: 2px solid var(--line);
+  background: var(--card-elev);
+  border-radius: 16px;
+  padding: 10px 12px;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+.habit-item.completed {
+  background: var(--bg-soft);
+  border-color: var(--mint);
+}
+.habit-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.habit-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  border: 2px solid var(--accent);
+  background: var(--card);
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 14px;
+  color: #fff;
+}
+.habit-check.checked {
+  background: var(--accent);
+  animation: popCheck 0.28s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popCheck {
+  0% { transform: scale(0.75); }
+  60% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+.item-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  font-size: 18px;
+}
+.item-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+}
+.habit-info {
+  flex: 1;
+  min-width: 0;
+}
+.habit-name {
+  font-weight: 800;
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.habit-item.completed .habit-name span.h-title {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+.habit-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.tag-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--mute);
+}
+.streak-pill {
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+:root[data-theme="dark"] .streak-pill { color: var(--accent); }
+.habit-note-preview {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--card);
+  border-left: 3px solid var(--accent);
+  padding: 4px 8px;
+  border-radius: 6px;
+  opacity: 0.9;
+}
+.habit-detail-drawer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 2px;
+}
+.qty-controls button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--card);
+}
+.qty-controls span {
+  min-width: 48px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animated Water / Hydration Tracker */
+.water-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 6px 0 12px;
+  position: relative;
+}
+.tumbler-wrap {
+  position: relative;
+  width: 136px;
+  height: 184px;
+  flex-shrink: 0;
+}
+.tumbler-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(74, 165, 240, 0.18));
+}
+#waterLevelGroup {
+  transition: transform 0.72s cubic-bezier(.22, 1.15, .36, 1);
+}
+.wave-1 {
+  animation: waveSlide1 3.6s linear infinite;
+}
+.wave-2 {
+  animation: waveSlide2 5.2s linear infinite;
+}
+@keyframes waveSlide1 {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-120px); }
+}
+@keyframes waveSlide2 {
+  0% { transform: translateX(-120px); }
+  100% { transform: translateX(0); }
+}
+.pour-stream {
+  opacity: 0;
+  transform-origin: top center;
+}
+.tumbler-wrap.pouring .pour-stream {
+  animation: pourAnim 0.68s ease-out forwards;
+}
+@keyframes pourAnim {
+  0% { opacity: 0; transform: scaleY(0.1); }
+  18% { opacity: 0.95; transform: scaleY(1); }
+  78% { opacity: 0.9; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(0.4); }
+}
+.tumbler-wrap.pouring .tumbler-svg {
+  animation: cupWobble 0.55s ease;
+}
+@keyframes cupWobble {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-1.8deg) scale(1.02); }
+  60% { transform: rotate(1.4deg) scale(0.99); }
+}
+.splash-bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+  animation: bubbleRise 0.95s ease-out forwards;
+}
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(0.4); opacity: 0.9; }
+  100% { transform: translateY(-68px) scale(1.15); opacity: 0; }
+}
+.float-ml {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  transform: translateX(-50%);
+  font-weight: 900;
+  font-size: 16px;
+  color: var(--sky-deep);
+  background: var(--card);
+  border: 2px solid var(--sky);
+  padding: 2px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: floatUpMl 1s cubic-bezier(.22,1,.36,1) forwards;
+  z-index: 5;
+}
+@keyframes floatUpMl {
+  0% { opacity: 0; transform: translate(-50%, 14px) scale(0.75); }
+  25% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+  100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+}
+.sparkle-burst {
+  position: absolute;
+  font-size: 18px;
+  pointer-events: none;
+  animation: sparklePop 1.05s ease-out forwards;
+}
+@keyframes sparklePop {
+  0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.15); opacity: 0; }
+}
+
+.water-stats {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.water-big {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.drink-chips {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.drink-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  color: var(--mute);
+}
+.drink-chip.active {
+  background: var(--sky);
+  color: var(--ink);
+  border-color: var(--sky-deep);
+}
+.pour-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.pour-btn {
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 4px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+.pour-btn:hover {
+  border-color: var(--sky-deep);
+  background: rgba(121, 199, 255, 0.16);
+}
+.pour-btn strong { font-size: 13.5px; }
+.pour-btn span { font-size: 11px; color: var(--mute); font-weight: 600; }
+
+.custom-pour-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 7px 10px;
+}
+.custom-pour-bar input[type="range"] {
+  flex: 1;
+  accent-color: var(--sky-deep);
+  cursor: pointer;
+}
+.sip-log {
+  margin-top: 10px;
+  max-height: 132px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+/* Study Timer & Semesters */
+.class-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.class-chip {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.class-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.class-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.class-mini-img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+.timer-box {
+  background: var(--bg-soft);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.timer-readout {
+  font-size: 44px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  margin: 6px 0 12px;
+}
+.mode-tabs {
+  display: inline-flex;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.mode-tabs button {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+  background: transparent;
+}
+.mode-tabs button.active {
+  background: var(--accent);
+  color: #fff;
+}
+.study-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+.study-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.study-row-bar {
+  flex: 1;
+  height: 10px;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.study-row-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+/* Steps & Weekly Charts */
+.steps-hero {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.steps-num {
+  font-size: 34px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.mini-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 108px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--line);
+}
+.mini-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 3px;
+  cursor: pointer;
+}
+.mini-col span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.mini-col b {
+  display: block;
+  width: 100%;
+  max-width: 34px;
+  min-height: 5px;
+  border-radius: 7px 7px 4px 4px;
+  background: var(--mint);
+  transition: height 0.35s ease, background 0.2s ease;
+}
+.mini-col.selected b { background: var(--accent); }
+.mini-col.study-bar b { background: var(--sky); }
+.mini-col.study-bar.selected b { background: var(--accent); }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 20, 32, 0.48);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.22);
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 20px;
+  animation: modalIn 0.2s cubic-bezier(.22,1,.36,1);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.modal-head h3 { margin: 0; font-size: 19px; }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.field label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.swatch-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.swatch.active {
+  border-color: var(--ink);
+  transform: scale(1.12);
+}
+.weekday-picker {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.weekday-picker button {
+  padding: 7px 2px;
+  font-size: 12px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+}
+.weekday-picker button.on {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent-deep);
+}
+.upload-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 2px dashed var(--line);
+  background: var(--bg);
+  flex-wrap: wrap;
+}
+.upload-preview {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.upload-preview img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+.emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.emoji-opt {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 18px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+}
+.emoji-opt:hover { border-color: var(--accent); }
+
+.sync-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.sync-tabs button {
+  flex: 1;
+  min-width: 110px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+}
+.sync-tabs button.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+:root[data-theme="dark"] .sync-tabs button.active { color: var(--accent); }
+
+.callout {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.code-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 9px;
+  overflow-x: auto;
+  white-space: pre;
+  margin: 8px 0;
+}
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: var(--card);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 200;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.hidden { display: none !important; }
+@media (max-width: 600px) {
+  .topbar { padding: 12px 14px; gap: 10px; }
+  .brand { flex: 1 1 100%; }
+  .top-actions { width: 100%; justify-content: flex-end; }
+  .habit-main { flex-wrap: wrap; row-gap: 8px; }
+  .habit-info { flex: 1 1 calc(100% - 88px); }
+  .habit-main > .qty-controls,
+  .habit-main > button[data-act="focus-water"] { margin-left: 36px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Optional Custom PNG Cover Banner -->
+  <div class="cover-banner" id="coverBanner">
+    <img id="coverImg" alt="Custom cover banner">
+    <div class="cover-actions">
+      <button class="sm ghost" data-act="open-theme">Change Banner</button>
+    </div>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <button class="mascot-btn" id="mascotBtn" data-act="open-theme" title="Customize mascot PNG & theme" aria-label="Customize mascot PNG and theme"></button>
+      <div class="brand-text">
+        <h1 id="nestTitle">mcc</h1>
+        <p id="nestSubtitle"></p>
+      </div>
+    </div>
+    <div class="sticker-shelf" id="stickerShelf"></div>
+    <div class="top-actions">
+      <button class="ghost sm" id="syncStatusBtn" data-act="open-sync">☁️ Cloud Sync</button>
+      <button class="icon-btn" id="themeBtn" data-act="open-theme" title="Customize PNGs & Theme" aria-label="Customize PNGs and Theme">🎨</button>
+      <button class="icon-btn" id="darkBtn" data-act="toggle-dark" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
+    </div>
+  </header>
+
+  <!-- Google Calendar Mini Widget -->
+  <section class="card" id="gcalCard"></section>
+
+  <!-- Weekly Overview + Zoom-in Strip -->
+  <section class="card" id="weekCard"></section>
+
+  <!-- Daily Focus Habits + Animated Hydration Tracker -->
+  <div class="grid-2">
+    <section class="card" id="habitsCard"></section>
+    <section class="card" id="waterCard"></section>
+  </div>
+
+  <!-- Semester Study Tracker + Fitbit-Ready Steps Tracker -->
+  <div class="grid-even">
+    <section class="card" id="studyCard"></section>
+    <section class="card" id="stepsCard"></section>
+  </div>
+</div>
+
+<!-- Universal Modal Container -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- Toast Feedback -->
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'dailynest.v2';
+  const PALETTE_COLORS = ['#e47397', '#689e64', '#5d8fe0', '#956fd4', '#e5835c', '#45a3a3', '#d99b38', '#d46b8e'];
+  const EMOJI_PRESETS = ['🌱','💧','📖','🧘','🏃','💊','🍵','✨','🎨','💻','📐','📊','🧪','📝','🎧','🌙','🍎','🪴','🍓','🐱','☁️','🎀'];
+  const DRINK_TYPES = [
+    { id: 'Water', icon: '💧', tint: ['#79c7ff','#4eaef7','#3794e0'] },
+    { id: 'Matcha', icon: '🍵', tint: ['#b5df9c','#82ba6a','#5f9648'] },
+    { id: 'Tea', icon: '🫖', tint: ['#f2c98a','#dc9d52','#bc7c34'] },
+    { id: 'Electrolytes', icon: '⚡', tint: ['#a9e3da','#64c7ba','#3da396'] },
+    { id: 'Sparkling', icon: '🫧', tint: ['#c4e4ff','#8ec8fa','#5aa6ea'] }
+  ];
+  const WEEKDAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const WEEKDAY_SHORT = ['M','T','W','T','F','S','S'];
+
+  // Local-safe date helpers (never shift across UTC boundaries)
+  const pad2 = n => String(n).padStart(2, '0');
+  function toKey(d) {
+    const dt = d instanceof Date ? d : new Date(d);
+    return `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`;
+  }
+  function parseKey(k) {
+    const [y, m, d] = k.split('-').map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0);
+  }
+  function addDays(k, delta) {
+    const dt = parseKey(k);
+    dt.setDate(dt.getDate() + delta);
+    return toKey(dt);
+  }
+  // Monday = 0 ... Sunday = 6
+  function weekdayIdx(k) {
+    const d = parseKey(k).getDay();
+    return (d + 6) % 7;
+  }
+  function getWeekStart(k) {
+    return addDays(k, -weekdayIdx(k));
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  }
+  function fmtTimer(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+  }
+  function fmtTimeShort(ts) {
+    return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  // Resize uploaded PNG/JPG preserving transparency so custom PNGs sync fast
+  function compressImageFile(file, maxSize = 240) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read file'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file'));
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            const scale = Math.min(maxSize / width, maxSize / height);
+            width = Math.max(1, Math.round(width * scale));
+            height = Math.max(1, Math.round(height * scale));
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          const isPngLike = file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif';
+          resolve(canvas.toDataURL(isPngLike ? 'image/png' : 'image/jpeg', 0.86));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function defaultState() {
+    const today = toKey(new Date());
+    const yest = addDays(today, -1);
+    const twoAgo = addDays(today, -2);
+    return {
+      version: 2,
+      updatedAt: Date.now(),
+      profile: {
+        title: 'mcc',
+        subtitle: '',
+        palette: 'blush',
+        darkMode: false,
+        mascotEmoji: '🌱',
+        mascotPng: '',
+        coverPng: '',
+        stickers: [] // [{id, png, label}]
+      },
+      gcal: {
+        accountIdx: 0,
+        defaultView: 'day',
+        embedUrl: '',
+        showEmbed: false,
+        quickNotes: {} // { [dateKey]: [ {id, time, text} ] }
+      },
+      waterGoal: 2400,
+      stepGoal: 8000,
+      fitbit: {
+        clientId: '',
+        accessToken: '',
+        tokenExpiresAt: 0,
+        lastSync: 0,
+        userName: ''
+      },
+      sync: {
+        mode: 'local', // 'local' | 'supabase' | 'gist'
+        supabaseUrl: '',
+        supabaseKey: '',
+        syncId: 'my-daily-nest',
+        gistToken: '',
+        gistId: '',
+        lastSyncedAt: 0
+      },
+      activeSemesterId: 'sem-fall-2026',
+      semesters: [
+        {
+          id: 'sem-fall-2026',
+          name: 'Fall 2026',
+          classes: [
+            { id: 'cls-1', name: 'Linear Algebra', code: 'MATH 240', color: '#e47397', emoji: '📐', png: '', weeklyGoalMin: 240 },
+            { id: 'cls-2', name: 'Statistics', code: 'STAT 201', color: '#5d8fe0', emoji: '📊', png: '', weeklyGoalMin: 180 },
+            { id: 'cls-3', name: 'Computer Science', code: 'CS 162', color: '#689e64', emoji: '💻', png: '', weeklyGoalMin: 300 }
+          ]
+        }
+      ],
+      selectedClassId: 'cls-1',
+      timerMode: 'stopwatch', // 'stopwatch' | 'pomodoro'
+      pomoMinutes: 25,
+      runningTimer: null, // { classId, startedAt, mode, targetSec }
+      habits: [
+        {
+          id: 'hab-water',
+          name: 'Stay Hydrated',
+          type: 'water',
+          emoji: '💧',
+          png: '',
+          color: '#4eaef7',
+          days: [0,1,2,3,4,5,6],
+          target: 2400,
+          unit: 'ml',
+          noteHint: 'How did your hydration feel today?',
+          archived: false
+        },
+        {
+          id: 'hab-stretch',
+          name: 'Morning Stretch',
+          type: 'check',
+          emoji: '🧘',
+          png: '',
+          color: '#e47397',
+          days: [0,1,2,3,4,5,6],
+          target: 1,
+          unit: 'session',
+          noteHint: 'Which routine or stretches did you do?',
+          archived: false
+        },
+        {
+          id: 'hab-read',
+          name: 'Read',
+          type: 'count',
+          emoji: '📖',
+          png: '',
+          color: '#956fd4',
+          days: [0,1,2,3,4,5,6],
+          target: 15,
+          unit: 'pages',
+          noteHint: 'Book title & favorite quote...',
+          archived: false
+        },
+        {
+          id: 'hab-review',
+          name: 'Review Class Notes',
+          type: 'check',
+          emoji: '📝',
+          png: '',
+          color: '#689e64',
+          days: [0,1,2,3,4],
+          target: 1,
+          unit: 'session',
+          noteHint: 'Topics reviewed or questions for office hours',
+          archived: false
+        }
+      ],
+      days: {
+        [twoAgo]: {
+          updatedAt: Date.now() - 172800000,
+          habits: { 'hab-water': { done: true }, 'hab-stretch': { done: true, note: '10 min shoulder & back flow' }, 'hab-read': { value: 20, done: true } },
+          water: [{ id: 'w1', ml: 500, drink: 'Water', ts: Date.now() - 172000000 }, { id: 'w2', ml: 700, drink: 'Water', ts: Date.now() - 165000000 }, { id: 'w3', ml: 500, drink: 'Matcha', ts: Date.now() - 158000000 }, { id: 'w4', ml: 700, drink: 'Water', ts: Date.now() - 150000000 }],
+          study: { 'cls-1': 2700, 'cls-3': 3600 },
+          studyLogs: [],
+          steps: 8640
+        },
+        [yest]: {
+          updatedAt: Date.now() - 86400000,
+          habits: { 'hab-water': { done: true }, 'hab-stretch': { done: true }, 'hab-read': { value: 15, done: true, note: 'Finished chapter 3!' }, 'hab-review': { done: true } },
+          water: [{ id: 'w5', ml: 700, drink: 'Water', ts: Date.now() - 82000000 }, { id: 'w6', ml: 500, drink: 'Tea', ts: Date.now() - 75000000 }, { id: 'w7', ml: 700, drink: 'Water', ts: Date.now() - 68000000 }, { id: 'w8', ml: 500, drink: 'Water', ts: Date.now() - 62000000 }],
+          study: { 'cls-2': 3000, 'cls-3': 2400 },
+          studyLogs: [],
+          steps: 7250
+        },
+        [today]: {
+          updatedAt: Date.now(),
+          habits: { 'hab-stretch': { done: true, note: 'Quick 10 min wake-up stretch' }, 'hab-read': { value: 5, done: false } },
+          water: [{ id: 'w9', ml: 350, drink: 'Matcha', ts: Date.now() - 10800000 }, { id: 'w10', ml: 500, drink: 'Water', ts: Date.now() - 3600000 }],
+          study: { 'cls-1': 1500 },
+          studyLogs: [],
+          steps: 4200
+        }
+      }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.version === 2) {
+          if (parsed.profile) {
+            if (parsed.profile.title === 'Daily Nest') parsed.profile.title = 'mcc';
+            if (parsed.profile.subtitle === 'Small gentle steps, every day') parsed.profile.subtitle = '';
+          }
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  let S = loadState();
+  let todayKey = toKey(new Date());
+  let selectedDay = todayKey;
+  let weekStart = getWeekStart(todayKey);
+  let showMatrix = true;
+  let showAllHabits = false;
+  let expandedHabitNoteId = null;
+  let selectedDrink = 'Water';
+  let customPourMl = 450;
+  let icloudFileHandle = null; // File System Access API handle when linked on Mac
+  let syncDebounceTimer = null;
+
+  function ensureDay(k) {
+    if (!S.days[k]) {
+      S.days[k] = { updatedAt: Date.now(), habits: {}, water: [], study: {}, studyLogs: [], steps: 0 };
+    }
+    const d = S.days[k];
+    if (!d.habits) d.habits = {};
+    if (!d.water) d.water = [];
+    if (!d.study) d.study = {};
+    if (!d.studyLogs) d.studyLogs = [];
+    if (typeof d.steps !== 'number') d.steps = 0;
+    return d;
+  }
+
+  function getWaterTotal(k) {
+    const d = S.days[k];
+    if (!d || !d.water) return 0;
+    return d.water.reduce((sum, entry) => sum + (Number(entry.ml) || 0), 0);
+  }
+
+  function isHabitScheduled(h, k) {
+    const wd = weekdayIdx(k);
+    return Array.isArray(h.days) ? h.days.includes(wd) : true;
+  }
+
+  function isHabitDone(h, k) {
+    if (h.type === 'water') {
+      return getWaterTotal(k) >= (h.target || S.waterGoal || 2400);
+    }
+    const d = S.days[k];
+    const rec = d && d.habits && d.habits[h.id];
+    if (!rec) return false;
+    if (h.type === 'count') return (rec.value || 0) >= (h.target || 1);
+    return !!rec.done;
+  }
+
+  function habitStreak(h) {
+    let count = 0;
+    let cursor = todayKey;
+    // Allow today to still be in progress without breaking streak
+    if (!isHabitDone(h, cursor)) {
+      cursor = addDays(cursor, -1);
+    }
+    for (let i = 0; i < 365; i++) {
+      if (!isHabitScheduled(h, cursor)) {
+        // Rest days don't break streak, bonus if completed
+        if (isHabitDone(h, cursor)) count++;
+        cursor = addDays(cursor, -1);
+        continue;
+      }
+      if (isHabitDone(h, cursor)) {
+        count++;
+        cursor = addDays(cursor, -1);
+      } else {
+        break;
+      }
+    }
+    return count;
+  }
+
+  function getActiveSemester() {
+    let sem = S.semesters.find(s => s.id === S.activeSemesterId);
+    if (!sem) {
+      sem = S.semesters[0];
+      if (sem) S.activeSemesterId = sem.id;
+    }
+    return sem;
+  }
+
+  function getRunningElapsed() {
+    if (!S.runningTimer) return 0;
+    return Math.max(0, Math.floor((Date.now() - S.runningTimer.startedAt) / 1000));
+  }
+
+  function saveState(triggerCloud = true) {
+    S.updatedAt = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+    } catch (e) {
+      showToast('Storage nearly full — try smaller PNGs or clear old backups');
+    }
+    if (triggerCloud && S.sync.mode !== 'local') {
+      clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(() => cloudPush(true), 1500);
+    }
+  }
+
+  // Smart timestamp-based merge for iCloud Drive / Cloud Sync
+  function mergeStates(local, remote) {
+    if (!remote || remote.version !== 2) return local;
+    const base = (remote.updatedAt || 0) > (local.updatedAt || 0) ? structuredClone(remote) : structuredClone(local);
+    const allDays = new Set([...Object.keys(local.days || {}), ...Object.keys(remote.days || {})]);
+    base.days = {};
+    for (const k of allDays) {
+      const ld = local.days && local.days[k];
+      const rd = remote.days && remote.days[k];
+      if (!ld) { base.days[k] = structuredClone(rd); continue; }
+      if (!rd) { base.days[k] = structuredClone(ld); continue; }
+      base.days[k] = (rd.updatedAt || 0) >= (ld.updatedAt || 0) ? structuredClone(rd) : structuredClone(ld);
+    }
+    base.updatedAt = Date.now();
+    return base;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function applyTheme() {
+    const root = document.documentElement;
+    root.dataset.palette = S.profile.palette || 'blush';
+    root.dataset.theme = S.profile.darkMode ? 'dark' : 'light';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
+    }
+  }
+
+  // Render Icon (PNG or Emoji)
+  function renderIconHtml(png, emoji, fallback = '✨') {
+    if (png) return `<img src="${png}" alt="">`;
+    return `<span>${esc(emoji || fallback)}</span>`;
+  }
+
+  // 1. Header + Banner + Stickers
+  function renderHeader() {
+    applyTheme();
+    const banner = document.getElementById('coverBanner');
+    const coverImg = document.getElementById('coverImg');
+    if (S.profile.coverPng) {
+      coverImg.src = S.profile.coverPng;
+      banner.classList.add('visible');
+    } else {
+      banner.classList.remove('visible');
+    }
+
+    const mascotBtn = document.getElementById('mascotBtn');
+    mascotBtn.innerHTML = S.profile.mascotPng
+      ? `<img src="${S.profile.mascotPng}" alt="Mascot">`
+      : `<span class="emoji-mascot">${esc(S.profile.mascotEmoji || '🌱')}</span>`;
+
+    document.getElementById('nestTitle').textContent = S.profile.title || 'mcc';
+    const dtText = parseKey(todayKey).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    document.getElementById('nestSubtitle').textContent = `${dtText}${S.profile.subtitle ? ' · ' + S.profile.subtitle : ''}`;
+
+    const shelf = document.getElementById('stickerShelf');
+    shelf.innerHTML = (S.profile.stickers || []).map(st =>
+      `<div class="desk-sticker" title="${esc(st.label || 'Custom sticker')}"><img src="${st.png}" alt=""></div>`
+    ).join('');
+
+    const syncBtn = document.getElementById('syncStatusBtn');
+    if (S.sync.mode === 'supabase' && S.sync.supabaseUrl) {
+      syncBtn.textContent = S.sync.lastSyncedAt ? '☁️ Synced' : '☁️ Auto-Sync';
+    } else if (S.sync.mode === 'gist' && S.sync.gistToken) {
+      syncBtn.textContent = '☁️ Gist Sync';
+    } else if (icloudFileHandle) {
+      syncBtn.textContent = '☁️ iCloud Linked';
+    } else {
+      syncBtn.textContent = '☁️ Cloud Sync';
+    }
+
+    document.getElementById('darkBtn').textContent = S.profile.darkMode ? '☀️' : '🌙';
+  }
+
+  // 2. Google Calendar Mini-Widget
+  function renderGCal() {
+    const dt = parseKey(selectedDay);
+    const monShort = dt.toLocaleDateString(undefined, { month: 'short' });
+    const dayNum = dt.getDate();
+    const wdLong = dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const acct = Math.max(0, Number(S.gcal.accountIdx) || 0);
+    const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+    const gcalUrl = `https://calendar.google.com/calendar/u/${acct}/r/${S.gcal.defaultView || 'day'}/${y}/${m}/${d}`;
+    const ymd = `${y}${pad2(m)}${pad2(d)}`;
+    const newEventUrl = `https://calendar.google.com/calendar/u/${acct}/r/eventedit?dates=${ymd}T090000/${ymd}T100000`;
+
+    const dayPlans = (S.gcal.quickNotes && S.gcal.quickNotes[selectedDay]) || [];
+    const plansHtml = dayPlans.length
+      ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${dayPlans.map(p =>
+          `<span class="badge" style="gap:6px">${p.time ? esc(p.time) + ' · ' : ''}${esc(p.text)} <button class="sm" style="padding:0 4px;background:transparent" data-act="del-plan" data-id="${p.id}" aria-label="Remove">×</button></span>`
+        ).join('')}</div>`
+      : '';
+
+    const embedHtml = (S.gcal.showEmbed && S.gcal.embedUrl)
+      ? `<div class="gcal-embed-wrap"><iframe src="${esc(S.gcal.embedUrl)}" loading="lazy" title="Google Calendar"></iframe></div>`
+      : '';
+
+    document.getElementById('gcalCard').innerHTML = `
+      <div class="gcal-strip">
+        <div class="gcal-left">
+          <div class="cal-leaf">
+            <div class="cal-leaf-top">${esc(monShort)}</div>
+            <div class="cal-leaf-num">${dayNum}</div>
+          </div>
+          <div>
+            <div style="font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              Google Calendar
+              ${selectedDay === todayKey ? '<span class="badge">Today</span>' : '<span class="badge">Viewing ' + esc(monShort) + ' ' + dayNum + '</span>'}
+            </div>
+            <div class="mute">${esc(wdLong)}</div>
+          </div>
+        </div>
+        <div class="row">
+          <a href="${esc(gcalUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+            <button class="primary sm" type="button">Open Google Calendar ↗</button>
+          </a>
+          <a href="${esc(newEventUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+            <button class="ghost sm" type="button">+ Event</button>
+          </a>
+          <button class="ghost sm" data-act="add-plan-inline">+ Pin Note</button>
+          ${S.gcal.embedUrl ? `<button class="ghost sm" data-act="toggle-gcal-embed">${S.gcal.showEmbed ? 'Hide Embed' : 'Peek Calendar'}</button>` : ''}
+          <button class="icon-btn" data-act="open-gcal-settings" title="Google Calendar settings" aria-label="Google Calendar settings">⚙️</button>
+        </div>
+      </div>
+      ${plansHtml}
+      ${embedHtml}
+    `;
+  }
+
+  // 3. Weekly Overview + Zoom-in Day Strip + Habit Matrix
+  function renderWeek() {
+    const activeHabits = S.habits.filter(h => !h.archived);
+    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+    const startDt = parseKey(weekDays[0]);
+    const endDt = parseKey(weekDays[6]);
+    const rangeLabel = `${startDt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${endDt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+    const stripHtml = weekDays.map((k, idx) => {
+      const dt = parseKey(k);
+      const sched = activeHabits.filter(h => isHabitScheduled(h, k));
+      const done = sched.filter(h => isHabitDone(h, k)).length;
+      const waterOk = getWaterTotal(k) >= S.waterGoal;
+      const stepsOk = ((S.days[k] && S.days[k].steps) || 0) >= S.stepGoal;
+      const studySec = S.days[k] && S.days[k].study ? Object.values(S.days[k].study).reduce((a,b) => a+b, 0) : 0;
+      const cls = ['day-pill'];
+      if (k === selectedDay) cls.push('selected');
+      if (k === todayKey) cls.push('is-today');
+      return `
+        <button class="${cls.join(' ')}" data-act="select-day" data-day="${k}" aria-label="Zoom into ${k}">
+          <span class="day-wd">${WEEKDAYS[idx]}</span>
+          <span class="day-num">${dt.getDate()}</span>
+          <span class="day-ring-txt">${done}/${sched.length}</span>
+          <span class="day-dots" title="Water · Steps · Study">
+            <span class="day-dot ${waterOk ? 'on-water' : ''}"></span>
+            <span class="day-dot ${stepsOk ? 'on-steps' : ''}"></span>
+            <span class="day-dot ${studySec > 0 ? 'on-study' : ''}"></span>
+          </span>
+        </button>
+      `;
+    }).join('');
+
+    let matrixHtml = '';
+    if (showMatrix && activeHabits.length) {
+      const rows = activeHabits.map(h => {
+        const cells = weekDays.map(k => {
+          const sched = isHabitScheduled(h, k);
+          const done = isHabitDone(h, k);
+          const style = done ? `style="background:${esc(h.color || '#e47397')}"` : '';
+          const cls = ['m-cell-btn'];
+          if (done) cls.push('done');
+          if (!sched && !done) cls.push('offday');
+          if (k === selectedDay) cls.push('col-selected');
+          return `<td><button class="${cls.join(' ')}" ${style} data-act="matrix-toggle" data-hid="${h.id}" data-day="${k}" title="${esc(h.name)} (${k})">${done ? '✓' : (sched ? '' : '·')}</button></td>`;
+        }).join('');
+        const iconMini = h.png
+          ? `<img src="${h.png}" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:6px;border-radius:4px">`
+          : `<span style="margin-right:6px">${esc(h.emoji || '✨')}</span>`;
+        return `<tr><td>${iconMini}${esc(h.name)}</td>${cells}</tr>`;
+      }).join('');
+
+      matrixHtml = `
+        <div class="matrix-wrap">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Weekly Habit Grid</th>
+                ${weekDays.map((k, idx) => `<th style="${k === selectedDay ? 'color:var(--accent)' : ''}">${WEEKDAYS[idx]}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    document.getElementById('weekCard').innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">🗓️ Weekly Overview <span class="badge">${esc(rangeLabel)}</span></h2>
+        <div class="week-nav">
+          <button class="icon-btn sm" data-act="prev-week" aria-label="Previous week">‹</button>
+          ${selectedDay !== todayKey ? '<button class="ghost sm" data-act="go-today">Today</button>' : ''}
+          <button class="icon-btn sm" data-act="next-week" aria-label="Next week">›</button>
+          <button class="ghost sm" data-act="toggle-matrix">${showMatrix ? 'Compact' : 'Weekly Grid'}</button>
+        </div>
+      </div>
+      <div class="week-strip">${stripHtml}</div>
+      ${matrixHtml}
+      <div class="mute" style="margin-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <span>Tap any day to zoom in and log specific daily details.</span>
+        <span>Dots: 💧 Hydration · 👟 Steps · 📚 Study</span>
+      </div>
+    `;
+  }
+
+  // 4. Daily Zoom-In Focus (Habits)
+  function renderHabits() {
+    const d = ensureDay(selectedDay);
+    const activeHabits = S.habits.filter(h => !h.archived);
+    const scheduledToday = activeHabits.filter(h => isHabitScheduled(h, selectedDay));
+    const listToShow = showAllHabits ? activeHabits : scheduledToday;
+    const doneCount = scheduledToday.filter(h => isHabitDone(h, selectedDay)).length;
+    const pct = scheduledToday.length ? Math.round((doneCount / scheduledToday.length) * 100) : 0;
+
+    const focusDateStr = parseKey(selectedDay).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    const isToday = selectedDay === todayKey;
+
+    const itemsHtml = listToShow.length ? listToShow.map(h => {
+      const done = isHabitDone(h, selectedDay);
+      const sched = isHabitScheduled(h, selectedDay);
+      const rec = d.habits[h.id] || {};
+      const st = habitStreak(h);
+      const repeatLabel = (h.days && h.days.length === 7)
+        ? 'Daily'
+        : (h.days && h.days.join(',') === '0,1,2,3,4')
+          ? 'Weekdays'
+          : (h.days && h.days.join(',') === '5,6')
+            ? 'Weekends'
+            : (h.days || []).map(i => WEEKDAY_SHORT[i]).join(' ');
+
+      let rightCtrl = '';
+      if (h.type === 'water') {
+        const curMl = getWaterTotal(selectedDay);
+        const goalMl = h.target || S.waterGoal;
+        rightCtrl = `<button class="sm ghost" data-act="focus-water">💧 ${curMl}/${goalMl} ml</button>`;
+      } else if (h.type === 'count') {
+        const val = rec.value || 0;
+        rightCtrl = `
+          <div class="qty-controls">
+            <button data-act="habit-dec" data-hid="${h.id}" aria-label="Decrease">−</button>
+            <span>${val}/${h.target}</span>
+            <button data-act="habit-inc" data-hid="${h.id}" aria-label="Increase">+</button>
+          </div>
+        `;
+      }
+
+      const isExpanded = expandedHabitNoteId === h.id;
+      const notePreview = (!isExpanded && rec.note)
+        ? `<div class="habit-note-preview">📝 ${esc(rec.note)}</div>`
+        : '';
+
+      const detailDrawer = isExpanded ? `
+        <div class="habit-detail-drawer">
+          <textarea rows="2" id="noteInput-${h.id}" placeholder="${esc(h.noteHint || 'Add specific details for ' + focusDateStr + '...')}">${esc(rec.note || '')}</textarea>
+          <div class="row" style="justify-content:flex-end">
+            <button class="sm ghost" data-act="close-note">Cancel</button>
+            <button class="sm primary" data-act="save-note" data-hid="${h.id}">Save Detail</button>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="habit-item ${done ? 'completed' : ''}">
+          <div class="habit-main">
+            <button class="habit-check ${done ? 'checked' : ''}" style="border-color:${esc(h.color || 'var(--accent)')};${done ? 'background:' + esc(h.color || 'var(--accent)') : ''}" data-act="toggle-habit" data-hid="${h.id}" aria-label="Toggle ${esc(h.name)}">${done ? '✓' : ''}</button>
+            <div class="item-icon">${renderIconHtml(h.png, h.emoji)}</div>
+            <div class="habit-info">
+              <div class="habit-name">
+                <span class="h-title">${esc(h.name)}</span>
+                ${!sched ? '<span class="tag-pill">Rest day</span>' : ''}
+              </div>
+              <div class="habit-meta">
+                <span class="tag-pill">${esc(repeatLabel)}</span>
+                ${h.type === 'count' ? `<span class="tag-pill">Goal: ${h.target} ${esc(h.unit || '')}</span>` : ''}
+                ${st > 0 ? `<span class="tag-pill streak-pill">🔥 ${st}d</span>` : ''}
+              </div>
+            </div>
+            ${rightCtrl}
+            <button class="icon-btn sm" data-act="toggle-note" data-hid="${h.id}" title="Log daily detail / note" aria-label="Log daily detail">📝</button>
+            <button class="icon-btn sm" data-act="edit-habit" data-hid="${h.id}" title="Customize habit & repeat" aria-label="Edit habit">✎</button>
+          </div>
+          ${notePreview}
+          ${detailDrawer}
+        </div>
+      `;
+    }).join('') : `<div class="callout" style="text-align:center">No habits scheduled for ${esc(focusDateStr)}. Tap <strong>+ New Habit</strong> or toggle <em>Show all</em>!</div>`;
+
+    document.getElementById('habitsCard').innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">✅ Daily Focus <span class="badge">${doneCount}/${scheduledToday.length}</span></h2>
+        <div class="row">
+          <button class="ghost sm" data-act="toggle-show-all">${showAllHabits ? 'Scheduled only' : 'Show all'}</button>
+          <button class="primary sm" data-act="new-habit">+ Habit</button>
+        </div>
+      </div>
+      <div class="focus-banner">
+        <span>🔍 ${isToday ? 'Today · ' : ''}${esc(focusDateStr)}</span>
+        <span class="mute">${pct === 100 && scheduledToday.length ? 'All done! ✨' : pct + '% complete'}</span>
+      </div>
+      <div class="progress-bar"><i style="width:${pct}%"></i></div>
+      <div class="habit-list">${itemsHtml}</div>
+    `;
+  }
+
+  // 5. Animated Water / Hydration Tracker (200-700ml pouring animation!)
+  function renderWater(startY = null) {
+    const d = ensureDay(selectedDay);
+    const total = getWaterTotal(selectedDay);
+    const goal = S.waterGoal || 2400;
+    const pct = Math.min(100, Math.round((total / goal) * 100));
+    const fillRatio = Math.min(1, total / goal);
+    // Inside cup clip: y goes from 24 (full) to 166 (empty)
+    const waterY = Math.round(166 - fillRatio * 140);
+    const initialY = startY !== null ? startY : waterY;
+    const drinkObj = DRINK_TYPES.find(t => t.id === selectedDrink) || DRINK_TYPES[0];
+    const [cTop, cMid, cBot] = drinkObj.tint;
+
+    const drinkChipsHtml = DRINK_TYPES.map(t =>
+      `<button class="drink-chip ${t.id === selectedDrink ? 'active' : ''}" data-act="select-drink" data-drink="${t.id}">${t.icon} ${t.id}</button>`
+    ).join('');
+
+    const logsHtml = d.water.length
+      ? d.water.slice().reverse().map(entry => {
+          const dtObj = DRINK_TYPES.find(t => t.id === entry.drink) || DRINK_TYPES[0];
+          return `
+            <div class="sip-row">
+              <span>${dtObj.icon} <strong>+${entry.ml} ml</strong> · ${esc(entry.drink)}</span>
+              <span class="row" style="gap:6px">
+                <span class="mute" style="font-size:11.5px">${fmtTimeShort(entry.ts)}</span>
+                <button class="sm" style="padding:1px 6px;background:transparent;color:var(--mute)" data-act="del-water" data-id="${entry.id}" aria-label="Undo sip">×</button>
+              </span>
+            </div>
+          `;
+        }).join('')
+      : `<div class="mute" style="text-align:center;padding:8px 0">Pour your first glass to watch the tumbler fill up!</div>`;
+
+    document.getElementById('waterCard').innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">💧 Hydration <span class="badge">${pct}%</span></h2>
+        <button class="ghost sm" data-act="edit-water-goal">Goal: ${goal} ml</button>
+      </div>
+      <div class="water-stage">
+        <div class="tumbler-wrap" id="tumblerWrap">
+          <svg class="tumbler-svg" viewBox="0 0 140 185" aria-label="Animated water tumbler at ${pct}%">
+            <defs>
+              <clipPath id="cupClip">
+                <path d="M24 22 L116 22 L106 164 Q105 174 95 174 L45 174 Q35 174 34 164 Z" />
+              </clipPath>
+              <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${cTop}" />
+                <stop offset="55%" stop-color="${cMid}" />
+                <stop offset="100%" stop-color="${cBot}" />
+              </linearGradient>
+            </defs>
+            <!-- Glass Back -->
+            <path d="M22 20 L118 20 L108 165 Q107 176 96 176 L44 176 Q33 176 32 165 Z" fill="var(--bg)" stroke="var(--line)" stroke-width="3.5" />
+            <!-- Animated Pour Stream -->
+            <rect class="pour-stream" x="66" y="-8" width="8" height="175" rx="4" fill="${cTop}" clip-path="url(#cupClip)" />
+            <!-- Liquid Fill -->
+            <g clip-path="url(#cupClip)">
+              <g id="waterLevelGroup" style="transform: translateY(${initialY}px)">
+                <path class="wave-2" d="M0 4 Q30 -5 60 4 T120 4 T180 4 T240 4 L240 190 L0 190 Z" fill="${cTop}" opacity="0.55" />
+                <path class="wave-1" d="M0 6 Q30 14 60 6 T120 6 T180 6 T240 6 L240 190 L0 190 Z" fill="url(#waterGrad)" />
+              </g>
+            </g>
+            <!-- Cute Glass Shine & Measurement Ticks -->
+            <path d="M35 34 L41 154" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+            <g stroke="var(--mute)" stroke-width="1.6" opacity="0.42" stroke-linecap="round">
+              <line x1="94" y1="54" x2="104" y2="54" />
+              <line x1="96" y1="88" x2="105" y2="88" />
+              <line x1="94" y1="122" x2="103" y2="122" />
+              <line x1="96" y1="152" x2="102" y2="152" />
+            </g>
+            <!-- Rim Highlight -->
+            <ellipse cx="70" cy="20" rx="48" ry="5" fill="none" stroke="var(--line)" stroke-width="3" />
+          </svg>
+        </div>
+        <div class="water-stats">
+          <div class="water-big">${total.toLocaleString()}<span class="mute" style="font-size:15px;font-weight:700"> ml</span></div>
+          <div class="mute">of ${goal.toLocaleString()} ml goal</div>
+          <div style="font-size:12.5px;font-weight:700;color:${pct >= 100 ? 'var(--mint-deep)' : 'var(--sky-deep)'}">
+            ${pct >= 100 ? 'Hydration goal reached! ✨' : `${Math.max(0, goal - total).toLocaleString()} ml left today`}
+          </div>
+        </div>
+      </div>
+
+      <div class="drink-chips">${drinkChipsHtml}</div>
+
+      <div class="pour-grid">
+        <button class="pour-btn" data-act="pour-water" data-ml="200"><strong>+200</strong><span>Glass</span></button>
+        <button class="pour-btn" data-act="pour-water" data-ml="350"><strong>+350</strong><span>Mug</span></button>
+        <button class="pour-btn" data-act="pour-water" data-ml="500"><strong>+500</strong><span>Bottle</span></button>
+        <button class="pour-btn" data-act="pour-water" data-ml="700"><strong>+700</strong><span>Tumbler</span></button>
+      </div>
+
+      <div class="custom-pour-bar">
+        <span class="mute" style="font-size:12px;font-weight:700">200</span>
+        <input type="range" id="waterSlider" min="200" max="700" step="50" value="${customPourMl}" aria-label="Custom water amount in ml">
+        <span class="mute" style="font-size:12px;font-weight:700">700</span>
+        <button class="primary sm" id="customPourBtn" data-act="pour-custom">Pour ${customPourMl}ml</button>
+      </div>
+
+      <div class="sip-log">${logsHtml}</div>
+    `;
+  }
+
+  function triggerPourAnimation(ml, reachedGoal) {
+    const wrap = document.getElementById('tumblerWrap');
+    if (!wrap) return;
+    wrap.classList.remove('pouring');
+    void wrap.offsetWidth;
+    wrap.classList.add('pouring');
+
+    // Floating +ml badge
+    const badge = document.createElement('div');
+    badge.className = 'float-ml';
+    badge.textContent = `+${ml} ml`;
+    wrap.appendChild(badge);
+    setTimeout(() => badge.remove(), 1050);
+
+    // Rising bubbles inside tumbler
+    const count = Math.min(10, Math.max(5, Math.round(ml / 80)));
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('div');
+      b.className = 'splash-bubble';
+      const sz = 5 + Math.random() * 8;
+      b.style.width = `${sz}px`;
+      b.style.height = `${sz}px`;
+      b.style.left = `${34 + Math.random() * 68}px`;
+      b.style.bottom = `${24 + Math.random() * 44}px`;
+      b.style.animationDelay = `${Math.random() * 0.25}s`;
+      wrap.appendChild(b);
+      setTimeout(() => b.remove(), 1200);
+    }
+
+    if (reachedGoal) {
+      const emojis = ['✨', '💧', '🌟', '🫧', '🎉'];
+      for (let i = 0; i < 8; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle-burst';
+        sp.textContent = emojis[i % emojis.length];
+        sp.style.left = '50%';
+        sp.style.top = '45%';
+        const ang = (Math.PI * 2 * i) / 8;
+        sp.style.setProperty('--dx', `${Math.round(Math.cos(ang) * 76)}px`);
+        sp.style.setProperty('--dy', `${Math.round(Math.sin(ang) * 76)}px`);
+        wrap.appendChild(sp);
+        setTimeout(() => sp.remove(), 1100);
+      }
+    }
+  }
+
+  // 6. Semester-Customizable Study Tracker
+  function renderStudy() {
+    const sem = getActiveSemester();
+    const classes = sem ? sem.classes : [];
+    if (classes.length && !classes.some(c => c.id === S.selectedClassId)) {
+      S.selectedClassId = classes[0].id;
+    }
+    const selClass = classes.find(c => c.id === S.selectedClassId);
+    const d = ensureDay(selectedDay);
+
+    const semOptions = S.semesters.map(s =>
+      `<option value="${s.id}" ${s.id === S.activeSemesterId ? 'selected' : ''}>${esc(s.name)}</option>`
+    ).join('');
+
+    const classChips = classes.map(c => {
+      const icon = c.png
+        ? `<img class="class-mini-img" src="${c.png}" alt="">`
+        : `<span>${esc(c.emoji || '📘')}</span>`;
+      const active = c.id === S.selectedClassId;
+      return `
+        <button class="class-chip ${active ? 'active' : ''}" data-act="select-class" data-cid="${c.id}" ${S.runningTimer ? 'disabled' : ''}>
+          <span class="class-dot" style="background:${esc(c.color)}"></span>
+          ${icon}
+          <span>${esc(c.name)}</span>
+        </button>
+      `;
+    }).join('');
+
+    // Timer display
+    const running = S.runningTimer;
+    let displaySec = 0;
+    if (running) {
+      const el = getRunningElapsed();
+      displaySec = running.mode === 'pomodoro' ? Math.max(0, running.targetSec - el) : el;
+    } else if (S.timerMode === 'pomodoro') {
+      displaySec = (S.pomoMinutes || 25) * 60;
+    }
+
+    // Today's study breakdown for selected day
+    let dayTotalSec = 0;
+    const rows = classes.map(c => {
+      const extra = (running && running.classId === c.id && selectedDay === todayKey) ? getRunningElapsed() : 0;
+      const sec = (d.study[c.id] || 0) + extra;
+      dayTotalSec += sec;
+      if (!sec) return '';
+      const min = Math.max(1, Math.round(sec / 60));
+      const pct = Math.min(100, Math.round((min / Math.max(30, Math.round(c.weeklyGoalMin / 5))) * 100));
+      return `
+        <div class="study-row">
+          <span style="min-width:110px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.emoji || '📘')} ${esc(c.name)}</span>
+          <div class="study-row-bar"><i style="width:${pct}%;background:${esc(c.color)}"></i></div>
+          <strong style="min-width:48px;text-align:right">${min}m</strong>
+        </div>
+      `;
+    }).join('');
+
+    // Weekly study mini chart
+    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+    let maxMin = 30;
+    const cols = weekDays.map((k, idx) => {
+      const dd = S.days[k];
+      let sec = dd && dd.study ? Object.values(dd.study).reduce((a,b) => a+b, 0) : 0;
+      if (k === todayKey && running) sec += getRunningElapsed();
+      const m = Math.round(sec / 60);
+      maxMin = Math.max(maxMin, m);
+      return { k, m, lab: WEEKDAYS[idx] };
+    });
+
+    const chartHtml = cols.map(c => {
+      const hPx = Math.max(5, Math.round((c.m / maxMin) * 68));
+      return `
+        <div class="mini-col study-bar ${c.k === selectedDay ? 'selected' : ''}" data-act="select-day" data-day="${c.k}" title="${c.lab}: ${c.m} min">
+          <span>${c.m ? c.m + 'm' : ''}</span>
+          <b style="height:${hPx}px"></b>
+          <span>${c.lab}</span>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('studyCard').innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">📚 Study</h2>
+        <div class="row">
+          <select id="semesterSelect" aria-label="Select semester" style="padding:5px 9px;font-size:13px">${semOptions}</select>
+          <button class="ghost sm" data-act="open-semester-modal">Manage Classes</button>
+        </div>
+      </div>
+
+      <div class="class-chips">
+        ${classChips || '<span class="mute">Add your classes for this semester!</span>'}
+        <button class="ghost sm" data-act="open-class-editor">+ Class</button>
+      </div>
+
+      <div class="timer-box">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <div class="mode-tabs">
+            <button class="${S.timerMode === 'stopwatch' ? 'active' : ''}" data-act="timer-mode" data-mode="stopwatch" ${running ? 'disabled' : ''}>Stopwatch</button>
+            <button class="${S.timerMode === 'pomodoro' ? 'active' : ''}" data-act="timer-mode" data-mode="pomodoro" ${running ? 'disabled' : ''}>Pomodoro (${S.pomoMinutes}m)</button>
+          </div>
+          <span class="mute" style="font-weight:700">${selClass ? esc(selClass.code || selClass.name) : 'Pick a class'}</span>
+        </div>
+        <div class="timer-readout" id="studyClock">${fmtTimer(displaySec)}</div>
+        <div class="row" style="justify-content:center">
+          <button class="primary" data-act="toggle-timer" ${!selClass ? 'disabled' : ''}>${running ? '⏹ Stop & Save' : '▶ Start Focus'}</button>
+          <button class="ghost sm" data-act="quick-study" data-min="15" ${!selClass ? 'disabled' : ''}>+15m</button>
+          <button class="ghost sm" data-act="quick-study" data-min="30" ${!selClass ? 'disabled' : ''}>+30m</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:13.5px">${selectedDay === todayKey ? 'Today’s' : parseKey(selectedDay).toLocaleDateString(undefined,{month:'short',day:'numeric'})} Study</strong>
+        <span class="badge">${Math.round(dayTotalSec / 60)} min total</span>
+      </div>
+      <div class="study-bars">${rows || '<div class="mute" style="padding:4px 0">No study minutes logged yet for this day.</div>'}</div>
+
+      <div class="mini-chart">${chartHtml}</div>
+    `;
+  }
+
+  // 7. Daily Steps Tracker (Fitbit-Ready!)
+  function renderSteps() {
+    const d = ensureDay(selectedDay);
+    const goal = S.stepGoal || 8000;
+    const pct = Math.min(100, Math.round((d.steps / goal) * 100));
+    const miles = (d.steps * 0.00047).toFixed(1);
+    const km = (d.steps * 0.00076).toFixed(1);
+
+    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+    let maxSteps = goal;
+    const cols = weekDays.map((k, idx) => {
+      const st = (S.days[k] && S.days[k].steps) || 0;
+      maxSteps = Math.max(maxSteps, st);
+      return { k, st, lab: WEEKDAYS[idx] };
+    });
+
+    const chartHtml = cols.map(c => {
+      const hPx = Math.max(5, Math.round((c.st / maxSteps) * 68));
+      const shortVal = c.st >= 1000 ? (c.st / 1000).toFixed(1) + 'k' : (c.st ? c.st : '');
+      return `
+        <div class="mini-col ${c.k === selectedDay ? 'selected' : ''}" data-act="select-day" data-day="${c.k}" title="${c.lab}: ${c.st.toLocaleString()} steps">
+          <span>${shortVal}</span>
+          <b style="height:${hPx}px"></b>
+          <span>${c.lab}</span>
+        </div>
+      `;
+    }).join('');
+
+    const fitbitConnected = !!(S.fitbit.accessToken && S.fitbit.tokenExpiresAt > Date.now());
+
+    document.getElementById('stepsCard').innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">👟 Daily Steps</h2>
+        <button class="ghost sm" data-act="open-fitbit">
+          ⌚ ${fitbitConnected ? 'Fitbit Synced' : 'Fitbit Setup'}
+        </button>
+      </div>
+
+      <div class="steps-hero">
+        <div>
+          <span class="steps-num">${d.steps.toLocaleString()}</span>
+          <span class="mute"> / ${goal.toLocaleString()}</span>
+        </div>
+        <span class="badge">${pct >= 100 ? 'Goal reached! 🎉' : pct + '% · ~' + miles + ' mi (' + km + ' km)'}</span>
+      </div>
+
+      <div class="progress-bar mint"><i style="width:${pct}%"></i></div>
+
+      <div class="row" style="margin-bottom:8px">
+        <input type="number" id="stepsInput" min="0" step="100" value="${d.steps || ''}" placeholder="Enter steps" style="flex:1">
+        <button class="sm" data-act="add-steps" data-val="500">+500</button>
+        <button class="sm" data-act="add-steps" data-val="1000">+1k</button>
+        <button class="sm" data-act="add-steps" data-val="2500">+2.5k</button>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <label class="mute" for="stepGoalInput" style="font-weight:700">Daily Goal</label>
+        <input type="number" id="stepGoalInput" min="500" step="500" value="${goal}" style="width:120px;padding:5px 9px">
+      </div>
+
+      <div class="mini-chart">${chartHtml}</div>
+    `;
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderGCal();
+    renderWeek();
+    renderHabits();
+    renderWater();
+    renderStudy();
+    renderSteps();
+  }
+
+  // ========= MODALS =========
+  const backdrop = document.getElementById('modalBackdrop');
+  const modalBox = document.getElementById('modalContent');
+  function openModal(html) {
+    modalBox.innerHTML = html;
+    backdrop.classList.add('open');
+  }
+  function closeModal() {
+    backdrop.classList.remove('open');
+    modalBox.innerHTML = '';
+  }
+
+  // Modal: Habit Editor (create/edit repeat schedule, PNG, type, target)
+  let draftHabit = null;
+  function openHabitModal(habitId = null) {
+    const existing = habitId ? S.habits.find(h => h.id === habitId) : null;
+    draftHabit = existing
+      ? structuredClone(existing)
+      : {
+          id: 'hab-' + Date.now(),
+          name: '',
+          type: 'check',
+          emoji: '✨',
+          png: '',
+          color: PALETTE_COLORS[S.habits.length % PALETTE_COLORS.length],
+          days: [0,1,2,3,4,5,6],
+          target: 1,
+          unit: 'times',
+          noteHint: '',
+          archived: false
+        };
+    renderHabitModal(!!existing);
+  }
+
+  function renderHabitModal(isEdit) {
+    const h = draftHabit;
+    openModal(`
+      <div class="modal-head">
+        <h3>${isEdit ? 'Customize Habit' : 'New Daily Habit'}</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>Habit Name</label>
+        <input type="text" id="hName" value="${esc(h.name)}" placeholder="e.g., Drink matcha, Skincare, Walk dog">
+      </div>
+      <div class="field">
+        <label>Icon (Upload custom PNG or pick emoji)</label>
+        <div class="upload-box">
+          <div class="upload-preview" id="hIconPrev">${renderIconHtml(h.png, h.emoji)}</div>
+          <div style="flex:1;min-width:140px">
+            <input type="file" id="hPngFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;width:100%">
+            ${h.png ? '<button class="sm ghost" style="margin-top:6px" data-act="clear-h-png">Remove PNG</button>' : '<div class="mute" style="font-size:11.5px;margin-top:4px">Transparent PNGs look super cute!</div>'}
+          </div>
+        </div>
+        <div class="emoji-grid" style="margin-top:6px">
+          ${EMOJI_PRESETS.map(em => `<button class="emoji-opt" data-act="pick-h-emoji" data-val="${em}">${em}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <label>Tracking Style</label>
+        <select id="hType">
+          <option value="check" ${h.type === 'check' ? 'selected' : ''}>Simple Check-off + Daily Note</option>
+          <option value="count" ${h.type === 'count' ? 'selected' : ''}>Quantity / Counter (pages, reps, mins)</option>
+          <option value="water" ${h.type === 'water' ? 'selected' : ''}>Linked to Hydration Tracker (auto-checks at ml goal)</option>
+        </select>
+      </div>
+      <div id="hTargetRow" class="row ${h.type === 'check' ? 'hidden' : ''}" style="margin-bottom:12px">
+        <div class="field" style="flex:1;margin:0">
+          <label>Daily Target</label>
+          <input type="number" id="hTarget" min="1" value="${h.target || (h.type === 'water' ? S.waterGoal : 10)}">
+        </div>
+        <div class="field" style="flex:1;margin:0">
+          <label>Unit</label>
+          <input type="text" id="hUnit" value="${esc(h.unit || (h.type === 'water' ? 'ml' : 'pages'))}" placeholder="pages, mins, glasses">
+        </div>
+      </div>
+      <div class="field">
+        <label>Repeat Schedule</label>
+        <div class="row" style="margin-bottom:6px">
+          <button class="sm ghost" data-act="h-days-preset" data-days="0,1,2,3,4,5,6">Every day</button>
+          <button class="sm ghost" data-act="h-days-preset" data-days="0,1,2,3,4">Weekdays</button>
+          <button class="sm ghost" data-act="h-days-preset" data-days="5,6">Weekends</button>
+          <button class="sm ghost" data-act="h-days-preset" data-days="0,2,4">M/W/F</button>
+        </div>
+        <div class="weekday-picker">
+          ${WEEKDAYS.map((wd, i) => `<button class="${h.days.includes(i) ? 'on' : ''}" data-act="h-toggle-day" data-idx="${i}">${wd}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <label>Color Accent</label>
+        <div class="swatch-row">
+          ${PALETTE_COLORS.map(c => `<button class="swatch ${h.color === c ? 'active' : ''}" style="background:${c}" data-act="h-pick-color" data-val="${c}" aria-label="Color ${c}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <label>Daily Detail Prompt (optional)</label>
+        <input type="text" id="hNoteHint" value="${esc(h.noteHint || '')}" placeholder="e.g., What book or workout did you do?">
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:16px">
+        ${isEdit ? `<button class="danger sm" data-act="delete-habit" data-hid="${h.id}">Archive / Delete</button>` : '<span></span>'}
+        <div class="row">
+          <button class="ghost" data-act="close-modal">Cancel</button>
+          <button class="primary" data-act="save-habit" data-edit="${isEdit ? '1' : '0'}">Save Habit</button>
+        </div>
+      </div>
+    `);
+  }
+
+  // Modal: Theme & PNG Customization Studio
+  function openThemeModal() {
+    const palettes = [
+      { id: 'blush', name: '🌸 Blush Nest', bg: '#fdf3f0', accent: '#e47397' },
+      { id: 'matcha', name: '🍵 Matcha Milk', bg: '#f5f7f0', accent: '#689e64' },
+      { id: 'sky', name: '☁️ Cloud Sky', bg: '#f1f6fc', accent: '#5d8fe0' },
+      { id: 'lavender', name: '🪻 Lavender Tea', bg: '#f6f2fb', accent: '#956fd4' },
+      { id: 'peach', name: '🍑 Peach Oat', bg: '#fdf5ee', accent: '#e5835c' }
+    ];
+    const stickersHtml = (S.profile.stickers || []).map(st => `
+      <div class="desk-sticker" style="width:46px;height:46px">
+        <img src="${st.png}" alt="">
+        <button data-act="del-sticker" data-id="${st.id}" style="position:absolute;top:-6px;right:-6px;width:18px;height:18px;padding:0;border-radius:50%;font-size:11px;background:var(--ink);color:var(--card)">×</button>
+      </div>
+    `).join('');
+
+    openModal(`
+      <div class="modal-head">
+        <h3>🎨 Customize Your Nest & PNGs</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field" style="flex:1;margin:0">
+          <label>Nest Title</label>
+          <input type="text" id="profTitle" value="${esc(S.profile.title)}">
+        </div>
+        <div class="field" style="flex:1;margin:0">
+          <label>Subtitle / Mantra</label>
+          <input type="text" id="profSub" value="${esc(S.profile.subtitle)}">
+        </div>
+      </div>
+      <div class="field">
+        <label>Pastel Color Palette</label>
+        <div class="row">
+          ${palettes.map(p => `
+            <button class="sm ${S.profile.palette === p.id ? 'primary' : 'ghost'}" data-act="set-palette" data-val="${p.id}">${p.name}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <label>Mascot / Profile PNG (or Emoji)</label>
+        <div class="upload-box">
+          <div class="upload-preview">${renderIconHtml(S.profile.mascotPng, S.profile.mascotEmoji)}</div>
+          <div style="flex:1;min-width:150px">
+            <input type="file" id="mascotPngFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;width:100%">
+            ${S.profile.mascotPng ? '<button class="sm ghost" style="margin-top:6px" data-act="clear-mascot-png">Use Emoji Instead</button>' : ''}
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Optional Cozy Cover Banner (PNG / JPG)</label>
+        <div class="upload-box">
+          <div style="flex:1">
+            <input type="file" id="coverPngFile" accept="image/png,image/jpeg,image/webp" style="font-size:12px;width:100%">
+            <div class="mute" style="font-size:11.5px;margin-top:4px">Upload aesthetic wallpaper, pixel art, or a cute header banner.</div>
+          </div>
+          ${S.profile.coverPng ? '<button class="sm danger" data-act="clear-cover-png">Remove Banner</button>' : ''}
+        </div>
+      </div>
+      <div class="field">
+        <label>Header PNG Stickers (up to 6)</label>
+        <div class="upload-box">
+          <div class="row" style="flex:1">${stickersHtml || '<span class="mute">Pin cute transparent PNG stickers to your top bar!</span>'}</div>
+          ${(S.profile.stickers || []).length < 6 ? '<input type="file" id="stickerPngFile" accept="image/png,image/webp,image/gif" style="font-size:12px;width:100%">' : ''}
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="primary" data-act="save-profile">Done</button>
+      </div>
+    `);
+  }
+
+  // Modal: Semester & Classes Manager
+  function openSemesterModal() {
+    const sem = getActiveSemester();
+    const classRows = (sem ? sem.classes : []).map(c => `
+      <div class="row" style="padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);justify-content:space-between">
+        <div class="row">
+          <div class="item-icon" style="width:30px;height:30px">${renderIconHtml(c.png, c.emoji, '📘')}</div>
+          <div>
+            <div style="font-weight:800;font-size:13.5px">${esc(c.name)} <span class="mute">${esc(c.code || '')}</span></div>
+            <div class="mute" style="font-size:11.5px">Weekly goal: ${Math.round((c.weeklyGoalMin || 180) / 60 * 10) / 10}h</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="sm ghost" data-act="open-class-editor" data-cid="${c.id}">Edit</button>
+          <button class="sm danger" data-act="del-class" data-cid="${c.id}">×</button>
+        </div>
+      </div>
+    `).join('');
+
+    openModal(`
+      <div class="modal-head">
+        <h3>🎓 Semesters & Classes</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>Create a New Semester (e.g., Spring 2027)</label>
+        <div class="row">
+          <input type="text" id="newSemName" placeholder="Spring 2027" style="flex:1">
+          <button class="primary sm" data-act="add-semester">+ Create</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Classes in ${esc(sem ? sem.name : '')}</label>
+        <div style="display:flex;flex-direction:column;gap:8px">${classRows || '<div class="mute">No classes in this semester yet.</div>'}</div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <button class="primary sm" data-act="open-class-editor">+ Add Class to ${esc(sem ? sem.name : '')}</button>
+        <button class="ghost sm" data-act="close-modal">Close</button>
+      </div>
+    `);
+  }
+
+  let draftClass = null;
+  function openClassEditor(cid = null) {
+    const sem = getActiveSemester();
+    const existing = cid && sem ? sem.classes.find(c => c.id === cid) : null;
+    draftClass = existing
+      ? structuredClone(existing)
+      : {
+          id: 'cls-' + Date.now(),
+          name: '',
+          code: '',
+          color: PALETTE_COLORS[(sem ? sem.classes.length : 0) % PALETTE_COLORS.length],
+          emoji: '📘',
+          png: '',
+          weeklyGoalMin: 180
+        };
+    renderClassEditor(!!existing);
+  }
+  function renderClassEditor(isEdit) {
+    const c = draftClass;
+    openModal(`
+      <div class="modal-head">
+        <h3>${isEdit ? 'Edit Class' : 'Add Semester Class'}</h3>
+        <button class="icon-btn sm" data-act="open-semester-modal">← Back</button>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field" style="flex:1.5;margin:0">
+          <label>Class Name</label>
+          <input type="text" id="cName" value="${esc(c.name)}" placeholder="e.g., Organic Chemistry">
+        </div>
+        <div class="field" style="flex:1;margin:0">
+          <label>Course Code</label>
+          <input type="text" id="cCode" value="${esc(c.code || '')}" placeholder="CHEM 210">
+        </div>
+      </div>
+      <div class="field">
+        <label>Weekly Study Goal (minutes)</label>
+        <input type="number" id="cGoal" min="15" step="15" value="${c.weeklyGoalMin || 180}">
+      </div>
+      <div class="field">
+        <label>Class Icon (PNG or Emoji)</label>
+        <div class="upload-box">
+          <div class="upload-preview">${renderIconHtml(c.png, c.emoji, '📘')}</div>
+          <div style="flex:1">
+            <input type="file" id="cPngFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;width:100%">
+            ${c.png ? '<button class="sm ghost" style="margin-top:6px" data-act="clear-c-png">Remove PNG</button>' : ''}
+          </div>
+        </div>
+        <div class="emoji-grid" style="margin-top:6px">
+          ${['📘','📐','📊','💻','🧪','🧬','🏛️','🎨','✍️','🌍','📈','🎵'].map(em => `<button class="emoji-opt" data-act="pick-c-emoji" data-val="${em}">${em}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <label>Tag Color</label>
+        <div class="swatch-row">
+          ${PALETTE_COLORS.map(col => `<button class="swatch ${c.color === col ? 'active' : ''}" style="background:${col}" data-act="c-pick-color" data-val="${col}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="ghost" data-act="open-semester-modal">Cancel</button>
+        <button class="primary" data-act="save-class" data-edit="${isEdit ? '1' : '0'}">Save Class</button>
+      </div>
+    `);
+  }
+
+  // Modal: Google Calendar Settings
+  function openGCalModal() {
+    openModal(`
+      <div class="modal-head">
+        <h3>📅 Google Calendar Widget</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>Google Account Slot (if you have multiple Google logins)</label>
+        <input type="number" id="gcalAcct" min="0" max="9" value="${S.gcal.accountIdx || 0}">
+        <span class="mute" style="font-size:11.5px">0 = your primary Google account (/u/0/), 1 = second account (/u/1/)</span>
+      </div>
+      <div class="field">
+        <label>Default View When Opening Google Calendar</label>
+        <select id="gcalView">
+          <option value="day" ${S.gcal.defaultView === 'day' ? 'selected' : ''}>Day View</option>
+          <option value="week" ${S.gcal.defaultView === 'week' ? 'selected' : ''}>Week View</option>
+          <option value="month" ${S.gcal.defaultView === 'month' ? 'selected' : ''}>Month View</option>
+          <option value="agenda" ${S.gcal.defaultView === 'agenda' ? 'selected' : ''}>Schedule / Agenda View</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Optional: Embedded Calendar URL</label>
+        <input type="url" id="gcalEmbed" value="${esc(S.gcal.embedUrl || '')}" placeholder="https://calendar.google.com/calendar/embed?src=...">
+        <span class="mute" style="font-size:11.5px">In Google Calendar → Settings → Integrate calendar → copy the iframe <code>src</code> URL to peek at your schedule right inside Daily Nest.</span>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="ghost" data-act="close-modal">Cancel</button>
+        <button class="primary" data-act="save-gcal">Save</button>
+      </div>
+    `);
+  }
+
+  // Modal: Fitbit / Google Health Connection (Apple Health Shortcut + CSV/JSON Import)
+  function openFitbitModal() {
+    const sbReady = !!(S.sync.mode === 'supabase' && S.sync.supabaseUrl && S.sync.supabaseKey);
+    const stepsEndpoint = sbReady ? `${S.sync.supabaseUrl.replace(/\/$/, '')}/rest/v1/daily_nest_steps` : 'https://YOUR-PROJECT.supabase.co/rest/v1/daily_nest_steps';
+    openModal(`
+      <div class="modal-head">
+        <h3>⌚ Fitbit & Google Health Steps</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="callout">
+        <strong>Best 2026 Setup for Fitbit + iPhone (Free!):</strong><br>
+        Since Google replaced the Fitbit app with the <strong>Google Health</strong> app and added built-in <strong>Apple Health</strong> sync (and retired the old Fitbit Web API in Oct 2026), your Fitbit steps can flow into Daily Nest automatically with zero paid bridges:
+      </div>
+      <div class="field">
+        <label>Option 1: Automatic Fitbit → Google Health → Apple Health → Daily Nest</label>
+        <ol class="mute" style="margin:4px 0 8px;padding-left:18px;font-size:12px;line-height:1.55">
+          <li>In the <strong>Google Health</strong> app on iPhone: tap <strong>Connections → Apps and services → Apple Health</strong> and allow <strong>Steps</strong>.</li>
+          <li>Set up free <strong>Auto Cloud (Supabase)</strong> in ☁️ Cloud Sync so Mac & iPhone share one database.</li>
+          <li>In the iPhone <strong>Shortcuts</strong> app, add a daily Automation (e.g., 12 PM & 9 PM): <em>Find Health Samples (Steps, Today) → Calculate Sum → POST JSON</em> to:<br><code style="word-break:break-all">${esc(stepsEndpoint)}</code></li>
+        </ol>
+        <div class="row">
+          <button class="primary sm" data-act="sync-tab" data-tab="supabase">⚡ Open Auto Cloud Setup</button>
+          ${sbReady ? '<button class="ghost sm" data-act="cloud-pull">🔄 Pull Synced Steps Now</button>' : ''}
+        </div>
+      </div>
+      <div class="field" style="border-top:2px dashed var(--line);padding-top:12px">
+        <label>Option 2: Import Google Health / Fitbit Export (CSV or JSON)</label>
+        <input type="file" id="fitbitCsvFile" accept=".csv,.json" style="font-size:12px">
+        <span class="mute" style="font-size:11.5px">Accepts Google Health / Fitbit Takeout JSON (<code>steps-*.json</code>) or CSV with <code>Date,Steps</code> columns.</span>
+      </div>
+    `);
+  }
+
+  // Modal: Cloud Sync Hub (iCloud Drive 50GB + Supabase Auto-Sync + GitHub Gist)
+  let syncTab = 'icloud';
+  function openSyncModal(tab = syncTab) {
+    syncTab = tab;
+    const hasFS = typeof window.showSaveFilePicker === 'function';
+    let body = '';
+
+    if (tab === 'icloud') {
+      body = `
+        <div class="callout">
+          <strong>Uses your 50GB Apple iCloud Storage (100% Free & Private):</strong><br>
+          Save your <code>DailyNest_Sync.json</code> file into your <strong>iCloud Drive</strong> folder. Because iCloud Drive syncs automatically between your Mac and iPhone Files app, loading the file smart-merges both devices without losing either day's logs!
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <button class="primary" style="flex:1" data-act="export-icloud">⬆️ Save to iCloud Drive</button>
+          <button class="ghost" style="flex:1" data-act="import-icloud-trigger">⬇️ Load & Merge from iCloud</button>
+          <input type="file" id="icloudImportInput" accept=".json,application/json" class="hidden">
+        </div>
+        ${hasFS ? `
+          <div class="callout" style="margin-top:8px">
+            <strong>Mac 1-Click Direct File Link:</strong><br>
+            Link directly to a file inside your <code>iCloud Drive/DailyNest/</code> folder so you can sync in one click without re-downloading.
+            <div class="row" style="margin-top:8px">
+              <button class="sm ghost" data-act="link-icloud-file">${icloudFileHandle ? '🔗 Relink iCloud File' : '🔗 Link iCloud Drive File'}</button>
+              ${icloudFileHandle ? '<button class="sm primary" data-act="sync-linked-file">☁️ Sync Linked File Now</button>' : ''}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    } else if (tab === 'supabase') {
+      body = `
+        <div class="callout">
+          <strong>Instant Automatic Cloud Sync (Free Tier — Best for Mac + iPhone Safari):</strong><br>
+          Every water pour, habit check, PNG sticker, study session, and Fitbit step count (via Apple Health Shortcut) syncs silently across your Mac and iPhone!
+        </div>
+        <div class="field">
+          <label>Supabase Project URL</label>
+          <input type="url" id="sbUrl" value="${esc(S.sync.supabaseUrl || '')}" placeholder="https://xxxx.supabase.co">
+        </div>
+        <div class="field">
+          <label>Supabase Publishable / Anon Key</label>
+          <input type="password" id="sbKey" value="${esc(S.sync.supabaseKey || '')}" placeholder="eyJhbGci... or sb_publishable_...">
+        </div>
+        <div class="field">
+          <label>Private Sync Passphrase / ID</label>
+          <input type="text" id="sbSyncId" value="${esc(S.sync.syncId || 'my-daily-nest')}" placeholder="choose-a-unique-secret-id">
+        </div>
+        <details style="margin-bottom:12px">
+          <summary class="mute" style="cursor:pointer;font-weight:700">Show 1-time Supabase SQL setup (includes auto Fitbit steps table)</summary>
+          <div class="code-block">create table if not exists daily_nest_sync (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+create table if not exists daily_nest_steps (
+  sync_id text not null,
+  day text not null,
+  steps integer not null,
+  updated_at timestamptz default now(),
+  primary key (sync_id, day)
+);
+alter table daily_nest_sync enable row level security;
+alter table daily_nest_steps enable row level security;
+create policy "sync_rw" on daily_nest_sync for all using (true) with check (true);
+create policy "steps_rw" on daily_nest_steps for all using (true) with check (true);</div>
+        </details>
+        <div class="row">
+          <button class="primary sm" data-act="save-supabase">Save & Sync</button>
+          <button class="ghost sm" data-act="cloud-pull">⬇️ Pull Now</button>
+          <button class="ghost sm" data-act="cloud-push">⬆️ Push Now</button>
+        </div>
+        <div id="syncModalMsg" class="callout hidden" style="margin-top:10px;margin-bottom:0;font-weight:700"></div>
+      `;
+    } else {
+      body = `
+        <div class="callout">
+          <strong>Private GitHub Gist Auto-Sync (Free):</strong><br>
+          Store your encrypted/private Daily Nest JSON in a secret GitHub Gist and sync automatically between Mac & iPhone.
+        </div>
+        <div class="field">
+          <label>GitHub Personal Access Token (gist scope)</label>
+          <input type="password" id="gistToken" value="${esc(S.sync.gistToken || '')}" placeholder="ghp_...">
+        </div>
+        <div class="field">
+          <label>Gist ID (leave blank to auto-create on first push)</label>
+          <input type="text" id="gistId" value="${esc(S.sync.gistId || '')}" placeholder="Auto-generated">
+        </div>
+        <div class="row">
+          <button class="primary sm" data-act="save-gist">Save & Sync</button>
+          <button class="ghost sm" data-act="cloud-pull">⬇️ Pull</button>
+          <button class="ghost sm" data-act="cloud-push">⬆️ Push</button>
+        </div>
+        <div id="syncModalMsg" class="callout hidden" style="margin-top:10px;margin-bottom:0;font-weight:700"></div>
+      `;
+    }
+
+    openModal(`
+      <div class="modal-head">
+        <h3>☁️ Cloud Sync (Mac & iPhone)</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="sync-tabs">
+        <button class="${tab === 'icloud' ? 'active' : ''}" data-act="sync-tab" data-tab="icloud">🍎 iCloud Drive</button>
+        <button class="${tab === 'supabase' ? 'active' : ''}" data-act="sync-tab" data-tab="supabase">⚡ Auto Cloud</button>
+        <button class="${tab === 'gist' ? 'active' : ''}" data-act="sync-tab" data-tab="gist">🐙 GitHub Gist</button>
+      </div>
+      ${body}
+      <div class="mute" style="margin-top:12px;font-size:12px">
+        ${S.sync.lastSyncedAt ? 'Last synced: ' + new Date(S.sync.lastSyncedAt).toLocaleString() : 'Data is always safely saved locally first.'}
+      </div>
+    `);
+  }
+
+  // ========= CLOUD SYNC IMPLEMENTATIONS =========
+  function cleanSupabaseUrl(raw) {
+    let u = (raw || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    u = u.replace(/\/rest\/v1.*$/i, '').replace(/\/+$/, '');
+    return u;
+  }
+  function sbHeaders(key, extra = {}) {
+    const h = { 'apikey': key, ...extra };
+    // New sb_publishable_ keys must only go on apikey; legacy eyJ JWT anon keys also use Authorization: Bearer
+    if (key && !key.startsWith('sb_')) h['Authorization'] = 'Bearer ' + key;
+    return h;
+  }
+  function setSyncStatus(msg, isErr = false) {
+    const el = document.getElementById('syncModalMsg');
+    if (el) {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.style.borderColor = isErr ? '#e0647e' : 'var(--mint-deep)';
+    }
+    showToast(msg);
+  }
+  function captureSyncInputs() {
+    const sbUrlEl = document.getElementById('sbUrl');
+    if (sbUrlEl) {
+      S.sync.mode = 'supabase';
+      S.sync.supabaseUrl = cleanSupabaseUrl(sbUrlEl.value);
+      S.sync.supabaseKey = (document.getElementById('sbKey')?.value || '').trim();
+      S.sync.syncId = (document.getElementById('sbSyncId')?.value || '').trim() || 'my-daily-nest';
+      sbUrlEl.value = S.sync.supabaseUrl;
+      saveState(false);
+    }
+    const gistTokEl = document.getElementById('gistToken');
+    if (gistTokEl) {
+      S.sync.mode = 'gist';
+      S.sync.gistToken = gistTokEl.value.trim();
+      S.sync.gistId = (document.getElementById('gistId')?.value || '').trim();
+      saveState(false);
+    }
+  }
+
+  async function cloudPush(silent = false) {
+    try {
+      if (S.sync.mode === 'supabase') {
+        if (!S.sync.supabaseUrl || !S.sync.supabaseKey) {
+          if (!silent) setSyncStatus('Please enter both your Supabase Project URL and API Key first.', true);
+          return false;
+        }
+        if (!silent) setSyncStatus('⏳ Saving to Supabase...');
+        const url = cleanSupabaseUrl(S.sync.supabaseUrl) + '/rest/v1/daily_nest_sync';
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: sbHeaders(S.sync.supabaseKey, {
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          }),
+          body: JSON.stringify({ id: S.sync.syncId || 'my-daily-nest', payload: S, updated_at: new Date().toISOString() })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errTxt ? ' — ' + errTxt.slice(0, 90) : ''}`);
+        }
+        S.sync.lastSyncedAt = Date.now();
+        saveState(false);
+        renderHeader();
+        if (!silent) setSyncStatus('✅ Synced to cloud! ☁️');
+        return true;
+      } else if (S.sync.mode === 'gist') {
+        if (!S.sync.gistToken) {
+          if (!silent) setSyncStatus('Please enter your GitHub token first.', true);
+          return false;
+        }
+        if (!silent) setSyncStatus('⏳ Saving to private Gist...');
+        const body = { description: 'Daily Nest Cloud Sync', public: false, files: { 'daily_nest.json': { content: JSON.stringify(S) } } };
+        const endpoint = S.sync.gistId ? `https://api.github.com/gists/${S.sync.gistId}` : 'https://api.github.com/gists';
+        const res = await fetch(endpoint, {
+          method: S.sync.gistId ? 'PATCH' : 'POST',
+          headers: { 'Authorization': 'Bearer ' + S.sync.gistToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('Gist push failed (HTTP ' + res.status + ')');
+        const data = await res.json();
+        if (data.id) S.sync.gistId = data.id;
+        S.sync.lastSyncedAt = Date.now();
+        saveState(false);
+        renderHeader();
+        if (!silent) setSyncStatus('✅ Synced to private Gist! ☁️');
+        return true;
+      } else if (!silent) {
+        setSyncStatus('Enter your cloud sync settings first.', true);
+      }
+    } catch (err) {
+      const hint = location.protocol === 'file:' ? ' (Safari blocks cloud sync on local file:// pages — open your Netlify/GitHub HTTPS link!)' : '';
+      if (!silent) setSyncStatus('❌ Sync error: ' + err.message + hint, true);
+    }
+    return false;
+  }
+
+  async function cloudPull(silent = false) {
+    try {
+      let remote = null;
+      let mergedStepsCount = 0;
+      if (S.sync.mode === 'supabase') {
+        if (!S.sync.supabaseUrl || !S.sync.supabaseKey) {
+          if (!silent) setSyncStatus('Please enter both your Supabase Project URL and API Key first.', true);
+          return false;
+        }
+        if (!silent) setSyncStatus('⏳ Pulling from Supabase...');
+        const base = cleanSupabaseUrl(S.sync.supabaseUrl);
+        const id = encodeURIComponent(S.sync.syncId || 'my-daily-nest');
+        const hdrs = sbHeaders(S.sync.supabaseKey);
+        const res = await fetch(`${base}/rest/v1/daily_nest_sync?id=eq.${id}&select=payload`, { headers: hdrs });
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errTxt ? ' — ' + errTxt.slice(0, 90) : ''}`);
+        }
+        const rows = await res.json();
+        if (rows && rows[0] && rows[0].payload) remote = rows[0].payload;
+
+        if (remote) S = mergeStates(S, remote);
+
+        // Also pull optional Fitbit/Apple Health step counts pushed via iPhone Shortcuts
+        try {
+          const sRes = await fetch(`${base}/rest/v1/daily_nest_steps?sync_id=eq.${id}&select=day,steps,updated_at`, { headers: hdrs });
+          if (sRes.ok) {
+            const stepRows = await sRes.json();
+            for (const row of (stepRows || [])) {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(row.day) && typeof row.steps === 'number') {
+                const dd = ensureDay(row.day);
+                const rTs = row.updated_at ? Date.parse(row.updated_at) : 0;
+                if (row.steps > (dd.steps || 0) || rTs > (dd.updatedAt || 0)) {
+                  dd.steps = row.steps;
+                  dd.updatedAt = Math.max(dd.updatedAt || 0, rTs || Date.now());
+                  mergedStepsCount++;
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      } else if (S.sync.mode === 'gist') {
+        if (!S.sync.gistToken || !S.sync.gistId) {
+          if (!silent) setSyncStatus('Enter your GitHub token and Gist ID first.', true);
+          return false;
+        }
+        const res = await fetch(`https://api.github.com/gists/${S.sync.gistId}`, {
+          headers: { 'Authorization': 'Bearer ' + S.sync.gistToken }
+        });
+        if (!res.ok) throw new Error('Gist pull failed (HTTP ' + res.status + ')');
+        const data = await res.json();
+        const raw = data.files && data.files['daily_nest.json'] && data.files['daily_nest.json'].content;
+        if (raw) remote = JSON.parse(raw);
+        if (remote) S = mergeStates(S, remote);
+      } else {
+        if (!silent) setSyncStatus('Enter your cloud sync settings first.', true);
+        return false;
+      }
+
+      if (remote || mergedStepsCount > 0) {
+        S.sync.lastSyncedAt = Date.now();
+        saveState(false);
+        renderAll();
+        if (!silent) setSyncStatus(mergedStepsCount ? `✅ Synced cloud & ${mergedStepsCount} day(s) of steps! ✨` : '✅ Pulled & merged cloud data! ✨');
+        return true;
+      } else if (!silent) {
+        setSyncStatus('Connected! No cloud backup found yet for "' + (S.sync.syncId || 'my-daily-nest') + '" — tap Save & Sync to upload.');
+      }
+    } catch (err) {
+      const hint = location.protocol === 'file:' ? ' (Safari blocks cloud sync on local file:// pages — open your Netlify/GitHub HTTPS link!)' : '';
+      if (!silent) setSyncStatus('❌ Pull error: ' + err.message + hint, true);
+    }
+    return false;
+  }
+
+  // ========= FITBIT OAUTH PKCE =========
+  function b64Url(buf) {
+    return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  async function startFitbitAuth() {
+    const cid = S.fitbit.clientId.trim();
+    if (!cid) return showToast('Enter your Fitbit Client ID first');
+    const bytes = crypto.getRandomValues(new Uint8Array(48));
+    const verifier = b64Url(bytes);
+    const challenge = b64Url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    sessionStorage.setItem('fitbit_pkce_verifier', verifier);
+    const redirect = encodeURIComponent(location.origin + location.pathname);
+    const url = `https://www.fitbit.com/oauth2/authorize?response_type=code&client_id=${encodeURIComponent(cid)}&redirect_uri=${redirect}&scope=activity&code_challenge=${challenge}&code_challenge_method=S256`;
+    location.href = url;
+  }
+
+  async function handleFitbitCallback() {
+    const params = new URLSearchParams(location.search);
+    const code = params.get('code');
+    const verifier = sessionStorage.getItem('fitbit_pkce_verifier');
+    if (!code || !verifier || !S.fitbit.clientId) return;
+    try {
+      const body = new URLSearchParams({
+        client_id: S.fitbit.clientId,
+        grant_type: 'authorization_code',
+        redirect_uri: location.origin + location.pathname,
+        code,
+        code_verifier: verifier
+      });
+      const res = await fetch('https://api.fitbit.com/oauth2/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body
+      });
+      if (!res.ok) throw new Error('Token exchange failed');
+      const tok = await res.json();
+      S.fitbit.accessToken = tok.access_token;
+      S.fitbit.tokenExpiresAt = Date.now() + (tok.expires_in || 28800) * 1000;
+      sessionStorage.removeItem('fitbit_pkce_verifier');
+      history.replaceState({}, '', location.pathname);
+      saveState();
+      await pullFitbitSteps();
+    } catch (e) {
+      showToast('Fitbit auth error: ' + e.message);
+    }
+  }
+
+  async function pullFitbitSteps() {
+    if (!S.fitbit.accessToken) return showToast('Connect Fitbit first');
+    try {
+      const res = await fetch('https://api.fitbit.com/1/user/-/activities/steps/date/today/7d.json', {
+        headers: { 'Authorization': 'Bearer ' + S.fitbit.accessToken }
+      });
+      if (!res.ok) throw new Error('Fitbit API error ' + res.status);
+      const data = await res.json();
+      const series = data['activities-steps'] || [];
+      let updated = 0;
+      for (const item of series) {
+        if (item.dateTime) {
+          const dd = ensureDay(item.dateTime);
+          dd.steps = parseInt(item.value, 10) || 0;
+          dd.updatedAt = Date.now();
+          updated++;
+        }
+      }
+      S.fitbit.lastSync = Date.now();
+      saveState();
+      renderAll();
+      showToast(`Synced ${updated} days of Fitbit steps! ⌚`);
+    } catch (e) {
+      showToast('Fitbit sync failed: ' + e.message);
+    }
+  }
+
+  // ========= EVENT DELEGATION =========
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) {
+      if (e.target === backdrop) closeModal();
+      return;
+    }
+    const act = btn.dataset.act;
+
+    if (act === 'close-modal') { closeModal(); return; }
+    if (act === 'toggle-dark') { S.profile.darkMode = !S.profile.darkMode; saveState(); renderHeader(); return; }
+    if (act === 'open-theme') { openThemeModal(); return; }
+    if (act === 'open-sync') { openSyncModal(); return; }
+    if (act === 'sync-tab') { openSyncModal(btn.dataset.tab); return; }
+    if (act === 'open-gcal-settings') { openGCalModal(); return; }
+    if (act === 'open-fitbit') { openFitbitModal(); return; }
+    if (act === 'open-semester-modal') { openSemesterModal(); return; }
+    if (act === 'open-class-editor') { openClassEditor(btn.dataset.cid || null); return; }
+
+    // Week & Day Zoom Navigation
+    if (act === 'select-day') {
+      selectedDay = btn.dataset.day;
+      weekStart = getWeekStart(selectedDay);
+      expandedHabitNoteId = null;
+      renderAll();
+      return;
+    }
+    if (act === 'prev-week') {
+      weekStart = addDays(weekStart, -7);
+      selectedDay = addDays(selectedDay, -7);
+      renderAll();
+      return;
+    }
+    if (act === 'next-week') {
+      weekStart = addDays(weekStart, 7);
+      selectedDay = addDays(selectedDay, 7);
+      renderAll();
+      return;
+    }
+    if (act === 'go-today') {
+      selectedDay = todayKey;
+      weekStart = getWeekStart(todayKey);
+      renderAll();
+      return;
+    }
+    if (act === 'toggle-matrix') { showMatrix = !showMatrix; renderWeek(); return; }
+    if (act === 'toggle-show-all') { showAllHabits = !showAllHabits; renderHabits(); return; }
+
+    // Google Calendar Quick Actions
+    if (act === 'toggle-gcal-embed') { S.gcal.showEmbed = !S.gcal.showEmbed; saveState(); renderGCal(); return; }
+    if (act === 'add-plan-inline') {
+      const label = parseKey(selectedDay).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+      openModal(`
+        <div class="modal-head">
+          <h3>📌 Pin Note for ${esc(label)}</h3>
+          <button class="icon-btn sm" data-act="close-modal">✕</button>
+        </div>
+        <div class="field">
+          <label>Time (optional)</label>
+          <input type="text" id="pinPlanTime" placeholder="e.g., 2:00 PM">
+        </div>
+        <div class="field">
+          <label>Event or Reminder</label>
+          <input type="text" id="pinPlanText" placeholder="e.g., Linear Algebra Study Group">
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:12px">
+          <button class="ghost" data-act="close-modal">Cancel</button>
+          <button class="primary" data-act="save-plan-inline">Pin Note</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('pinPlanText')?.focus(), 40);
+      return;
+    }
+    if (act === 'save-plan-inline') {
+      const txt = (document.getElementById('pinPlanText')?.value || '').trim();
+      const tm = (document.getElementById('pinPlanTime')?.value || '').trim();
+      if (!txt) return showToast('Enter a note first');
+      if (!S.gcal.quickNotes) S.gcal.quickNotes = {};
+      if (!S.gcal.quickNotes[selectedDay]) S.gcal.quickNotes[selectedDay] = [];
+      S.gcal.quickNotes[selectedDay].push({ id: 'p-' + Date.now(), time: tm, text: txt });
+      saveState();
+      closeModal();
+      renderGCal();
+      showToast('Pinned to your day! 📌');
+      return;
+    }
+    if (act === 'del-plan') {
+      if (S.gcal.quickNotes && S.gcal.quickNotes[selectedDay]) {
+        S.gcal.quickNotes[selectedDay] = S.gcal.quickNotes[selectedDay].filter(p => p.id !== btn.dataset.id);
+        saveState();
+        renderGCal();
+      }
+      return;
+    }
+    if (act === 'save-gcal') {
+      S.gcal.accountIdx = Math.max(0, parseInt(document.getElementById('gcalAcct').value, 10) || 0);
+      S.gcal.defaultView = document.getElementById('gcalView').value;
+      S.gcal.embedUrl = document.getElementById('gcalEmbed').value.trim();
+      if (S.gcal.embedUrl) S.gcal.showEmbed = true;
+      saveState();
+      closeModal();
+      renderGCal();
+      showToast('Google Calendar widget updated!');
+      return;
+    }
+
+    // Habit Interactions
+    if (act === 'toggle-habit' || act === 'matrix-toggle') {
+      const hid = btn.dataset.hid;
+      const targetDay = act === 'matrix-toggle' ? btn.dataset.day : selectedDay;
+      const h = S.habits.find(x => x.id === hid);
+      if (!h) return;
+      if (h.type === 'water') {
+        selectedDay = targetDay;
+        renderAll();
+        document.getElementById('waterCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Log water in the Hydration tumbler to fill this habit! 💧');
+        return;
+      }
+      const dd = ensureDay(targetDay);
+      const cur = dd.habits[hid] || {};
+      if (h.type === 'count') {
+        const isNowDone = (cur.value || 0) >= (h.target || 1);
+        dd.habits[hid] = { ...cur, value: isNowDone ? 0 : (h.target || 1), done: !isNowDone };
+      } else {
+        dd.habits[hid] = { ...cur, done: !cur.done };
+      }
+      dd.updatedAt = Date.now();
+      saveState();
+      renderWeek();
+      renderHabits();
+      return;
+    }
+    if (act === 'habit-inc' || act === 'habit-dec') {
+      const hid = btn.dataset.hid;
+      const h = S.habits.find(x => x.id === hid);
+      if (!h) return;
+      const dd = ensureDay(selectedDay);
+      const cur = dd.habits[hid] || { value: 0 };
+      const step = (h.target || 1) >= 20 ? 5 : 1;
+      const next = Math.max(0, (cur.value || 0) + (act === 'habit-inc' ? step : -step));
+      dd.habits[hid] = { ...cur, value: next, done: next >= (h.target || 1) };
+      dd.updatedAt = Date.now();
+      saveState();
+      renderWeek();
+      renderHabits();
+      return;
+    }
+    if (act === 'focus-water') {
+      document.getElementById('waterCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (act === 'toggle-note') {
+      expandedHabitNoteId = expandedHabitNoteId === btn.dataset.hid ? null : btn.dataset.hid;
+      renderHabits();
+      return;
+    }
+    if (act === 'close-note') { expandedHabitNoteId = null; renderHabits(); return; }
+    if (act === 'save-note') {
+      const hid = btn.dataset.hid;
+      const val = (document.getElementById('noteInput-' + hid)?.value || '').trim();
+      const dd = ensureDay(selectedDay);
+      dd.habits[hid] = { ...(dd.habits[hid] || {}), note: val };
+      dd.updatedAt = Date.now();
+      expandedHabitNoteId = null;
+      saveState();
+      renderHabits();
+      showToast('Daily detail saved 📝');
+      return;
+    }
+    if (act === 'new-habit') { openHabitModal(null); return; }
+    if (act === 'edit-habit') { openHabitModal(btn.dataset.hid); return; }
+
+    // Habit Modal Controls
+    if (act === 'pick-h-emoji' && draftHabit) {
+      draftHabit.emoji = btn.dataset.val;
+      draftHabit.png = '';
+      syncHabitDraftInputs();
+      renderHabitModal(S.habits.some(h => h.id === draftHabit.id));
+      return;
+    }
+    if (act === 'clear-h-png' && draftHabit) {
+      draftHabit.png = '';
+      syncHabitDraftInputs();
+      renderHabitModal(S.habits.some(h => h.id === draftHabit.id));
+      return;
+    }
+    if (act === 'h-pick-color' && draftHabit) {
+      draftHabit.color = btn.dataset.val;
+      syncHabitDraftInputs();
+      renderHabitModal(S.habits.some(h => h.id === draftHabit.id));
+      return;
+    }
+    if (act === 'h-days-preset' && draftHabit) {
+      draftHabit.days = btn.dataset.days.split(',').map(Number);
+      syncHabitDraftInputs();
+      renderHabitModal(S.habits.some(h => h.id === draftHabit.id));
+      return;
+    }
+    if (act === 'h-toggle-day' && draftHabit) {
+      const idx = Number(btn.dataset.idx);
+      if (draftHabit.days.includes(idx)) {
+        if (draftHabit.days.length > 1) draftHabit.days = draftHabit.days.filter(x => x !== idx);
+      } else {
+        draftHabit.days = [...draftHabit.days, idx].sort((a,b) => a-b);
+      }
+      syncHabitDraftInputs();
+      renderHabitModal(S.habits.some(h => h.id === draftHabit.id));
+      return;
+    }
+    if (act === 'save-habit' && draftHabit) {
+      syncHabitDraftInputs();
+      if (!draftHabit.name.trim()) return showToast('Please enter a habit name');
+      const idx = S.habits.findIndex(h => h.id === draftHabit.id);
+      if (idx >= 0) S.habits[idx] = draftHabit;
+      else S.habits.push(draftHabit);
+      saveState();
+      closeModal();
+      renderWeek();
+      renderHabits();
+      showToast('Habit saved! ✨');
+      return;
+    }
+    if (act === 'delete-habit') {
+      const h = S.habits.find(x => x.id === btn.dataset.hid);
+      if (h) {
+        h.archived = true;
+        saveState();
+        closeModal();
+        renderWeek();
+        renderHabits();
+        showToast('Habit archived (past history preserved)');
+      }
+      return;
+    }
+
+    // Water / Hydration Pouring Actions
+    if (act === 'select-drink') { selectedDrink = btn.dataset.drink; renderWater(); return; }
+    if (act === 'pour-water' || act === 'pour-custom') {
+      const ml = act === 'pour-custom' ? customPourMl : Number(btn.dataset.ml);
+      const dd = ensureDay(selectedDay);
+      const goal = S.waterGoal || 2400;
+      const prevTotal = getWaterTotal(selectedDay);
+      const prevY = Math.round(166 - Math.min(1, prevTotal / goal) * 140);
+      dd.water.push({ id: 'w-' + Date.now(), ml, drink: selectedDrink, ts: Date.now() });
+      dd.updatedAt = Date.now();
+      const newTotal = getWaterTotal(selectedDay);
+      const newY = Math.round(166 - Math.min(1, newTotal / goal) * 140);
+      const reachedGoal = prevTotal < goal && newTotal >= goal;
+      saveState();
+      renderWater(prevY);
+      renderWeek();
+      renderHabits();
+      // Smoothly pour liquid stream, rise water surface, and pop bubbles!
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const lvl = document.getElementById('waterLevelGroup');
+          if (lvl) lvl.style.transform = `translateY(${newY}px)`;
+          triggerPourAnimation(ml, reachedGoal);
+        });
+      });
+      if (reachedGoal) showToast('Daily hydration goal reached! 💧✨');
+      return;
+    }
+    if (act === 'del-water') {
+      const dd = ensureDay(selectedDay);
+      dd.water = dd.water.filter(w => w.id !== btn.dataset.id);
+      dd.updatedAt = Date.now();
+      saveState();
+      renderWater();
+      renderWeek();
+      renderHabits();
+      return;
+    }
+    if (act === 'edit-water-goal') {
+      openModal(`
+        <div class="modal-head">
+          <h3>💧 Daily Hydration Goal</h3>
+          <button class="icon-btn sm" data-act="close-modal">✕</button>
+        </div>
+        <div class="field">
+          <label>Target in milliliters (ml)</label>
+          <input type="number" id="waterGoalInput" min="500" max="8000" step="100" value="${S.waterGoal || 2400}">
+        </div>
+        <div class="row" style="margin-bottom:14px">
+          <button class="sm ghost" data-act="set-water-preset" data-val="2000">2,000 ml</button>
+          <button class="sm ghost" data-act="set-water-preset" data-val="2400">2,400 ml</button>
+          <button class="sm ghost" data-act="set-water-preset" data-val="3000">3,000 ml</button>
+        </div>
+        <div class="row" style="justify-content:flex-end">
+          <button class="ghost" data-act="close-modal">Cancel</button>
+          <button class="primary" data-act="save-water-goal">Save Goal</button>
+        </div>
+      `);
+      return;
+    }
+    if (act === 'set-water-preset') {
+      const inp = document.getElementById('waterGoalInput');
+      if (inp) inp.value = btn.dataset.val;
+      return;
+    }
+    if (act === 'save-water-goal') {
+      const num = parseInt(document.getElementById('waterGoalInput')?.value, 10);
+      if (num >= 500 && num <= 8000) {
+        S.waterGoal = num;
+        S.habits.forEach(h => { if (h.type === 'water') h.target = num; });
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(`Hydration goal set to ${num.toLocaleString()} ml 💧`);
+      } else {
+        showToast('Enter a goal between 500 and 8000 ml');
+      }
+      return;
+    }
+
+    // Study Actions
+    if (act === 'select-class') { S.selectedClassId = btn.dataset.cid; saveState(false); renderStudy(); return; }
+    if (act === 'timer-mode') {
+      if (S.runningTimer) return;
+      if (btn.dataset.mode === 'pomodoro' && S.timerMode === 'pomodoro') {
+        // Cycle popular focus durations cleanly (25 -> 45 -> 50 -> 15 -> 25)
+        const presets = [25, 45, 50, 15];
+        const nextIdx = (presets.indexOf(S.pomoMinutes) + 1) % presets.length;
+        S.pomoMinutes = presets[nextIdx];
+        showToast(`Pomodoro set to ${S.pomoMinutes} min`);
+      }
+      S.timerMode = btn.dataset.mode;
+      saveState(false);
+      renderStudy();
+      return;
+    }
+    if (act === 'toggle-timer') {
+      if (S.runningTimer) {
+        const el = getRunningElapsed();
+        const dd = ensureDay(todayKey);
+        dd.study[S.runningTimer.classId] = (dd.study[S.runningTimer.classId] || 0) + el;
+        dd.updatedAt = Date.now();
+        S.runningTimer = null;
+        saveState();
+        renderAll();
+        showToast(`Saved ${Math.max(1, Math.round(el / 60))} min of study! 📚`);
+      } else if (S.selectedClassId) {
+        S.runningTimer = {
+          classId: S.selectedClassId,
+          startedAt: Date.now(),
+          mode: S.timerMode,
+          targetSec: (S.pomoMinutes || 25) * 60
+        };
+        saveState(false);
+        renderStudy();
+      }
+      return;
+    }
+    if (act === 'quick-study') {
+      if (!S.selectedClassId) return;
+      const mins = Number(btn.dataset.min) || 15;
+      const dd = ensureDay(selectedDay);
+      dd.study[S.selectedClassId] = (dd.study[S.selectedClassId] || 0) + mins * 60;
+      dd.updatedAt = Date.now();
+      saveState();
+      renderStudy();
+      renderWeek();
+      showToast(`Logged +${mins} min! 📚`);
+      return;
+    }
+    if (act === 'add-semester') {
+      const name = (document.getElementById('newSemName')?.value || '').trim();
+      if (!name) return showToast('Enter a semester name');
+      const id = 'sem-' + Date.now();
+      S.semesters.push({ id, name, classes: [] });
+      S.activeSemesterId = id;
+      saveState();
+      openSemesterModal();
+      renderStudy();
+      showToast(`Created ${name} semester! 🎓`);
+      return;
+    }
+    if (act === 'del-class') {
+      const sem = getActiveSemester();
+      if (sem) {
+        sem.classes = sem.classes.filter(c => c.id !== btn.dataset.cid);
+        saveState();
+        openSemesterModal();
+        renderStudy();
+      }
+      return;
+    }
+    if (act === 'pick-c-emoji' && draftClass) {
+      draftClass.emoji = btn.dataset.val;
+      draftClass.png = '';
+      syncClassDraftInputs();
+      renderClassEditor(getActiveSemester()?.classes.some(c => c.id === draftClass.id));
+      return;
+    }
+    if (act === 'clear-c-png' && draftClass) {
+      draftClass.png = '';
+      syncClassDraftInputs();
+      renderClassEditor(getActiveSemester()?.classes.some(c => c.id === draftClass.id));
+      return;
+    }
+    if (act === 'c-pick-color' && draftClass) {
+      draftClass.color = btn.dataset.val;
+      syncClassDraftInputs();
+      renderClassEditor(getActiveSemester()?.classes.some(c => c.id === draftClass.id));
+      return;
+    }
+    if (act === 'save-class' && draftClass) {
+      syncClassDraftInputs();
+      if (!draftClass.name.trim()) return showToast('Enter a class name');
+      const sem = getActiveSemester();
+      if (sem) {
+        const idx = sem.classes.findIndex(c => c.id === draftClass.id);
+        if (idx >= 0) sem.classes[idx] = draftClass;
+        else sem.classes.push(draftClass);
+        S.selectedClassId = draftClass.id;
+        saveState();
+        openSemesterModal();
+        renderStudy();
+        showToast('Class saved! 📘');
+      }
+      return;
+    }
+
+    // Steps Actions
+    if (act === 'add-steps') {
+      const dd = ensureDay(selectedDay);
+      dd.steps = Math.max(0, (dd.steps || 0) + Number(btn.dataset.val));
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      renderWeek();
+      return;
+    }
+
+    // Theme & Profile PNG Actions
+    if (act === 'set-palette') {
+      S.profile.palette = btn.dataset.val;
+      saveState();
+      renderHeader();
+      openThemeModal();
+      return;
+    }
+    if (act === 'clear-mascot-png') { S.profile.mascotPng = ''; saveState(); renderHeader(); openThemeModal(); return; }
+    if (act === 'clear-cover-png') { S.profile.coverPng = ''; saveState(); renderHeader(); openThemeModal(); return; }
+    if (act === 'del-sticker') {
+      S.profile.stickers = (S.profile.stickers || []).filter(s => s.id !== btn.dataset.id);
+      saveState();
+      renderHeader();
+      openThemeModal();
+      return;
+    }
+    if (act === 'save-profile') {
+      S.profile.title = (document.getElementById('profTitle')?.value || '').trim() || 'mcc';
+      S.profile.subtitle = (document.getElementById('profSub')?.value || '').trim();
+      saveState();
+      closeModal();
+      renderHeader();
+      showToast('Nest appearance updated! 🎨');
+      return;
+    }
+
+    // Fitbit Actions
+    if (act === 'connect-fitbit') {
+      S.fitbit.clientId = (document.getElementById('fitbitClientId')?.value || '').trim();
+      saveState();
+      await startFitbitAuth();
+      return;
+    }
+    if (act === 'sync-fitbit-now') { await pullFitbitSteps(); return; }
+    if (act === 'disconnect-fitbit') {
+      S.fitbit.accessToken = '';
+      S.fitbit.tokenExpiresAt = 0;
+      saveState();
+      openFitbitModal();
+      renderSteps();
+      showToast('Fitbit disconnected');
+      return;
+    }
+
+    // Cloud Sync Actions
+    if (act === 'export-icloud') {
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'DailyNest_Sync.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast('Save DailyNest_Sync.json into your iCloud Drive folder! 🍎');
+      return;
+    }
+    if (act === 'import-icloud-trigger') {
+      document.getElementById('icloudImportInput')?.click();
+      return;
+    }
+    if (act === 'link-icloud-file' && window.showSaveFilePicker) {
+      try {
+        icloudFileHandle = await window.showSaveFilePicker({
+          suggestedName: 'DailyNest_Sync.json',
+          types: [{ description: 'Daily Nest JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        const writable = await icloudFileHandle.createWritable();
+        await writable.write(JSON.stringify(S, null, 2));
+        await writable.close();
+        S.sync.lastSyncedAt = Date.now();
+        saveState(false);
+        renderHeader();
+        openSyncModal('icloud');
+        showToast('Linked & saved to iCloud Drive file! ☁️');
+      } catch (err) {
+        if (err.name !== 'AbortError') showToast('Could not link file: ' + err.message);
+      }
+      return;
+    }
+    if (act === 'sync-linked-file' && icloudFileHandle) {
+      try {
+        const file = await icloudFileHandle.getFile();
+        const text = await file.text();
+        if (text.trim()) {
+          S = mergeStates(S, JSON.parse(text));
+        }
+        const writable = await icloudFileHandle.createWritable();
+        await writable.write(JSON.stringify(S, null, 2));
+        await writable.close();
+        S.sync.lastSyncedAt = Date.now();
+        saveState(false);
+        renderAll();
+        openSyncModal('icloud');
+        showToast('Merged & synced with iCloud Drive! ✨');
+      } catch (err) {
+        showToast('Sync error: ' + err.message);
+      }
+      return;
+    }
+    if (act === 'save-supabase' || act === 'save-gist') {
+      captureSyncInputs();
+      await cloudPull(true);
+      await cloudPush(false);
+      return;
+    }
+    if (act === 'cloud-push') { captureSyncInputs(); await cloudPush(false); return; }
+    if (act === 'cloud-pull') { captureSyncInputs(); await cloudPull(false); return; }
+  });
+
+  function syncHabitDraftInputs() {
+    if (!draftHabit) return;
+    const n = document.getElementById('hName'); if (n) draftHabit.name = n.value;
+    const ty = document.getElementById('hType'); if (ty) draftHabit.type = ty.value;
+    const tg = document.getElementById('hTarget'); if (tg) draftHabit.target = Math.max(1, parseInt(tg.value, 10) || 1);
+    const un = document.getElementById('hUnit'); if (un) draftHabit.unit = un.value.trim();
+    const nh = document.getElementById('hNoteHint'); if (nh) draftHabit.noteHint = nh.value;
+  }
+  function syncClassDraftInputs() {
+    if (!draftClass) return;
+    const n = document.getElementById('cName'); if (n) draftClass.name = n.value;
+    const cd = document.getElementById('cCode'); if (cd) draftClass.code = cd.value;
+    const g = document.getElementById('cGoal'); if (g) draftClass.weeklyGoalMin = Math.max(15, parseInt(g.value, 10) || 180);
+  }
+
+  // Input & Change listeners
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'waterSlider') {
+      customPourMl = Number(t.value);
+      const btn = document.getElementById('customPourBtn');
+      if (btn) btn.textContent = `Pour ${customPourMl}ml`;
+    }
+  });
+
+  document.addEventListener('change', async e => {
+    const t = e.target;
+    if (t.id === 'semesterSelect') {
+      S.activeSemesterId = t.value;
+      saveState();
+      renderStudy();
+      return;
+    }
+    if (t.id === 'stepsInput') {
+      const dd = ensureDay(selectedDay);
+      dd.steps = Math.max(0, parseInt(t.value, 10) || 0);
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      renderWeek();
+      return;
+    }
+    if (t.id === 'stepGoalInput') {
+      S.stepGoal = Math.max(500, parseInt(t.value, 10) || 8000);
+      saveState();
+      renderSteps();
+      renderWeek();
+      return;
+    }
+    if (t.id === 'hType' && draftHabit) {
+      syncHabitDraftInputs();
+      const row = document.getElementById('hTargetRow');
+      if (row) row.classList.toggle('hidden', t.value === 'check');
+      return;
+    }
+
+    // PNG File Uploads
+    if (t.id === 'hPngFile' && t.files[0] && draftHabit) {
+      syncHabitDraftInputs();
+      draftHabit.png = await compressImageFile(t.files[0], 160);
+      renderHabitModal(S.habits.some(h => h.id === draftHabit.id));
+      return;
+    }
+    if (t.id === 'cPngFile' && t.files[0] && draftClass) {
+      syncClassDraftInputs();
+      draftClass.png = await compressImageFile(t.files[0], 160);
+      renderClassEditor(getActiveSemester()?.classes.some(c => c.id === draftClass.id));
+      return;
+    }
+    if (t.id === 'mascotPngFile' && t.files[0]) {
+      S.profile.mascotPng = await compressImageFile(t.files[0], 220);
+      saveState();
+      renderHeader();
+      openThemeModal();
+      showToast('Mascot PNG updated! ✨');
+      return;
+    }
+    if (t.id === 'coverPngFile' && t.files[0]) {
+      S.profile.coverPng = await compressImageFile(t.files[0], 900);
+      saveState();
+      renderHeader();
+      openThemeModal();
+      showToast('Cover banner updated! 🖼️');
+      return;
+    }
+    if (t.id === 'stickerPngFile' && t.files[0]) {
+      const png = await compressImageFile(t.files[0], 160);
+      if (!S.profile.stickers) S.profile.stickers = [];
+      S.profile.stickers.push({ id: 'st-' + Date.now(), png, label: t.files[0].name });
+      saveState();
+      renderHeader();
+      openThemeModal();
+      showToast('Added PNG sticker! 🎀');
+      return;
+    }
+
+    // iCloud Drive JSON Import & Smart Merge
+    if (t.id === 'icloudImportInput' && t.files[0]) {
+      try {
+        const text = await t.files[0].text();
+        const remote = JSON.parse(text);
+        S = mergeStates(S, remote);
+        S.sync.lastSyncedAt = Date.now();
+        saveState(false);
+        closeModal();
+        renderAll();
+        showToast('Merged iCloud Drive backup! 🍎✨');
+      } catch (err) {
+        showToast('Invalid sync file');
+      }
+      return;
+    }
+
+    // Fitbit CSV / JSON Import
+    if (t.id === 'fitbitCsvFile' && t.files[0]) {
+      try {
+        const text = await t.files[0].text();
+        let count = 0;
+        if (t.files[0].name.endsWith('.json')) {
+          const arr = JSON.parse(text);
+          const list = Array.isArray(arr) ? arr : (arr['activities-steps'] || []);
+          for (const row of list) {
+            const k = (row.dateTime || '').slice(0, 10);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
+              const dd = ensureDay(k);
+              dd.steps = parseInt(row.value, 10) || 0;
+              dd.updatedAt = Date.now();
+              count++;
+            }
+          }
+        } else {
+          for (const line of text.split(/\r?\n/)) {
+            const parts = line.split(',').map(s => s.replace(/"/g, '').trim());
+            if (/^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
+              const dd = ensureDay(parts[0]);
+              dd.steps = parseInt(parts[1].replace(/,/g, ''), 10) || 0;
+              dd.updatedAt = Date.now();
+              count++;
+            }
+          }
+        }
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(`Imported ${count} days of Fitbit steps! ⌚`);
+      } catch (err) {
+        showToast('Could not parse Fitbit file');
+      }
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
+  });
+
+  // Live Study Timer Tick + Midnight Rollover
+  setInterval(() => {
+    const nowKey = toKey(new Date());
+    if (nowKey !== todayKey) {
+      const wasToday = selectedDay === todayKey;
+      todayKey = nowKey;
+      if (wasToday) {
+        selectedDay = todayKey;
+        weekStart = getWeekStart(todayKey);
+      }
+      renderAll();
+      return;
+    }
+    if (S.runningTimer) {
+      const el = getRunningElapsed();
+      const disp = S.runningTimer.mode === 'pomodoro'
+        ? Math.max(0, S.runningTimer.targetSec - el)
+        : el;
+      const clockEl = document.getElementById('studyClock');
+      if (clockEl) clockEl.textContent = fmtTimer(disp);
+      document.title = `⏱ ${fmtTimer(disp)} · ${S.profile.title || 'mcc'}`;
+      if (S.runningTimer.mode === 'pomodoro' && disp === 0) {
+        const dd = ensureDay(todayKey);
+        dd.study[S.runningTimer.classId] = (dd.study[S.runningTimer.classId] || 0) + S.runningTimer.targetSec;
+        S.runningTimer = null;
+        saveState();
+        renderAll();
+        showToast('Pomodoro session complete! Great focus 🎉');
+      }
+    } else {
+      document.title = S.profile.title || 'mcc';
+    }
+  }, 1000);
+
+  // Auto-pull cloud sync on load / tab focus if configured
+  window.addEventListener('focus', () => {
+    if (S.sync.mode !== 'local') cloudPull(true);
+  });
+
+  // Register Service Worker if hosted over HTTP(S)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // Init
+  renderAll();
+  handleFitbitCallback();
+  if (S.sync.mode !== 'local') cloudPull(true);
+})();
+</script>
+</body>
+</html>

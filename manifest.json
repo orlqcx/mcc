@@ -1,0 +1,17 @@
+{
+  "name": "mcc",
+  "short_name": "mcc",
+  "description": "Cozy habit tracker, animated hydration tracker, semester study companion, Fitbit steps, and Google Calendar hub.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fdf3f0",
+  "theme_color": "#fdf3f0",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
