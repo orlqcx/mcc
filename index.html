@@ -40,124 +40,138 @@
   color-scheme: light;
 }
 
-/* Pastel Theme Variants */
+/* Theme Palettes */
+:root[data-palette="sakura"] {
+  --bg: #fef2f6; --bg-soft: #fce3ec; --card: #ffffff; --card-elev: #fff9fb;
+  --ink: #47323d; --mute: #8f7483; --pink: #f9bdd5; --pink-soft: #fde8f1;
+  --mint: #c0e4cc; --mint-deep: #4b9c6d; --sky: #c4daf7; --sky-deep: #558ad6;
+  --accent: #e56a9d; --accent-deep: #c44c7e; --accent-soft: #fce6f0; --line: #f5d8e5;
+  --shadow: rgba(168, 104, 134, 0.14);
+}
+:root[data-palette="berry"] {
+  --bg: #fbf0f3; --bg-soft: #f4dfe6; --card: #ffffff; --card-elev: #fdf8fa;
+  --ink: #452e3a; --mute: #8a6e7d; --pink: #ebb3c7; --pink-soft: #fae5ed;
+  --mint: #b7ded0; --mint-deep: #46967a; --sky: #cbbef2; --sky-deep: #7863b8;
+  --accent: #c95882; --accent-deep: #a63d65; --accent-soft: #f7e1ea; --line: #edd4de;
+  --shadow: rgba(152, 94, 118, 0.14);
+}
+:root[data-palette="rose"] {
+  --bg: #f9f2f3; --bg-soft: #f0e4e6; --card: #ffffff; --card-elev: #fcf9fa;
+  --ink: #47393c; --mute: #8c7a7e; --pink: #e2bec6; --pink-soft: #f4e6e9;
+  --mint: #bfd9cf; --mint-deep: #4d8f79; --sky: #c7d6e8; --sky-deep: #5a7fa8;
+  --accent: #b86b7e; --accent-deep: #964f61; --accent-soft: #f2e2e6; --line: #e8d8dc;
+  --shadow: rgba(138, 102, 110, 0.14);
+}
+:root[data-palette="butter"] {
+  --bg: #fdf9ec; --bg-soft: #f8efd7; --card: #ffffff; --card-elev: #fffdf7;
+  --ink: #473f2d; --mute: #8f846b; --pink: #f5dca0; --pink-soft: #fcf2d7;
+  --mint: #c2e3c0; --mint-deep: #4e9654; --sky: #bed8f2; --sky-deep: #4e87bf;
+  --accent: #d4982a; --accent-deep: #b07a18; --accent-soft: #fbf0d2; --line: #efe4c6;
+  --shadow: rgba(158, 134, 78, 0.14);
+}
+:root[data-palette="oat"] {
+  --bg: #f7f3ee; --bg-soft: #eee7de; --card: #ffffff; --card-elev: #fbf9f6;
+  --ink: #423932; --mute: #877b71; --pink: #dfd0c0; --pink-soft: #f3ece4;
+  --mint: #c2d9c6; --mint-deep: #52875e; --sky: #c5d4e3; --sky-deep: #5b7b9c;
+  --accent: #9c7b60; --accent-deep: #7d5f46; --accent-soft: #efe7df; --line: #e6ddd3;
+  --shadow: rgba(130, 112, 94, 0.14);
+}
 :root[data-palette="matcha"] {
-  --bg: #f5f7f0;
-  --bg-soft: #ebf0e2;
-  --card: #ffffff;
-  --card-elev: #fbfcf8;
-  --ink: #344133;
-  --mute: #768574;
-  --pink: #c7dfb9;
-  --pink-soft: #eaf4e4;
-  --mint: #a8d9ba;
-  --mint-deep: #3d8c5f;
-  --sky: #f3d7a5;
-  --sky-deep: #c28836;
-  --accent: #689e64;
-  --accent-deep: #4f804c;
-  --accent-soft: #e6f2e4;
-  --line: #dfe7d7;
+  --bg: #f5f7f0; --bg-soft: #ebf0e2; --card: #ffffff; --card-elev: #fbfcf8;
+  --ink: #344133; --mute: #768574; --pink: #c7dfb9; --pink-soft: #eaf4e4;
+  --mint: #a8d9ba; --mint-deep: #3d8c5f; --sky: #f3d7a5; --sky-deep: #c28836;
+  --accent: #689e64; --accent-deep: #4f804c; --accent-soft: #e6f2e4; --line: #dfe7d7;
   --shadow: rgba(93, 120, 88, 0.14);
 }
+:root[data-palette="seafoam"] {
+  --bg: #eff8f6; --bg-soft: #e1f1ee; --card: #ffffff; --card-elev: #f7fcfb;
+  --ink: #2c4240; --mute: #6d8784; --pink: #b3e2da; --pink-soft: #e3f5f2;
+  --mint: #a9e0cc; --mint-deep: #379175; --sky: #f5ccd6; --sky-deep: #c76b84;
+  --accent: #3f9c92; --accent-deep: #2c7d74; --accent-soft: #dff3f0; --line: #d4eae6;
+  --shadow: rgba(74, 128, 122, 0.14);
+}
 :root[data-palette="sky"] {
-  --bg: #f1f6fc;
-  --bg-soft: #e4eef9;
-  --card: #ffffff;
-  --card-elev: #f8fbff;
-  --ink: #323f54;
-  --mute: #74849c;
-  --pink: #bfd8f8;
-  --pink-soft: #e8f1fd;
-  --mint: #b2e4d8;
-  --mint-deep: #3f9987;
-  --sky: #d7c7f8;
-  --sky-deep: #7a64c7;
-  --accent: #5d8fe0;
-  --accent-deep: #4472c2;
-  --accent-soft: #e4eefc;
-  --line: #d9e5f5;
+  --bg: #f1f6fc; --bg-soft: #e4eef9; --card: #ffffff; --card-elev: #f8fbff;
+  --ink: #323f54; --mute: #74849c; --pink: #bfd8f8; --pink-soft: #e8f1fd;
+  --mint: #b2e4d8; --mint-deep: #3f9987; --sky: #d7c7f8; --sky-deep: #7a64c7;
+  --accent: #5d8fe0; --accent-deep: #4472c2; --accent-soft: #e4eefc; --line: #d9e5f5;
   --shadow: rgba(88, 116, 160, 0.14);
 }
+:root[data-palette="blueberry"] {
+  --bg: #f1f2fb; --bg-soft: #e5e7f7; --card: #ffffff; --card-elev: #f8f9fe;
+  --ink: #323652; --mute: #757a99; --pink: #c4c9f5; --pink-soft: #e9ebfc;
+  --mint: #b5e2d8; --mint-deep: #3f9483; --sky: #f5dea8; --sky-deep: #bf8d32;
+  --accent: #6672cc; --accent-deep: #4b56ad; --accent-soft: #e6e8fa; --line: #dadcf2;
+  --shadow: rgba(94, 102, 162, 0.14);
+}
 :root[data-palette="lavender"] {
-  --bg: #f6f2fb;
-  --bg-soft: #ece4f7;
-  --card: #ffffff;
-  --card-elev: #fbf9fe;
-  --ink: #3e344c;
-  --mute: #827594;
-  --pink: #d9c3f3;
-  --pink-soft: #efe7fb;
-  --mint: #b7e3d4;
-  --mint-deep: #45967c;
-  --sky: #f3c4da;
-  --sky-deep: #c66796;
-  --accent: #956fd4;
-  --accent-deep: #7852ba;
-  --accent-soft: #eee6fb;
-  --line: #e4daf2;
+  --bg: #f6f2fb; --bg-soft: #ece4f7; --card: #ffffff; --card-elev: #fbf9fe;
+  --ink: #3e344c; --mute: #827594; --pink: #d9c3f3; --pink-soft: #efe7fb;
+  --mint: #b7e3d4; --mint-deep: #45967c; --sky: #f3c4da; --sky-deep: #c66796;
+  --accent: #956fd4; --accent-deep: #7852ba; --accent-soft: #eee6fb; --line: #e4daf2;
   --shadow: rgba(120, 96, 158, 0.14);
 }
 :root[data-palette="peach"] {
-  --bg: #fdf5ee;
-  --bg-soft: #f9eadc;
-  --card: #ffffff;
-  --card-elev: #fffbf7;
-  --ink: #4a3931;
-  --mute: #927d73;
-  --pink: #f8c6a6;
-  --pink-soft: #feefe4;
-  --mint: #bce0c3;
-  --mint-deep: #4c965c;
-  --sky: #bdd8f2;
-  --sky-deep: #4d88c4;
-  --accent: #e5835c;
-  --accent-deep: #c96842;
-  --accent-soft: #fdece3;
-  --line: #f2dfd0;
+  --bg: #fdf5ee; --bg-soft: #f9eadc; --card: #ffffff; --card-elev: #fffbf7;
+  --ink: #4a3931; --mute: #927d73; --pink: #f8c6a6; --pink-soft: #feefe4;
+  --mint: #bce0c3; --mint-deep: #4c965c; --sky: #bdd8f2; --sky-deep: #4d88c4;
+  --accent: #e5835c; --accent-deep: #c96842; --accent-soft: #fdece3; --line: #f2dfd0;
   --shadow: rgba(162, 118, 92, 0.14);
 }
 
 /* Cozy Dark Mode */
 :root[data-theme="dark"] {
-  --bg: #201a23;
-  --bg-soft: #2a222e;
-  --card: #2c2431;
-  --card-elev: #342b3a;
-  --ink: #f4e8f0;
-  --mute: #b29fad;
-  --pink: #7c445c;
-  --pink-soft: #3d2834;
-  --mint: #437e67;
-  --mint-deep: #75cba9;
-  --sky: #466996;
-  --sky-deep: #86bdf5;
-  --butter: #7e6b3d;
-  --accent: #ef8aad;
-  --accent-deep: #f5a6c1;
-  --accent-soft: #432b39;
-  --line: #413647;
-  --shadow: rgba(0, 0, 0, 0.35);
-  --water-top: #5eb8fa;
-  --water-mid: #3a97e3;
-  --water-bot: #2774ba;
+  --bg: #201a23; --bg-soft: #2a222e; --card: #2c2431; --card-elev: #342b3a;
+  --ink: #f4e8f0; --mute: #b29fad; --pink: #7c445c; --pink-soft: #3d2834;
+  --mint: #437e67; --mint-deep: #75cba9; --sky: #466996; --sky-deep: #86bdf5;
+  --butter: #7e6b3d; --accent: #ef8aad; --accent-deep: #c9678a; --accent-soft: #432b39;
+  --line: #413647; --shadow: rgba(0, 0, 0, 0.35);
+  --water-top: #5eb8fa; --water-mid: #3a97e3; --water-bot: #2774ba;
   color-scheme: dark;
+}
+:root[data-theme="dark"][data-palette="sakura"] {
+  --bg: #231920; --bg-soft: #2d202a; --card: #30222c; --card-elev: #3a2936;
+  --ink: #f7e9f1; --mute: #b89ead; --line: #473342; --accent: #df6c9c; --accent-deep: #ba4d7b; --accent-soft: #442838;
+}
+:root[data-theme="dark"][data-palette="berry"] {
+  --bg: #22181e; --bg-soft: #2c1f27; --card: #2f212a; --card-elev: #382833;
+  --ink: #f5e8ef; --mute: #b49aa8; --line: #46323f; --accent: #cc5f88; --accent-deep: #a64168; --accent-soft: #422534;
+}
+:root[data-theme="dark"][data-palette="rose"] {
+  --bg: #221c1e; --bg-soft: #2c2427; --card: #2f2629; --card-elev: #392e32;
+  --ink: #f2eaec; --mute: #b0a0a4; --line: #46393d; --accent: #bd7084; --accent-deep: #995265; --accent-soft: #402c32;
+}
+:root[data-theme="dark"][data-palette="butter"] {
+  --bg: #221f17; --bg-soft: #2c281e; --card: #302b20; --card-elev: #3a3427;
+  --ink: #f5f0e1; --mute: #b5ad96; --line: #474031; --accent: #c99228; --accent-deep: #a17116; --accent-soft: #403622;
+}
+:root[data-theme="dark"][data-palette="oat"] {
+  --bg: #201d1a; --bg-soft: #292521; --card: #2d2824; --card-elev: #36302b;
+  --ink: #f2ece6; --mute: #afa59c; --line: #443d37; --accent: #a68568; --accent-deep: #85664b; --accent-soft: #3d342c;
 }
 :root[data-theme="dark"][data-palette="matcha"] {
   --bg: #1b211b; --bg-soft: #232b23; --card: #262f26; --card-elev: #2e382e;
   --ink: #e8f0e6; --mute: #9eae9c; --line: #394638; --accent: #569152; --accent-deep: #3f703c; --accent-soft: #2f3f2e;
 }
+:root[data-theme="dark"][data-palette="seafoam"] {
+  --bg: #162120; --bg-soft: #1e2c2b; --card: #21302e; --card-elev: #293b39;
+  --ink: #e6f2f0; --mute: #97b0ad; --line: #344a47; --accent: #3d998f; --accent-deep: #2a786f; --accent-soft: #243d3a;
+}
 :root[data-theme="dark"][data-palette="sky"] {
   --bg: #181f2a; --bg-soft: #202938; --card: #232d3d; --card-elev: #2b374a;
-  --ink: #e7effa; --mute: #97a8c2; --line: #36455c; --accent: #7aa8f0; --accent-soft: #2a3952;
+  --ink: #e7effa; --mute: #97a8c2; --line: #36455c; --accent: #5e8fe0; --accent-deep: #4370bd; --accent-soft: #2a3952;
+}
+:root[data-theme="dark"][data-palette="blueberry"] {
+  --bg: #191a29; --bg-soft: #212336; --card: #25273c; --card-elev: #2e304a;
+  --ink: #eaecfa; --mute: #9c9fc2; --line: #3a3d5c; --accent: #6c78d1; --accent-deep: #505bb0; --accent-soft: #2e3152;
 }
 :root[data-theme="dark"][data-palette="lavender"] {
   --bg: #1e1a27; --bg-soft: #272233; --card: #2a2438; --card-elev: #332c43;
-  --ink: #eee8f7; --mute: #a89dbc; --line: #403752; --accent: #b08ee8; --accent-soft: #382e4d;
+  --ink: #eee8f7; --mute: #a89dbc; --line: #403752; --accent: #9570d6; --accent-deep: #7651b8; --accent-soft: #382e4d;
 }
 :root[data-theme="dark"][data-palette="peach"] {
   --bg: #231c18; --bg-soft: #2d241f; --card: #302621; --card-elev: #3a2f29;
-  --ink: #f5ebe4; --mute: #b5a196; --line: #493b33; --accent: #ee9774; --accent-soft: #443129;
+  --ink: #f5ebe4; --mute: #b5a196; --line: #493b33; --accent: #de825b; --accent-deep: #ba643f; --accent-soft: #443129;
 }
 
 * { box-sizing: border-box; }
@@ -2507,14 +2521,14 @@ textarea { resize: vertical; width: 100%; }
       <div class="card-head">
         <h2 class="card-title">📚 Study</h2>
         <div class="row">
-          <select id="semesterSelect" aria-label="Select semester" style="padding:5px 9px;font-size:13px">${semOptions}</select>
-          <button class="ghost sm" data-act="open-semester-modal">Manage Classes</button>
+          ${semOptions ? `<select id="semesterSelect" aria-label="Select semester" style="padding:5px 9px;font-size:13px">${semOptions}</select>` : ''}
+          <button class="ghost sm" data-act="open-semester-modal">Semesters & Classes</button>
         </div>
       </div>
 
       <div class="class-chips">
-        ${classChips || '<span class="mute">Add your classes for this semester!</span>'}
-        <button class="ghost sm" data-act="open-class-editor">+ Class</button>
+        ${classChips || `<span class="mute">${sem ? 'Add your classes for this semester!' : 'Create a semester to add classes.'}</span>`}
+        ${sem ? '<button class="ghost sm" data-act="open-class-editor">+ Class</button>' : '<button class="ghost sm" data-act="open-semester-modal">+ New Semester</button>'}
       </div>
 
       <div class="timer-box">
@@ -2727,11 +2741,18 @@ textarea { resize: vertical; width: 100%; }
   // Modal: Theme & PNG Customization Studio
   function openThemeModal() {
     const palettes = [
-      { id: 'blush', name: '🌸 Blush Nest', bg: '#fdf3f0', accent: '#e47397' },
-      { id: 'matcha', name: '🍵 Matcha Milk', bg: '#f5f7f0', accent: '#689e64' },
-      { id: 'sky', name: '☁️ Cloud Sky', bg: '#f1f6fc', accent: '#5d8fe0' },
-      { id: 'lavender', name: '🪻 Lavender Tea', bg: '#f6f2fb', accent: '#956fd4' },
-      { id: 'peach', name: '🍑 Peach Oat', bg: '#fdf5ee', accent: '#e5835c' }
+      { id: 'blush', name: '🌸 Blush', accent: '#e47397' },
+      { id: 'sakura', name: '🍒 Sakura', accent: '#e56a9d' },
+      { id: 'berry', name: '🍓 Berry Milk', accent: '#c95882' },
+      { id: 'rose', name: '🌹 Dusty Rose', accent: '#b86b7e' },
+      { id: 'peach', name: '🍑 Peach Oat', accent: '#e5835c' },
+      { id: 'butter', name: '🍋 Butter', accent: '#d4982a' },
+      { id: 'oat', name: '🧸 Oat Milk', accent: '#9c7b60' },
+      { id: 'matcha', name: '🍵 Matcha Milk', accent: '#689e64' },
+      { id: 'seafoam', name: '🌊 Seafoam', accent: '#3f9c92' },
+      { id: 'sky', name: '☁️ Cloud Sky', accent: '#5d8fe0' },
+      { id: 'blueberry', name: '🫐 Blueberry', accent: '#6672cc' },
+      { id: 'lavender', name: '🪻 Lavender Tea', accent: '#956fd4' }
     ];
     const stickersHtml = (S.profile.stickers || []).map(st => `
       <div class="desk-sticker" style="width:46px;height:46px">
@@ -2742,24 +2763,27 @@ textarea { resize: vertical; width: 100%; }
 
     openModal(`
       <div class="modal-head">
-        <h3>🎨 Customize Your Nest & PNGs</h3>
+        <h3>🎨 Customize Appearance & PNGs</h3>
         <button class="icon-btn sm" data-act="close-modal">✕</button>
       </div>
       <div class="row" style="margin-bottom:12px">
         <div class="field" style="flex:1;margin:0">
-          <label>Nest Title</label>
+          <label>Title</label>
           <input type="text" id="profTitle" value="${esc(S.profile.title)}">
         </div>
         <div class="field" style="flex:1;margin:0">
-          <label>Subtitle / Mantra</label>
-          <input type="text" id="profSub" value="${esc(S.profile.subtitle)}">
+          <label>Subtitle (optional)</label>
+          <input type="text" id="profSub" value="${esc(S.profile.subtitle)}" placeholder="Leave blank for date only">
         </div>
       </div>
       <div class="field">
-        <label>Pastel Color Palette</label>
+        <label>Color Palette</label>
         <div class="row">
           ${palettes.map(p => `
-            <button class="sm ${S.profile.palette === p.id ? 'primary' : 'ghost'}" data-act="set-palette" data-val="${p.id}">${p.name}</button>
+            <button class="sm ${S.profile.palette === p.id ? 'primary' : 'ghost'}" data-act="set-palette" data-val="${p.id}">
+              <span style="width:10px;height:10px;border-radius:50%;background:${p.accent};border:1.5px solid rgba(255,255,255,0.65);flex-shrink:0"></span>
+              ${p.name}
+            </button>
           `).join('')}
         </div>
       </div>
@@ -2774,7 +2798,7 @@ textarea { resize: vertical; width: 100%; }
         </div>
       </div>
       <div class="field">
-        <label>Optional Cozy Cover Banner (PNG / JPG)</label>
+        <label>Optional Cover Banner (PNG / JPG)</label>
         <div class="upload-box">
           <div style="flex:1">
             <input type="file" id="coverPngFile" accept="image/png,image/jpeg,image/webp" style="font-size:12px;width:100%">
@@ -2786,7 +2810,7 @@ textarea { resize: vertical; width: 100%; }
       <div class="field">
         <label>Header PNG Stickers (up to 6)</label>
         <div class="upload-box">
-          <div class="row" style="flex:1">${stickersHtml || '<span class="mute">Pin cute transparent PNG stickers to your top bar!</span>'}</div>
+          <div class="row" style="flex:1">${stickersHtml || '<span class="mute">Pin cute PNG stickers to your top bar!</span>'}</div>
           ${(S.profile.stickers || []).length < 6 ? '<input type="file" id="stickerPngFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;width:100%">' : ''}
         </div>
       </div>
@@ -2797,8 +2821,26 @@ textarea { resize: vertical; width: 100%; }
   }
 
   // Modal: Semester & Classes Manager
+  let confirmDeleteSemId = null;
   function openSemesterModal() {
     const sem = getActiveSemester();
+    const semRows = S.semesters.map(s => {
+      const isActive = sem && s.id === sem.id;
+      const confirming = confirmDeleteSemId === s.id;
+      return `
+        <div class="row" style="padding:7px 10px;border:1.5px solid ${isActive ? 'var(--accent)' : 'var(--line)'};border-radius:12px;background:${isActive ? 'var(--accent-soft)' : 'var(--bg)'};justify-content:space-between">
+          <button class="sm" style="background:transparent;padding:2px 4px;flex:1;justify-content:flex-start;text-align:left" data-act="switch-semester" data-sid="${s.id}">
+            <span>${isActive ? '● ' : ''}${esc(s.name)}</span>
+            <span class="mute" style="font-weight:600;font-size:11.5px">(${(s.classes || []).length} classes)</span>
+          </button>
+          ${confirming
+            ? `<div class="row" style="gap:4px"><button class="sm danger" data-act="confirm-del-semester" data-sid="${s.id}">Delete</button><button class="sm ghost" data-act="cancel-del-semester">Keep</button></div>`
+            : `<button class="sm danger" data-act="ask-del-semester" data-sid="${s.id}" title="Remove semester" aria-label="Remove ${esc(s.name)}">Remove</button>`
+          }
+        </div>
+      `;
+    }).join('');
+
     const classRows = (sem ? sem.classes : []).map(c => `
       <div class="row" style="padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);justify-content:space-between">
         <div class="row">
@@ -2828,11 +2870,17 @@ textarea { resize: vertical; width: 100%; }
         </div>
       </div>
       <div class="field">
-        <label>Classes in ${esc(sem ? sem.name : '')}</label>
-        <div style="display:flex;flex-direction:column;gap:8px">${classRows || '<div class="mute">No classes in this semester yet.</div>'}</div>
+        <label>Your Semesters (tap to switch, or Remove old ones)</label>
+        <div style="display:flex;flex-direction:column;gap:6px">${semRows || '<div class="mute">No semesters yet — create one above!</div>'}</div>
       </div>
+      ${sem ? `
+        <div class="field" style="border-top:2px dashed var(--line);padding-top:12px">
+          <label>Classes in ${esc(sem.name)}</label>
+          <div style="display:flex;flex-direction:column;gap:8px">${classRows || '<div class="mute">No classes in this semester yet.</div>'}</div>
+        </div>
+      ` : ''}
       <div class="row" style="justify-content:space-between;margin-top:14px">
-        <button class="primary sm" data-act="open-class-editor">+ Add Class to ${esc(sem ? sem.name : '')}</button>
+        ${sem ? `<button class="primary sm" data-act="open-class-editor">+ Add Class to ${esc(sem.name)}</button>` : '<span></span>'}
         <button class="ghost sm" data-act="close-modal">Close</button>
       </div>
     `);
@@ -3701,10 +3749,48 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       const id = 'sem-' + Date.now();
       S.semesters.push({ id, name, classes: [] });
       S.activeSemesterId = id;
+      confirmDeleteSemId = null;
       saveState();
       openSemesterModal();
       renderStudy();
       showToast(`Created ${name} semester! 🎓`);
+      return;
+    }
+    if (act === 'switch-semester') {
+      S.activeSemesterId = btn.dataset.sid;
+      confirmDeleteSemId = null;
+      saveState();
+      openSemesterModal();
+      renderStudy();
+      return;
+    }
+    if (act === 'ask-del-semester') {
+      confirmDeleteSemId = btn.dataset.sid;
+      openSemesterModal();
+      return;
+    }
+    if (act === 'cancel-del-semester') {
+      confirmDeleteSemId = null;
+      openSemesterModal();
+      return;
+    }
+    if (act === 'confirm-del-semester') {
+      const sid = btn.dataset.sid;
+      const target = S.semesters.find(s => s.id === sid);
+      if (target) {
+        if (S.runningTimer && (target.classes || []).some(c => c.id === S.runningTimer.classId)) {
+          S.runningTimer = null;
+        }
+        S.semesters = S.semesters.filter(s => s.id !== sid);
+        if (S.activeSemesterId === sid) {
+          S.activeSemesterId = S.semesters[0] ? S.semesters[0].id : '';
+        }
+        confirmDeleteSemId = null;
+        saveState();
+        openSemesterModal();
+        renderStudy();
+        showToast(`Removed ${target.name} 🗑️`);
+      }
       return;
     }
     if (act === 'del-class') {
