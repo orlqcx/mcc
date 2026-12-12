@@ -12,6 +12,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <title>mcc</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root {
   --bg: #fdf3f0;
@@ -2407,6 +2408,197 @@ textarea { resize: vertical; width: 100%; }
     return '';
   }
 
+  // ========= 2-WAY GOOGLE TASKS API SYNC =========
+  const GTASKS_TOK_KEY = 'mcc.gtasks.tok.v1';
+  let gtasksState = { lists: [], items: [], loading: false, error: '' };
+  let gtasksTokenClient = null;
+
+  function getGTasksToken() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(GTASKS_TOK_KEY) || 'null');
+      if (raw && raw.token && raw.expiresAt > Date.now() + 30000) return raw.token;
+    } catch (_) {}
+    return null;
+  }
+  function setGTasksToken(token, expiresInSec = 3500) {
+    try {
+      localStorage.setItem(GTASKS_TOK_KEY, JSON.stringify({
+        token,
+        expiresAt: Date.now() + Math.max(60, Number(expiresInSec) || 3500) * 1000
+      }));
+    } catch (_) {}
+  }
+  function clearGTasksToken() {
+    try { localStorage.removeItem(GTASKS_TOK_KEY); } catch (_) {}
+    gtasksState = { lists: [], items: [], loading: false, error: '' };
+  }
+  const isGTasksConnected = () => !!(S.gcal.tasksClientId && getGTasksToken());
+
+  function connectGTasks(forceConsent = false) {
+    const cid = (S.gcal.tasksClientId || '').trim();
+    if (!cid) {
+      openGCalModal();
+      return showToast('Paste your Google Cloud Client ID first!');
+    }
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      return showToast('Google Sign-In is still loading — try again in a second!');
+    }
+    const hintEmail = (S.gcal.tasksAccount || 'orlqcx@gmail.com').trim();
+    gtasksTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: cid,
+      scope: 'https://www.googleapis.com/auth/tasks',
+      hint: hintEmail.includes('@') ? hintEmail : undefined,
+      callback: async resp => {
+        if (resp.error) {
+          gtasksState.error = resp.error;
+          showToast('Google Tasks sign-in error: ' + resp.error);
+          renderGCal();
+          return;
+        }
+        setGTasksToken(resp.access_token, resp.expires_in);
+        gtasksState.error = '';
+        showToast('Connected to Google Tasks! ✅');
+        if (backdrop.classList.contains('open')) openGCalModal();
+        await gtasksSyncAll(false);
+      }
+    });
+    gtasksTokenClient.requestAccessToken({ prompt: forceConsent ? 'consent' : '' });
+  }
+
+  async function gtasksFetch(path, opts = {}) {
+    const tok = getGTasksToken();
+    if (!tok) throw new Error('AUTH_EXPIRED');
+    const res = await fetch('https://tasks.googleapis.com/tasks/v1' + path, {
+      ...opts,
+      headers: {
+        'Authorization': 'Bearer ' + tok,
+        ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(opts.headers || {})
+      }
+    });
+    if (res.status === 401) {
+      clearGTasksToken();
+      renderGCal();
+      throw new Error('AUTH_EXPIRED');
+    }
+    if (!res.ok) {
+      const t = await res.text().catch(() => '');
+      throw new Error(`HTTP ${res.status}${t ? ' ' + t.slice(0, 60) : ''}`);
+    }
+    if (res.status === 204) return null;
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+
+  async function gtasksSyncAll(silent = true) {
+    if (!isGTasksConnected()) return;
+    gtasksState.loading = true;
+    renderGCal();
+    try {
+      const listsRes = await gtasksFetch('/users/@me/lists?maxResults=50');
+      gtasksState.lists = (listsRes && listsRes.items) || [];
+      let listId = S.gcal.tasksListId || '@default';
+      if (gtasksState.lists.length && listId !== '@default' && !gtasksState.lists.some(l => l.id === listId)) {
+        listId = gtasksState.lists[0].id;
+        S.gcal.tasksListId = listId;
+      }
+      const encId = encodeURIComponent(listId);
+      const tasksRes = await gtasksFetch(`/lists/${encId}/tasks?showCompleted=true&showHidden=false&maxResults=100`);
+      const items = (tasksRes && tasksRes.items) || [];
+      gtasksState.items = items
+        .filter(it => it && !it.deleted && (it.title || '').trim())
+        .map(it => ({
+          id: it.id,
+          text: it.title,
+          done: it.status === 'completed',
+          due: it.due ? it.due.slice(0, 10) : '',
+          notes: it.notes || ''
+        }));
+      gtasksState.error = '';
+      if (!silent) showToast(`Synced ${gtasksState.items.length} Google Tasks! ☑️`);
+    } catch (err) {
+      if (err.message === 'AUTH_EXPIRED') {
+        if (!silent) showToast('Session expired — tap Reconnect in Tasks!');
+      } else {
+        gtasksState.error = err.message;
+        if (!silent) showToast('Google Tasks sync error: ' + err.message);
+      }
+    } finally {
+      gtasksState.loading = false;
+      renderGCal();
+    }
+  }
+
+  async function gtasksAdd(title) {
+    const listId = encodeURIComponent(S.gcal.tasksListId || '@default');
+    const tempId = 'tmp-' + Date.now();
+    gtasksState.items.unshift({ id: tempId, text: title, done: false, due: '' });
+    renderGCal();
+    try {
+      const created = await gtasksFetch(`/lists/${listId}/tasks`, {
+        method: 'POST',
+        body: JSON.stringify({ title })
+      });
+      if (created && created.id) {
+        const idx = gtasksState.items.findIndex(x => x.id === tempId);
+        if (idx >= 0) gtasksState.items[idx].id = created.id;
+      }
+      renderGCal();
+    } catch (err) {
+      gtasksState.items = gtasksState.items.filter(x => x.id !== tempId);
+      renderGCal();
+      showToast(err.message === 'AUTH_EXPIRED' ? 'Tap Reconnect to add to Google Tasks' : 'Could not add task: ' + err.message);
+    }
+  }
+
+  async function gtasksToggle(taskId) {
+    const item = gtasksState.items.find(x => x.id === taskId);
+    if (!item) return;
+    const prev = item.done;
+    item.done = !prev;
+    renderGCal();
+    try {
+      const listId = encodeURIComponent(S.gcal.tasksListId || '@default');
+      await gtasksFetch(`/lists/${listId}/tasks/${encodeURIComponent(taskId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(item.done ? { status: 'completed' } : { status: 'needsAction', completed: null })
+      });
+    } catch (err) {
+      item.done = prev;
+      renderGCal();
+      showToast(err.message === 'AUTH_EXPIRED' ? 'Tap Reconnect in Tasks' : 'Update failed: ' + err.message);
+    }
+  }
+
+  async function gtasksDelete(taskId) {
+    const prev = [...gtasksState.items];
+    gtasksState.items = gtasksState.items.filter(x => x.id !== taskId);
+    renderGCal();
+    try {
+      const listId = encodeURIComponent(S.gcal.tasksListId || '@default');
+      await gtasksFetch(`/lists/${listId}/tasks/${encodeURIComponent(taskId)}`, { method: 'DELETE' });
+    } catch (err) {
+      gtasksState.items = prev;
+      renderGCal();
+      showToast('Delete failed: ' + err.message);
+    }
+  }
+
+  async function gtasksClearDone() {
+    const prev = [...gtasksState.items];
+    gtasksState.items = gtasksState.items.filter(x => !x.done);
+    renderGCal();
+    try {
+      const listId = encodeURIComponent(S.gcal.tasksListId || '@default');
+      await gtasksFetch(`/lists/${listId}/clear`, { method: 'POST' });
+      showToast('Cleared completed Google Tasks! ✨');
+    } catch (err) {
+      gtasksState.items = prev;
+      renderGCal();
+      showToast('Clear failed: ' + err.message);
+    }
+  }
+
   function renderGCal() {
     const dt = parseKey(selectedDay);
     const monShort = dt.toLocaleDateString(undefined, { month: 'short' });
@@ -2481,20 +2673,41 @@ textarea { resize: vertical; width: 100%; }
       `;
     }
 
-    // 20% Tasks Pane (Quick synced tasks + 1-click Google Tasks launcher)
+    // 20% Tasks Pane (Live 2-way Google Tasks API when connected, or local Supabase fallback)
+    const gConnected = isGTasksConnected();
+    const hasClientId = !!(S.gcal.tasksClientId && S.gcal.tasksClientId.trim());
     if (!Array.isArray(S.tasks)) S.tasks = [];
-    const openTasks = S.tasks.filter(t => !t.done);
-    const doneTasks = S.tasks.filter(t => t.done);
+    const sourceTasks = gConnected ? gtasksState.items : S.tasks;
+    const openTasks = sourceTasks.filter(t => !t.done);
+    const doneTasks = sourceTasks.filter(t => t.done);
     const orderedTasks = [...openTasks, ...doneTasks];
-    const tasksListHtml = orderedTasks.length
-      ? orderedTasks.map(t => `
-          <div class="task-row ${t.done ? 'done' : ''}">
-            <button class="task-chk ${t.done ? 'checked' : ''}" data-act="toggle-task" data-id="${t.id}" aria-label="Toggle task">${t.done ? '✓' : ''}</button>
-            <span class="task-txt">${esc(t.text)}</span>
-            <button class="task-del" data-act="del-task" data-id="${t.id}" aria-label="Delete task">×</button>
-          </div>
-        `).join('')
-      : `<div class="mute" style="font-size:12px;text-align:center;padding:12px 4px">Add quick tasks here, or open Google Tasks ↗</div>`;
+
+    const listPickerHtml = (gConnected && gtasksState.lists.length > 1) ? `
+      <select id="gtasksListSelect" aria-label="Google Tasks list" style="padding:4px 8px;font-size:12px;width:100%">
+        ${gtasksState.lists.map(l => `<option value="${esc(l.id)}" ${(S.gcal.tasksListId || gtasksState.lists[0].id) === l.id ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}
+      </select>
+    ` : '';
+
+    const authBannerHtml = gConnected
+      ? ''
+      : (hasClientId
+          ? `<button class="primary sm" data-act="connect-gtasks" style="width:100%;font-size:12px;padding:6px 8px">🔄 Connect Google Tasks</button>`
+          : `<button class="ghost sm" data-act="open-gcal-settings" style="width:100%;font-size:11.5px;padding:5px 8px">🔗 Link 2-Way Google Tasks</button>`);
+
+    const tasksListHtml = gtasksState.loading && !orderedTasks.length
+      ? `<div class="mute" style="font-size:12px;text-align:center;padding:14px 4px">Syncing Google Tasks...</div>`
+      : (orderedTasks.length
+          ? orderedTasks.map(t => {
+              const duePill = t.due ? `<span style="display:block;font-size:10.5px;color:var(--mute);margin-top:2px">📅 ${esc(parseKey(t.due).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</span>` : '';
+              return `
+                <div class="task-row ${t.done ? 'done' : ''}">
+                  <button class="task-chk ${t.done ? 'checked' : ''}" data-act="toggle-task" data-id="${esc(t.id)}" aria-label="Toggle task">${t.done ? '✓' : ''}</button>
+                  <span class="task-txt">${esc(t.text)}${duePill}</span>
+                  <button class="task-del" data-act="del-task" data-id="${esc(t.id)}" aria-label="Delete task">×</button>
+                </div>
+              `;
+            }).join('')
+          : `<div class="mute" style="font-size:12px;text-align:center;padding:12px 4px">${gConnected ? 'All caught up in Google Tasks! ✨' : 'Add quick tasks here, or link Google Tasks!'}</div>`);
 
     document.getElementById('gcalCard').innerHTML = `
       <div class="cal-tasks-split">
@@ -2522,7 +2735,7 @@ textarea { resize: vertical; width: 100%; }
               </a>
               <button class="ghost sm" data-act="add-plan-inline">+ Note</button>
               ${embedSrc ? `<button class="ghost sm" data-act="toggle-gcal-embed">${S.gcal.showEmbed ? 'Hide' : 'Peek' + (cals.length > 1 ? ' (' + cals.length + ')' : '')}</button>` : ''}
-              <button class="icon-btn" data-act="open-gcal-settings" title="Manage multiple Google Calendars" aria-label="Google Calendar settings">⚙️</button>
+              <button class="icon-btn" data-act="open-gcal-settings" title="Manage Google Calendars & Tasks Sync" aria-label="Google Calendar settings">⚙️</button>
             </div>
           </div>
           ${plansHtml}
@@ -2532,12 +2745,17 @@ textarea { resize: vertical; width: 100%; }
         <aside class="tasks-pane" aria-label="Google Tasks widget">
           <div class="tasks-head">
             <h3>☑️ Tasks ${openTasks.length ? `<span class="badge">${openTasks.length}</span>` : ''}</h3>
-            <a href="${esc(gtasksUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none" title="Open Google Tasks">
-              <button class="ghost sm" type="button" style="padding:4px 8px;font-size:11.5px">Google ↗</button>
-            </a>
+            <div class="row" style="gap:4px">
+              ${gConnected ? `<button class="ghost sm" data-act="refresh-gtasks" style="padding:3px 6px;font-size:11.5px" title="Refresh from Google Tasks">${gtasksState.loading ? '⏳' : '🔄'}</button>` : ''}
+              <a href="${esc(gtasksUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none" title="Open Google Tasks">
+                <button class="ghost sm" type="button" style="padding:3px 7px;font-size:11.5px">↗</button>
+              </a>
+            </div>
           </div>
+          ${authBannerHtml}
+          ${listPickerHtml}
           <div class="tasks-add-row">
-            <input type="text" id="newTaskInput" placeholder="Add a task..." aria-label="Add a task">
+            <input type="text" id="newTaskInput" placeholder="${gConnected ? 'Add to Google Tasks...' : 'Add a task...'}" aria-label="Add a task">
             <button class="primary sm" data-act="add-task" style="padding:6px 10px" aria-label="Add task">+</button>
           </div>
           <div class="tasks-list">${tasksListHtml}</div>
@@ -3448,10 +3666,24 @@ textarea { resize: vertical; width: 100%; }
           </select>
         </div>
       </div>
-      <div class="field">
-        <label>Google Tasks Account (email or slot #)</label>
-        <input type="text" id="gtasksAcct" value="${esc(S.gcal.tasksAccount !== undefined ? S.gcal.tasksAccount : 'orlqcx@gmail.com')}" placeholder="orlqcx@gmail.com">
-        <span class="mute" style="font-size:11.5px">Opens Google Tasks directly under this Google account on Mac & iPhone.</span>
+      <div style="border-top:2px dashed var(--line);padding-top:12px;margin-bottom:12px">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <div style="font-weight:800;font-size:13.5px">☑️ 2-Way Google Tasks Sync</div>
+          <span class="badge">${isGTasksConnected() ? '✅ Connected' : (S.gcal.tasksClientId ? 'Ready to Connect' : 'Optional')}</span>
+        </div>
+        <div class="field">
+          <label>Google Tasks Account (email)</label>
+          <input type="text" id="gtasksAcct" value="${esc(S.gcal.tasksAccount !== undefined ? S.gcal.tasksAccount : 'orlqcx@gmail.com')}" placeholder="orlqcx@gmail.com">
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label>Google Cloud OAuth Client ID (for real 2-way sync)</label>
+          <input type="text" id="gtasksClientId" value="${esc(S.gcal.tasksClientId || '')}" placeholder="1234567890-xxxx.apps.googleusercontent.com">
+          <span class="mute" style="font-size:11.5px">Authorized JavaScript origin: <code>${esc(location.origin.startsWith('http') ? location.origin : 'https://orlqcx.github.io')}</code>. Syncs via Supabase so you only paste this once!</span>
+        </div>
+        <div class="row">
+          <button class="primary sm" data-act="connect-gtasks" data-force="${isGTasksConnected() ? '1' : '0'}">${isGTasksConnected() ? '🔄 Switch / Reconnect' : '🔗 Connect Google Tasks'}</button>
+          ${isGTasksConnected() ? '<button class="ghost sm" data-act="refresh-gtasks">↻ Sync Now</button><button class="danger sm" data-act="disconnect-gtasks">Disconnect</button>' : ''}
+        </div>
       </div>
       <details style="margin-bottom:12px">
         <summary class="mute" style="cursor:pointer;font-weight:700;font-size:12.5px">Or paste one combined Google Customize embed URL</summary>
@@ -3994,10 +4226,36 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       }
       return;
     }
+    if (act === 'connect-gtasks') {
+      const cidEl = document.getElementById('gtasksClientId');
+      const acctEl = document.getElementById('gtasksAcct');
+      if (cidEl) S.gcal.tasksClientId = cidEl.value.trim();
+      if (acctEl) S.gcal.tasksAccount = acctEl.value.trim();
+      if (cidEl || acctEl) saveState();
+      connectGTasks(btn.dataset.force === '1');
+      return;
+    }
+    if (act === 'disconnect-gtasks') {
+      clearGTasksToken();
+      renderGCal();
+      if (backdrop.classList.contains('open')) openGCalModal();
+      showToast('Disconnected from Google Tasks');
+      return;
+    }
+    if (act === 'refresh-gtasks') {
+      gtasksSyncAll(false);
+      return;
+    }
     if (act === 'add-task') {
       const inp = document.getElementById('newTaskInput');
       const txt = (inp?.value || '').trim();
       if (!txt) return;
+      if (isGTasksConnected()) {
+        inp.value = '';
+        gtasksAdd(txt);
+        setTimeout(() => document.getElementById('newTaskInput')?.focus(), 20);
+        return;
+      }
       if (!Array.isArray(S.tasks)) S.tasks = [];
       S.tasks.unshift({ id: 'tk-' + Date.now(), text: txt, done: false, createdAt: Date.now() });
       saveState();
@@ -4006,18 +4264,21 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
     if (act === 'toggle-task') {
+      if (isGTasksConnected()) { gtasksToggle(btn.dataset.id); return; }
       if (!Array.isArray(S.tasks)) S.tasks = [];
       const tk = S.tasks.find(t => t.id === btn.dataset.id);
       if (tk) { tk.done = !tk.done; saveState(); renderGCal(); }
       return;
     }
     if (act === 'del-task') {
+      if (isGTasksConnected()) { gtasksDelete(btn.dataset.id); return; }
       S.tasks = (S.tasks || []).filter(t => t.id !== btn.dataset.id);
       saveState();
       renderGCal();
       return;
     }
     if (act === 'clear-done-tasks') {
+      if (isGTasksConnected()) { gtasksClearDone(); return; }
       S.tasks = (S.tasks || []).filter(t => !t.done);
       saveState();
       renderGCal();
@@ -4060,6 +4321,8 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       S.gcal.defaultView = document.getElementById('gcalView').value;
       const tAcctEl = document.getElementById('gtasksAcct');
       if (tAcctEl) S.gcal.tasksAccount = tAcctEl.value.trim();
+      const tCidEl = document.getElementById('gtasksClientId');
+      if (tCidEl) S.gcal.tasksClientId = tCidEl.value.trim();
       const embEl = document.getElementById('gcalEmbed');
       if (embEl) S.gcal.embedUrl = embEl.value.trim();
       if (buildGCalEmbedUrl()) S.gcal.showEmbed = true;
@@ -4618,6 +4881,12 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       renderWeek();
       return;
     }
+    if (t.id === 'gtasksListSelect') {
+      S.gcal.tasksListId = t.value;
+      saveState();
+      gtasksSyncAll(false);
+      return;
+    }
     if (t.id === 'hType' && draftHabit) {
       syncHabitDraftInputs();
       const row = document.getElementById('hTargetRow');
@@ -4806,9 +5075,10 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
   }, 1000);
 
-  // Auto-pull cloud sync on load / tab focus if configured
+  // Auto-pull cloud sync & Google Tasks on load / tab focus if configured
   window.addEventListener('focus', () => {
     if (S.sync.mode !== 'local') cloudPull(true);
+    if (isGTasksConnected()) gtasksSyncAll(true);
   });
 
   // Register Service Worker if hosted over HTTP(S) and auto-refresh on updates
@@ -4826,6 +5096,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
   renderAll();
   handleFitbitCallback();
   if (S.sync.mode !== 'local') cloudPull(true);
+  if (isGTasksConnected()) gtasksSyncAll(true);
 })();
 </script>
 </body>
