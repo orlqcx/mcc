@@ -1377,6 +1377,7 @@ textarea { resize: vertical; width: 100%; }
   <div class="cover-banner" id="coverBanner">
     <img id="coverImg" alt="Custom cover banner">
     <div class="cover-actions">
+      <button class="sm ghost" data-act="recrop-cover">✂️ Crop Banner</button>
       <button class="sm ghost" data-act="open-theme">Change Banner</button>
     </div>
   </div>
@@ -1509,17 +1510,19 @@ textarea { resize: vertical; width: 100%; }
     });
   }
 
-  function loadImageFromFile(file) {
+  function loadImageFromFile(fileOrUrl) {
     return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Could not read file'));
-      reader.onload = () => {
+      const loadImg = src => {
         const img = new Image();
         img.onerror = () => reject(new Error('Invalid image file'));
         img.onload = () => resolve(img);
-        img.src = reader.result;
+        img.src = src;
       };
-      reader.readAsDataURL(file);
+      if (typeof fileOrUrl === 'string') return loadImg(fileOrUrl);
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read file'));
+      reader.onload = () => loadImg(reader.result);
+      reader.readAsDataURL(fileOrUrl);
     });
   }
 
@@ -2766,7 +2769,7 @@ textarea { resize: vertical; width: 100%; }
           <div class="upload-preview">${renderIconHtml(S.profile.mascotPng, S.profile.mascotEmoji)}</div>
           <div style="flex:1;min-width:150px">
             <input type="file" id="mascotPngFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;width:100%">
-            ${S.profile.mascotPng ? '<button class="sm ghost" style="margin-top:6px" data-act="clear-mascot-png">Use Emoji Instead</button>' : ''}
+            ${S.profile.mascotPng ? '<div class="row" style="margin-top:6px"><button class="sm ghost" data-act="recrop-mascot">✂️ Crop</button><button class="sm ghost" data-act="clear-mascot-png">Use Emoji</button></div>' : ''}
           </div>
         </div>
       </div>
@@ -2775,9 +2778,9 @@ textarea { resize: vertical; width: 100%; }
         <div class="upload-box">
           <div style="flex:1">
             <input type="file" id="coverPngFile" accept="image/png,image/jpeg,image/webp" style="font-size:12px;width:100%">
-            <div class="mute" style="font-size:11.5px;margin-top:4px">Upload aesthetic wallpaper, pixel art, or a cute header banner.</div>
+            <div class="mute" style="font-size:11.5px;margin-top:4px">Upload aesthetic wallpaper, pixel art, or a cute header banner — cropper opens automatically!</div>
           </div>
-          ${S.profile.coverPng ? '<button class="sm danger" data-act="clear-cover-png">Remove Banner</button>' : ''}
+          ${S.profile.coverPng ? '<div class="row"><button class="sm ghost" data-act="recrop-cover">✂️ Crop</button><button class="sm danger" data-act="clear-cover-png">Remove</button></div>' : ''}
         </div>
       </div>
       <div class="field">
@@ -3769,6 +3772,29 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       openThemeModal();
       return;
     }
+    if (act === 'recrop-mascot' && S.profile.mascotPng) {
+      openImageCropper(S.profile.mascotPng, {
+        title: 'Crop Mascot / Avatar',
+        outW: 240,
+        outH: 240,
+        defaultMode: 'cover',
+        onApply: dataUrl => { S.profile.mascotPng = dataUrl; saveState(); renderHeader(); openThemeModal(); showToast('Mascot cropped! ✨'); },
+        onCancel: () => openThemeModal()
+      });
+      return;
+    }
+    if (act === 'recrop-cover' && S.profile.coverPng) {
+      openImageCropper(S.profile.coverPng, {
+        title: 'Crop Cover Banner',
+        outW: 960,
+        outH: 160,
+        isBanner: true,
+        defaultMode: 'cover',
+        onApply: dataUrl => { S.profile.coverPng = dataUrl; saveState(); renderHeader(); closeModal(); showToast('Banner cropped! 🖼️'); },
+        onCancel: () => closeModal()
+      });
+      return;
+    }
     if (act === 'clear-mascot-png') { S.profile.mascotPng = ''; saveState(); renderHeader(); openThemeModal(); return; }
     if (act === 'clear-cover-png') { S.profile.coverPng = ''; saveState(); renderHeader(); openThemeModal(); return; }
     if (act === 'del-sticker') {
@@ -4107,9 +4133,15 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (S.sync.mode !== 'local') cloudPull(true);
   });
 
-  // Register Service Worker if hosted over HTTP(S)
+  // Register Service Worker if hosted over HTTP(S) and auto-refresh on updates
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    let swRefreshed = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swRefreshed) return;
+      swRefreshed = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(() => {});
   }
 
   // Init
