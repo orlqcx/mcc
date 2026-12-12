@@ -2412,7 +2412,12 @@ textarea { resize: vertical; width: 100%; }
     const acct = Math.max(0, Number(S.gcal.accountIdx) || 0);
     const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
     const gcalUrl = `https://calendar.google.com/calendar/u/${acct}/r/${S.gcal.defaultView || 'day'}/${y}/${m}/${d}`;
-    const gtasksUrl = `https://calendar.google.com/calendar/u/${acct}/r/tasks`;
+    const tasksAcct = (S.gcal.tasksAccount !== undefined ? S.gcal.tasksAccount : 'olrqcx@gmail.com').trim();
+    const gtasksUrl = tasksAcct
+      ? (/^\d+$/.test(tasksAcct)
+          ? `https://calendar.google.com/calendar/u/${tasksAcct}/r/tasks`
+          : `https://calendar.google.com/calendar/r/tasks?authuser=${encodeURIComponent(tasksAcct)}`)
+      : `https://calendar.google.com/calendar/u/${acct}/r/tasks`;
     const ymd = `${y}${pad2(m)}${pad2(d)}`;
     const newEventUrl = `https://calendar.google.com/calendar/u/${acct}/r/eventedit?dates=${ymd}T090000/${ymd}T100000`;
 
@@ -3427,7 +3432,7 @@ textarea { resize: vertical; width: 100%; }
       </div>
       <div class="row" style="margin-bottom:12px">
         <div class="field" style="flex:1;margin:0">
-          <label>Google Account Slot</label>
+          <label>Calendar Account Slot</label>
           <input type="number" id="gcalAcct" min="0" max="9" value="${S.gcal.accountIdx || 0}">
         </div>
         <div class="field" style="flex:1;margin:0">
@@ -3439,6 +3444,11 @@ textarea { resize: vertical; width: 100%; }
             <option value="agenda" ${S.gcal.defaultView === 'agenda' ? 'selected' : ''}>Agenda</option>
           </select>
         </div>
+      </div>
+      <div class="field">
+        <label>Google Tasks Account (email or slot #)</label>
+        <input type="text" id="gtasksAcct" value="${esc(S.gcal.tasksAccount !== undefined ? S.gcal.tasksAccount : 'olrqcx@gmail.com')}" placeholder="olrqcx@gmail.com">
+        <span class="mute" style="font-size:11.5px">Opens Google Tasks directly under this Google account on Mac & iPhone.</span>
       </div>
       <details style="margin-bottom:12px">
         <summary class="mute" style="cursor:pointer;font-weight:700;font-size:12.5px">Or paste one combined Google Customize embed URL</summary>
@@ -4045,13 +4055,15 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (act === 'save-gcal') {
       S.gcal.accountIdx = Math.max(0, parseInt(document.getElementById('gcalAcct').value, 10) || 0);
       S.gcal.defaultView = document.getElementById('gcalView').value;
+      const tAcctEl = document.getElementById('gtasksAcct');
+      if (tAcctEl) S.gcal.tasksAccount = tAcctEl.value.trim();
       const embEl = document.getElementById('gcalEmbed');
       if (embEl) S.gcal.embedUrl = embEl.value.trim();
       if (buildGCalEmbedUrl()) S.gcal.showEmbed = true;
       saveState();
       closeModal();
       renderGCal();
-      showToast('Google Calendar widget updated! 📅');
+      showToast('Google Calendar & Tasks updated! 📅');
       return;
     }
 
