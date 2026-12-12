@@ -2416,7 +2416,7 @@ textarea { resize: vertical; width: 100%; }
     const gtasksUrl = tasksAcct
       ? (/^\d+$/.test(tasksAcct)
           ? `https://calendar.google.com/calendar/u/${tasksAcct}/r/tasks`
-          : `https://calendar.google.com/calendar/r/tasks?authuser=${encodeURIComponent(tasksAcct)}`)
+          : `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(tasksAcct)}&continue=${encodeURIComponent('https://calendar.google.com/calendar/r/tasks')}`)
       : `https://calendar.google.com/calendar/u/${acct}/r/tasks`;
     const ymd = `${y}${pad2(m)}${pad2(d)}`;
     const newEventUrl = `https://calendar.google.com/calendar/u/${acct}/r/eventedit?dates=${ymd}T090000/${ymd}T100000`;

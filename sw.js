@@ -1,4 +1,4 @@
-const CACHE = 'dailynest-v11';
+const CACHE = 'dailynest-v12';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {
