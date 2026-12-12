@@ -1,5 +1,5 @@
-const CACHE = 'dailynest-v12';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE = 'dailynest-v13';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
