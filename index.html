@@ -1374,6 +1374,42 @@ textarea { resize: vertical; width: 100%; }
   cursor: pointer;
 }
 
+/* 2-Slot Countdowns Widget */
+.countdown-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 580px) { .countdown-grid { grid-template-columns: 1fr; } }
+.cd-tile {
+  background: var(--bg-soft);
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease;
+  text-align: left;
+  width: 100%;
+}
+.cd-tile:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--bg-soft); }
+.cd-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+.cd-emoji {
+  width: 42px; height: 42px; border-radius: 13px; background: var(--card);
+  border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 21px; flex-shrink: 0;
+}
+.cd-label { font-weight: 800; font-size: 14.5px; color: var(--ink); line-height: 1.2; }
+.cd-sub { font-size: 12px; color: var(--mute); margin-top: 2px; font-weight: 600; }
+.cd-num-box { text-align: right; flex-shrink: 0; }
+.cd-days { font-size: 26px; font-weight: 900; color: var(--accent-deep); line-height: 1; font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .cd-days { color: var(--accent); }
+.cd-unit { font-size: 11px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+.cd-bar { height: 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); overflow: hidden; margin-top: 7px; }
+.cd-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.4s ease; }
+
 @media (max-width: 600px) {
   .topbar { padding: 12px 14px; gap: 10px; }
   .brand { flex: 1 1 100%; }
@@ -1415,6 +1451,9 @@ textarea { resize: vertical; width: 100%; }
 
   <!-- Google Calendar Mini Widget -->
   <section class="card" id="gcalCard"></section>
+
+  <!-- Semester End & Break Countdowns Widget -->
+  <section class="card" id="countdownCard"></section>
 
   <!-- Weekly Overview + Zoom-in Strip -->
   <section class="card" id="weekCard"></section>
@@ -2029,8 +2068,14 @@ textarea { resize: vertical; width: 100%; }
       : `<span class="emoji-mascot">${esc(S.profile.mascotEmoji || '🌱')}</span>`;
 
     document.getElementById('nestTitle').textContent = S.profile.title || 'mcc';
-    const dtText = parseKey(todayKey).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-    document.getElementById('nestSubtitle').textContent = `${dtText}${S.profile.subtitle ? ' · ' + S.profile.subtitle : ''}`;
+    const dtText = new Date().toLocaleDateString('en-US', {
+      timeZone: 'America/New_York',
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    });
+    const estNow = fmtEstTime();
+    document.getElementById('nestSubtitle').innerHTML = `${esc(dtText)} · <strong id="estClock" style="color:var(--ink);font-variant-numeric:tabular-nums">${esc(estNow)}</strong>${S.profile.subtitle ? ' · ' + esc(S.profile.subtitle) : ''}`;
 
     const shelf = document.getElementById('stickerShelf');
     shelf.innerHTML = (S.profile.stickers || []).map(st =>
@@ -2049,6 +2094,148 @@ textarea { resize: vertical; width: 100%; }
     }
 
     document.getElementById('darkBtn').textContent = S.profile.darkMode ? '☀️' : '🌙';
+  }
+
+  function fmtEstTime() {
+    return new Date().toLocaleTimeString('en-US', {
+      timeZone: 'America/New_York',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short'
+    });
+  }
+
+  function ensureCountdowns() {
+    if (!S.countdowns) {
+      S.countdowns = {
+        semester: { label: 'Semester Ends', emoji: '🎓', date: '', startDate: '' },
+        brk: { label: 'Next Break', emoji: '🌴', date: '', startDate: '' }
+      };
+    }
+    if (!S.countdowns.semester) S.countdowns.semester = { label: 'Semester Ends', emoji: '🎓', date: '', startDate: '' };
+    if (!S.countdowns.brk) S.countdowns.brk = { label: 'Next Break', emoji: '🌴', date: '', startDate: '' };
+    return S.countdowns;
+  }
+
+  function daysUntilDateKey(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+    // Compare calendar days in EST so countdown aligns with Eastern Time
+    const estParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const todayNoon = parseKey(estParts).getTime();
+    const targetNoon = parseKey(dateStr).getTime();
+    return Math.round((targetNoon - todayNoon) / 86400000);
+  }
+
+  function renderCountdowns() {
+    const cd = ensureCountdowns();
+    const renderTile = (slot, fallbackLabel) => {
+      const diff = daysUntilDateKey(slot.date);
+      let numHtml = '<div class="cd-days" style="font-size:15px;color:var(--mute)">Set date</div><div class="cd-unit">Tap to add</div>';
+      let subText = 'Tap to set target date';
+      let barHtml = '';
+
+      if (diff !== null) {
+        const niceDate = parseKey(slot.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        subText = niceDate;
+        if (diff > 0) {
+          numHtml = `<div class="cd-days">${diff}</div><div class="cd-unit">${diff === 1 ? 'day left' : 'days left'}</div>`;
+        } else if (diff === 0) {
+          numHtml = `<div class="cd-days" style="font-size:20px">Today!</div><div class="cd-unit">🎉</div>`;
+        } else {
+          numHtml = `<div class="cd-days" style="font-size:19px">Done</div><div class="cd-unit">${Math.abs(diff)}d ago ✨</div>`;
+        }
+        if (slot.startDate && /^\d{4}-\d{2}-\d{2}$/.test(slot.startDate)) {
+          const total = Math.max(1, Math.round((parseKey(slot.date) - parseKey(slot.startDate)) / 86400000));
+          const elapsed = total - Math.max(0, diff);
+          const pct = Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
+          barHtml = `<div class="cd-bar" title="${pct}% complete"><i style="width:${pct}%"></i></div>`;
+        }
+      }
+
+      return `
+        <button class="cd-tile" data-act="open-countdowns" type="button">
+          <div class="cd-left">
+            <div class="cd-emoji">${esc(slot.emoji || '⏳')}</div>
+            <div style="min-width:0;flex:1">
+              <div class="cd-label">${esc(slot.label || fallbackLabel)}</div>
+              <div class="cd-sub">${esc(subText)}</div>
+              ${barHtml}
+            </div>
+          </div>
+          <div class="cd-num-box">${numHtml}</div>
+        </button>
+      `;
+    };
+
+    document.getElementById('countdownCard').innerHTML = `
+      <div class="card-head" style="margin-bottom:10px">
+        <h2 class="card-title">⏳ Countdowns</h2>
+        <button class="ghost sm" data-act="open-countdowns">✎ Set Dates</button>
+      </div>
+      <div class="countdown-grid">
+        ${renderTile(cd.semester, 'Semester Ends')}
+        ${renderTile(cd.brk, 'Next Break')}
+      </div>
+    `;
+  }
+
+  function openCountdownModal() {
+    const cd = ensureCountdowns();
+    openModal(`
+      <div class="modal-head">
+        <h3>⏳ Edit Countdowns</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="callout" style="margin-bottom:14px">
+        Set your dates below—your days remaining will update automatically in Eastern Time and sync across Mac & iPhone!
+      </div>
+      <div style="padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg-soft);margin-bottom:12px">
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:8px">Slot 1 · Semester End</div>
+        <div class="row" style="margin-bottom:8px">
+          <div class="field" style="width:70px;margin:0">
+            <label>Emoji</label>
+            <input type="text" id="cdSemEmoji" value="${esc(cd.semester.emoji || '🎓')}" maxlength="4" style="text-align:center">
+          </div>
+          <div class="field" style="flex:1;margin:0">
+            <label>Label</label>
+            <input type="text" id="cdSemLabel" value="${esc(cd.semester.label || 'Semester Ends')}" placeholder="e.g., Fall Semester Ends">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;margin:0">
+            <label>End Date</label>
+            <input type="date" id="cdSemDate" value="${esc(cd.semester.date || '')}" style="font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:7px 10px">
+          </div>
+          <div class="field" style="flex:1;margin:0">
+            <label>Start Date (optional bar)</label>
+            <input type="date" id="cdSemStart" value="${esc(cd.semester.startDate || '')}" style="font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:7px 10px">
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg-soft);margin-bottom:14px">
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:8px">Slot 2 · Break Countdown</div>
+        <div class="row" style="margin-bottom:8px">
+          <div class="field" style="width:70px;margin:0">
+            <label>Emoji</label>
+            <input type="text" id="cdBrkEmoji" value="${esc(cd.brk.emoji || '🌴')}" maxlength="4" style="text-align:center">
+          </div>
+          <div class="field" style="flex:1;margin:0">
+            <label>Label</label>
+            <input type="text" id="cdBrkLabel" value="${esc(cd.brk.label || 'Next Break')}" placeholder="e.g., Winter Break, Spring Break">
+          </div>
+        </div>
+        <div class="field" style="margin:0">
+          <label>Break Date</label>
+          <input type="date" id="cdBrkDate" value="${esc(cd.brk.date || '')}" style="font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:7px 10px">
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:flex-end">
+        <button class="ghost" data-act="close-modal">Cancel</button>
+        <button class="primary" data-act="save-countdowns">Save Countdowns</button>
+      </div>
+    `);
   }
 
   // 2. Google Calendar Mini-Widget (Multi-Calendar Support)
@@ -2694,6 +2881,7 @@ textarea { resize: vertical; width: 100%; }
   function renderAll() {
     renderHeader();
     renderGCal();
+    renderCountdowns();
     renderWeek();
     renderHabits();
     renderWater();
@@ -3499,6 +3687,27 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (act === 'open-sync') { openSyncModal(); return; }
     if (act === 'sync-tab') { openSyncModal(btn.dataset.tab); return; }
     if (act === 'open-gcal-settings') { openGCalModal(); return; }
+    if (act === 'open-countdowns') { openCountdownModal(); return; }
+    if (act === 'save-countdowns') {
+      const cd = ensureCountdowns();
+      cd.semester = {
+        emoji: (document.getElementById('cdSemEmoji')?.value || '').trim() || '🎓',
+        label: (document.getElementById('cdSemLabel')?.value || '').trim() || 'Semester Ends',
+        date: (document.getElementById('cdSemDate')?.value || '').trim(),
+        startDate: (document.getElementById('cdSemStart')?.value || '').trim()
+      };
+      cd.brk = {
+        emoji: (document.getElementById('cdBrkEmoji')?.value || '').trim() || '🌴',
+        label: (document.getElementById('cdBrkLabel')?.value || '').trim() || 'Next Break',
+        date: (document.getElementById('cdBrkDate')?.value || '').trim(),
+        startDate: ''
+      };
+      saveState();
+      closeModal();
+      renderCountdowns();
+      showToast('Countdowns saved! ⏳');
+      return;
+    }
     if (act === 'open-fitbit') { openFitbitModal(); return; }
     if (act === 'open-semester-modal') { openSemesterModal(); return; }
     if (act === 'open-class-editor') { openClassEditor(btn.dataset.cid || null); return; }
@@ -4321,8 +4530,10 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
   });
 
-  // Live Study Timer Tick + Midnight Rollover
+  // Live EST Clock + Study Timer Tick + Midnight Rollover
   setInterval(() => {
+    const estEl = document.getElementById('estClock');
+    if (estEl) estEl.textContent = fmtEstTime();
     const nowKey = toKey(new Date());
     if (nowKey !== todayKey) {
       const wasToday = selectedDay === todayKey;
