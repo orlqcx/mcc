@@ -192,7 +192,7 @@ body {
 
 /* App Shell */
 .app {
-  max-width: 1020px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 16px 16px 64px;
   display: flex;
@@ -475,18 +475,136 @@ textarea { resize: vertical; width: 100%; }
   font-weight: 800;
   line-height: 1;
 }
+.cal-tasks-split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(195px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.cal-pane { min-width: 0; display: flex; flex-direction: column; }
+.tasks-pane {
+  min-width: 0;
+  border-left: 2px dashed var(--line);
+  padding-left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-width: 780px) {
+  .cal-tasks-split { grid-template-columns: 1fr; }
+  .tasks-pane {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 2px dashed var(--line);
+    padding-top: 14px;
+  }
+}
+.tasks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tasks-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tasks-add-row {
+  display: flex;
+  gap: 5px;
+}
+.tasks-add-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+.tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  max-height: 410px;
+  flex: 1;
+}
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.task-row.done { opacity: 0.62; }
+.task-row.done .task-txt { text-decoration: line-through; }
+.task-chk {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--card);
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #fff;
+  margin-top: 1px;
+}
+.task-chk.checked { background: var(--accent); }
+.task-txt { flex: 1; min-width: 0; word-break: break-word; font-weight: 600; }
+.task-del {
+  background: transparent;
+  padding: 0 4px;
+  color: var(--mute);
+  font-size: 13px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
 .gcal-embed-wrap {
-  margin-top: 12px;
+  margin-top: 10px;
   border-radius: 14px;
   overflow: hidden;
   border: 2px solid var(--line);
-  background: var(--bg);
+  background: #ffffff;
+  height: 470px;
+  position: relative;
 }
 .gcal-embed-wrap iframe {
-  width: 100%;
-  height: 320px;
   border: 0;
   display: block;
+  transform-origin: 0 0;
+}
+.gcal-zoom-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 2px;
+}
+.gcal-zoom-ctrl button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 7px;
+  background: var(--card);
+  font-size: 13px;
+}
+.gcal-zoom-ctrl span {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--mute);
+  min-width: 36px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Weekly Overview + Day Zoom Bar */
@@ -2294,6 +2412,7 @@ textarea { resize: vertical; width: 100%; }
     const acct = Math.max(0, Number(S.gcal.accountIdx) || 0);
     const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
     const gcalUrl = `https://calendar.google.com/calendar/u/${acct}/r/${S.gcal.defaultView || 'day'}/${y}/${m}/${d}`;
+    const gtasksUrl = `https://calendar.google.com/calendar/u/${acct}/r/tasks`;
     const ymd = `${y}${pad2(m)}${pad2(d)}`;
     const newEventUrl = `https://calendar.google.com/calendar/u/${acct}/r/eventedit?dates=${ymd}T090000/${ymd}T100000`;
 
@@ -2301,6 +2420,9 @@ textarea { resize: vertical; width: 100%; }
     const embedSrc = buildGCalEmbedUrl();
     const curFilter = S.gcal.filterId || 'all';
     const curMode = S.gcal.embedMode || 'WEEK';
+    const zoom = Math.max(0.6, Math.min(1, Number(S.gcal.zoom) || 0.78));
+    const zoomPct = Math.round(zoom * 100);
+    const invPct = (100 / zoom).toFixed(2);
 
     const dayPlans = (S.gcal.quickNotes && S.gcal.quickNotes[selectedDay]) || [];
     const plansHtml = dayPlans.length
@@ -2311,56 +2433,109 @@ textarea { resize: vertical; width: 100%; }
 
     let embedHtml = '';
     if (S.gcal.showEmbed && embedSrc) {
-      const filterBar = cals.length ? `
-        <div class="row" style="justify-content:space-between;margin-top:12px;gap:6px">
-          <div class="row" style="gap:5px">
-            <button class="sm ${curFilter === 'all' ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="all">All (${cals.length})</button>
-            ${cals.map(c => `
-              <button class="sm ${curFilter === c.id ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="${c.id}">
-                <span style="width:8px;height:8px;border-radius:50%;background:${esc(c.color || '#e47397')};display:inline-block"></span>
-                ${esc(c.name || 'Calendar')}
-              </button>
-            `).join('')}
-          </div>
-          <div class="mode-tabs">
-            <button class="${curMode === 'WEEK' ? 'active' : ''}" data-act="gcal-mode" data-val="WEEK">Week</button>
-            <button class="${curMode === 'AGENDA' ? 'active' : ''}" data-act="gcal-mode" data-val="AGENDA">Agenda</button>
-            <button class="${curMode === 'MONTH' ? 'active' : ''}" data-act="gcal-mode" data-val="MONTH">Month</button>
-          </div>
+      const filterPills = cals.length ? `
+        <div class="row" style="gap:5px">
+          <button class="sm ${curFilter === 'all' ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="all">All (${cals.length})</button>
+          ${cals.map(c => `
+            <button class="sm ${curFilter === c.id ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="${c.id}">
+              <span style="width:8px;height:8px;border-radius:50%;background:${esc(c.color || '#e47397')};display:inline-block"></span>
+              ${esc(c.name || 'Calendar')}
+            </button>
+          `).join('')}
         </div>
-      ` : '';
-      embedHtml = `${filterBar}<div class="gcal-embed-wrap"><iframe src="${esc(embedSrc)}" loading="lazy" title="Google Calendar" style="height:360px"></iframe></div>`;
+      ` : '<span></span>';
+
+      const viewControls = `
+        <div class="row" style="gap:6px">
+          <div class="gcal-zoom-ctrl" title="Zoom calendar out or in">
+            <button type="button" data-act="gcal-zoom" data-delta="-0.06" aria-label="Zoom out calendar">−</button>
+            <span>${zoomPct}%</span>
+            <button type="button" data-act="gcal-zoom" data-delta="0.06" aria-label="Zoom in calendar">+</button>
+          </div>
+          ${cals.length ? `
+            <div class="mode-tabs">
+              <button class="${curMode === 'WEEK' ? 'active' : ''}" data-act="gcal-mode" data-val="WEEK">Week</button>
+              <button class="${curMode === 'AGENDA' ? 'active' : ''}" data-act="gcal-mode" data-val="AGENDA">Agenda</button>
+              <button class="${curMode === 'MONTH' ? 'active' : ''}" data-act="gcal-mode" data-val="MONTH">Month</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      embedHtml = `
+        <div class="row" style="justify-content:space-between;margin-top:12px;gap:6px">
+          ${filterPills}
+          ${viewControls}
+        </div>
+        <div class="gcal-embed-wrap">
+          <iframe src="${esc(embedSrc)}" loading="lazy" title="Google Calendar" style="width:${invPct}%;height:${invPct}%;transform:scale(${zoom})"></iframe>
+        </div>
+      `;
     }
 
+    // 20% Tasks Pane (Quick synced tasks + 1-click Google Tasks launcher)
+    if (!Array.isArray(S.tasks)) S.tasks = [];
+    const openTasks = S.tasks.filter(t => !t.done);
+    const doneTasks = S.tasks.filter(t => t.done);
+    const orderedTasks = [...openTasks, ...doneTasks];
+    const tasksListHtml = orderedTasks.length
+      ? orderedTasks.map(t => `
+          <div class="task-row ${t.done ? 'done' : ''}">
+            <button class="task-chk ${t.done ? 'checked' : ''}" data-act="toggle-task" data-id="${t.id}" aria-label="Toggle task">${t.done ? '✓' : ''}</button>
+            <span class="task-txt">${esc(t.text)}</span>
+            <button class="task-del" data-act="del-task" data-id="${t.id}" aria-label="Delete task">×</button>
+          </div>
+        `).join('')
+      : `<div class="mute" style="font-size:12px;text-align:center;padding:12px 4px">Add quick tasks here, or open Google Tasks ↗</div>`;
+
     document.getElementById('gcalCard').innerHTML = `
-      <div class="gcal-strip">
-        <div class="gcal-left">
-          <div class="cal-leaf">
-            <div class="cal-leaf-top">${esc(monShort)}</div>
-            <div class="cal-leaf-num">${dayNum}</div>
-          </div>
-          <div>
-            <div style="font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              Google Calendar
-              ${selectedDay === todayKey ? '<span class="badge">Today</span>' : '<span class="badge">Viewing ' + esc(monShort) + ' ' + dayNum + '</span>'}
+      <div class="cal-tasks-split">
+        <div class="cal-pane">
+          <div class="gcal-strip">
+            <div class="gcal-left">
+              <div class="cal-leaf">
+                <div class="cal-leaf-top">${esc(monShort)}</div>
+                <div class="cal-leaf-num">${dayNum}</div>
+              </div>
+              <div>
+                <div style="font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  Google Calendar
+                  ${selectedDay === todayKey ? '<span class="badge">Today</span>' : '<span class="badge">Viewing ' + esc(monShort) + ' ' + dayNum + '</span>'}
+                </div>
+                <div class="mute">${esc(wdLong)}</div>
+              </div>
             </div>
-            <div class="mute">${esc(wdLong)}</div>
+            <div class="row">
+              <a href="${esc(gcalUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+                <button class="primary sm" type="button">Open Calendar ↗</button>
+              </a>
+              <a href="${esc(newEventUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+                <button class="ghost sm" type="button">+ Event</button>
+              </a>
+              <button class="ghost sm" data-act="add-plan-inline">+ Note</button>
+              ${embedSrc ? `<button class="ghost sm" data-act="toggle-gcal-embed">${S.gcal.showEmbed ? 'Hide' : 'Peek' + (cals.length > 1 ? ' (' + cals.length + ')' : '')}</button>` : ''}
+              <button class="icon-btn" data-act="open-gcal-settings" title="Manage multiple Google Calendars" aria-label="Google Calendar settings">⚙️</button>
+            </div>
           </div>
+          ${plansHtml}
+          ${embedHtml}
         </div>
-        <div class="row">
-          <a href="${esc(gcalUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
-            <button class="primary sm" type="button">Open Google Calendar ↗</button>
-          </a>
-          <a href="${esc(newEventUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
-            <button class="ghost sm" type="button">+ Event</button>
-          </a>
-          <button class="ghost sm" data-act="add-plan-inline">+ Pin Note</button>
-          ${embedSrc ? `<button class="ghost sm" data-act="toggle-gcal-embed">${S.gcal.showEmbed ? 'Hide Widget' : 'Peek Calendar' + (cals.length > 1 ? ' (' + cals.length + ')' : '')}</button>` : ''}
-          <button class="icon-btn" data-act="open-gcal-settings" title="Manage multiple Google Calendars" aria-label="Google Calendar settings">⚙️</button>
-        </div>
+
+        <aside class="tasks-pane" aria-label="Google Tasks widget">
+          <div class="tasks-head">
+            <h3>☑️ Tasks ${openTasks.length ? `<span class="badge">${openTasks.length}</span>` : ''}</h3>
+            <a href="${esc(gtasksUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none" title="Open Google Tasks">
+              <button class="ghost sm" type="button" style="padding:4px 8px;font-size:11.5px">Google ↗</button>
+            </a>
+          </div>
+          <div class="tasks-add-row">
+            <input type="text" id="newTaskInput" placeholder="Add a task..." aria-label="Add a task">
+            <button class="primary sm" data-act="add-task" style="padding:6px 10px" aria-label="Add task">+</button>
+          </div>
+          <div class="tasks-list">${tasksListHtml}</div>
+          ${doneTasks.length ? `<button class="ghost sm" data-act="clear-done-tasks" style="font-size:11.5px;padding:4px 8px">Clear ${doneTasks.length} done</button>` : ''}
+        </aside>
       </div>
-      ${plansHtml}
-      ${embedHtml}
     `;
   }
 
@@ -3788,6 +3963,53 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
     if (act === 'gcal-filter') { S.gcal.filterId = btn.dataset.val; saveState(false); renderGCal(); return; }
+    if (act === 'gcal-zoom') {
+      const cur = Number(S.gcal.zoom) || 0.78;
+      const next = Math.max(0.6, Math.min(1, Math.round((cur + Number(btn.dataset.delta || 0)) * 100) / 100));
+      S.gcal.zoom = next;
+      saveState();
+      const iframe = document.querySelector('#gcalCard .gcal-embed-wrap iframe');
+      const label = document.querySelector('#gcalCard .gcal-zoom-ctrl span');
+      if (iframe && label) {
+        const inv = (100 / next).toFixed(2);
+        iframe.style.width = inv + '%';
+        iframe.style.height = inv + '%';
+        iframe.style.transform = `scale(${next})`;
+        label.textContent = Math.round(next * 100) + '%';
+      } else {
+        renderGCal();
+      }
+      return;
+    }
+    if (act === 'add-task') {
+      const inp = document.getElementById('newTaskInput');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      if (!Array.isArray(S.tasks)) S.tasks = [];
+      S.tasks.unshift({ id: 'tk-' + Date.now(), text: txt, done: false, createdAt: Date.now() });
+      saveState();
+      renderGCal();
+      setTimeout(() => document.getElementById('newTaskInput')?.focus(), 20);
+      return;
+    }
+    if (act === 'toggle-task') {
+      if (!Array.isArray(S.tasks)) S.tasks = [];
+      const tk = S.tasks.find(t => t.id === btn.dataset.id);
+      if (tk) { tk.done = !tk.done; saveState(); renderGCal(); }
+      return;
+    }
+    if (act === 'del-task') {
+      S.tasks = (S.tasks || []).filter(t => t.id !== btn.dataset.id);
+      saveState();
+      renderGCal();
+      return;
+    }
+    if (act === 'clear-done-tasks') {
+      S.tasks = (S.tasks || []).filter(t => !t.done);
+      saveState();
+      renderGCal();
+      return;
+    }
     if (act === 'gcal-mode') { S.gcal.embedMode = btn.dataset.val; saveState(); renderGCal(); return; }
     if (act === 'gcal-add-cal') {
       const rawSrc = (document.getElementById('newCalSrc')?.value || '').trim();
@@ -4528,6 +4750,9 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
+    if (e.key === 'Enter' && e.target && e.target.id === 'newTaskInput') {
+      document.querySelector('[data-act="add-task"]')?.click();
+    }
   });
 
   // Live EST Clock + Study Timer Tick + Midnight Rollover
