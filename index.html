@@ -2051,7 +2051,54 @@ textarea { resize: vertical; width: 100%; }
     document.getElementById('darkBtn').textContent = S.profile.darkMode ? '☀️' : '🌙';
   }
 
-  // 2. Google Calendar Mini-Widget
+  // 2. Google Calendar Mini-Widget (Multi-Calendar Support)
+  function extractGCalIds(raw) {
+    let s = (raw || '').trim();
+    if (!s) return [];
+    const iframeMatch = s.match(/src=["']([^"']+)["']/i);
+    if (iframeMatch) s = iframeMatch[1].replace(/&amp;/g, '&');
+    if (/^https?:\/\//i.test(s)) {
+      try {
+        const u = new URL(s);
+        const srcs = u.searchParams.getAll('src').filter(Boolean);
+        if (srcs.length) return srcs;
+      } catch (_) {}
+      return [s];
+    }
+    return [s];
+  }
+
+  function buildGCalEmbedUrl() {
+    const cals = (S.gcal.calendars || []).filter(c => c.src);
+    const mode = S.gcal.embedMode || 'WEEK';
+    if (cals.length) {
+      const active = (S.gcal.filterId && S.gcal.filterId !== 'all')
+        ? cals.filter(c => c.id === S.gcal.filterId)
+        : cals;
+      const list = active.length ? active : cals;
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      const params = new URLSearchParams();
+      params.set('showTitle', '0');
+      params.set('showPrint', '0');
+      params.set('showTz', '0');
+      params.set('mode', mode);
+      if (tz) params.set('ctz', tz);
+      for (const c of list) {
+        if (/^https?:\/\//i.test(c.src)) return c.src;
+        params.append('src', c.src);
+        if (c.color) params.append('color', c.color);
+      }
+      return 'https://calendar.google.com/calendar/embed?' + params.toString();
+    }
+    if (S.gcal.embedUrl) {
+      let s = S.gcal.embedUrl.trim();
+      const iframeMatch = s.match(/src=["']([^"']+)["']/i);
+      if (iframeMatch) s = iframeMatch[1].replace(/&amp;/g, '&');
+      return s;
+    }
+    return '';
+  }
+
   function renderGCal() {
     const dt = parseKey(selectedDay);
     const monShort = dt.toLocaleDateString(undefined, { month: 'short' });
@@ -2063,6 +2110,11 @@ textarea { resize: vertical; width: 100%; }
     const ymd = `${y}${pad2(m)}${pad2(d)}`;
     const newEventUrl = `https://calendar.google.com/calendar/u/${acct}/r/eventedit?dates=${ymd}T090000/${ymd}T100000`;
 
+    const cals = (S.gcal.calendars || []).filter(c => c.src);
+    const embedSrc = buildGCalEmbedUrl();
+    const curFilter = S.gcal.filterId || 'all';
+    const curMode = S.gcal.embedMode || 'WEEK';
+
     const dayPlans = (S.gcal.quickNotes && S.gcal.quickNotes[selectedDay]) || [];
     const plansHtml = dayPlans.length
       ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${dayPlans.map(p =>
@@ -2070,9 +2122,28 @@ textarea { resize: vertical; width: 100%; }
         ).join('')}</div>`
       : '';
 
-    const embedHtml = (S.gcal.showEmbed && S.gcal.embedUrl)
-      ? `<div class="gcal-embed-wrap"><iframe src="${esc(S.gcal.embedUrl)}" loading="lazy" title="Google Calendar"></iframe></div>`
-      : '';
+    let embedHtml = '';
+    if (S.gcal.showEmbed && embedSrc) {
+      const filterBar = cals.length ? `
+        <div class="row" style="justify-content:space-between;margin-top:12px;gap:6px">
+          <div class="row" style="gap:5px">
+            <button class="sm ${curFilter === 'all' ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="all">All (${cals.length})</button>
+            ${cals.map(c => `
+              <button class="sm ${curFilter === c.id ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="${c.id}">
+                <span style="width:8px;height:8px;border-radius:50%;background:${esc(c.color || '#e47397')};display:inline-block"></span>
+                ${esc(c.name || 'Calendar')}
+              </button>
+            `).join('')}
+          </div>
+          <div class="mode-tabs">
+            <button class="${curMode === 'WEEK' ? 'active' : ''}" data-act="gcal-mode" data-val="WEEK">Week</button>
+            <button class="${curMode === 'AGENDA' ? 'active' : ''}" data-act="gcal-mode" data-val="AGENDA">Agenda</button>
+            <button class="${curMode === 'MONTH' ? 'active' : ''}" data-act="gcal-mode" data-val="MONTH">Month</button>
+          </div>
+        </div>
+      ` : '';
+      embedHtml = `${filterBar}<div class="gcal-embed-wrap"><iframe src="${esc(embedSrc)}" loading="lazy" title="Google Calendar" style="height:360px"></iframe></div>`;
+    }
 
     document.getElementById('gcalCard').innerHTML = `
       <div class="gcal-strip">
@@ -2097,8 +2168,8 @@ textarea { resize: vertical; width: 100%; }
             <button class="ghost sm" type="button">+ Event</button>
           </a>
           <button class="ghost sm" data-act="add-plan-inline">+ Pin Note</button>
-          ${S.gcal.embedUrl ? `<button class="ghost sm" data-act="toggle-gcal-embed">${S.gcal.showEmbed ? 'Hide Embed' : 'Peek Calendar'}</button>` : ''}
-          <button class="icon-btn" data-act="open-gcal-settings" title="Google Calendar settings" aria-label="Google Calendar settings">⚙️</button>
+          ${embedSrc ? `<button class="ghost sm" data-act="toggle-gcal-embed">${S.gcal.showEmbed ? 'Hide Widget' : 'Peek Calendar' + (cals.length > 1 ? ' (' + cals.length + ')' : '')}</button>` : ''}
+          <button class="icon-btn" data-act="open-gcal-settings" title="Manage multiple Google Calendars" aria-label="Google Calendar settings">⚙️</button>
         </div>
       </div>
       ${plansHtml}
@@ -2950,35 +3021,71 @@ textarea { resize: vertical; width: 100%; }
     `);
   }
 
-  // Modal: Google Calendar Settings
+  // Modal: Google Calendar Settings (Multi-Calendar Manager)
   function openGCalModal() {
+    if (!S.gcal.calendars) S.gcal.calendars = [];
+    const calRows = S.gcal.calendars.map(c => `
+      <div class="row" style="padding:7px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);justify-content:space-between">
+        <div class="row" style="min-width:0;flex:1">
+          <span style="width:12px;height:12px;border-radius:50%;background:${esc(c.color || '#e47397')};flex-shrink:0"></span>
+          <div style="min-width:0">
+            <div style="font-weight:800;font-size:13px">${esc(c.name || 'Calendar')}</div>
+            <div class="mute" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px">${esc(c.src)}</div>
+          </div>
+        </div>
+        <button class="sm danger" data-act="gcal-del-cal" data-id="${c.id}" aria-label="Remove calendar">×</button>
+      </div>
+    `).join('');
+
     openModal(`
       <div class="modal-head">
         <h3>📅 Google Calendar Widget</h3>
         <button class="icon-btn sm" data-act="close-modal">✕</button>
       </div>
-      <div class="field">
-        <label>Google Account Slot (if you have multiple Google logins)</label>
-        <input type="number" id="gcalAcct" min="0" max="9" value="${S.gcal.accountIdx || 0}">
-        <span class="mute" style="font-size:11.5px">0 = your primary Google account (/u/0/), 1 = second account (/u/1/)</span>
+      <div class="callout">
+        <strong>Combine all your calendars into one widget:</strong><br>
+        In Google Calendar on desktop → <strong>⚙️ Settings</strong> → click each calendar on the left → scroll to <strong>Integrate calendar</strong> → copy its <strong>Calendar ID</strong> (or full embed code) and add each one below!
       </div>
       <div class="field">
-        <label>Default View When Opening Google Calendar</label>
-        <select id="gcalView">
-          <option value="day" ${S.gcal.defaultView === 'day' ? 'selected' : ''}>Day View</option>
-          <option value="week" ${S.gcal.defaultView === 'week' ? 'selected' : ''}>Week View</option>
-          <option value="month" ${S.gcal.defaultView === 'month' ? 'selected' : ''}>Month View</option>
-          <option value="agenda" ${S.gcal.defaultView === 'agenda' ? 'selected' : ''}>Schedule / Agenda View</option>
-        </select>
+        <label>Your Calendars (${S.gcal.calendars.length})</label>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
+          ${calRows || '<div class="mute">No calendars added yet — add your 4–5 calendars below!</div>'}
+        </div>
+        <div style="padding:10px;border:1.5px dashed var(--line);border-radius:14px;background:var(--bg-soft);display:flex;flex-direction:column;gap:8px">
+          <div class="row">
+            <input type="text" id="newCalName" placeholder="Name (e.g., Classes, Personal)" style="flex:1.2">
+            <input type="color" id="newCalColor" value="${PALETTE_COLORS[S.gcal.calendars.length % PALETTE_COLORS.length]}" title="Calendar color" style="width:40px;height:36px;padding:2px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer">
+          </div>
+          <div class="row">
+            <input type="text" id="newCalSrc" placeholder="Calendar ID (you@gmail.com or ...@group.calendar.google.com) or Embed URL" style="flex:1">
+            <button class="primary sm" data-act="gcal-add-cal">+ Add</button>
+          </div>
+        </div>
       </div>
-      <div class="field">
-        <label>Optional: Embedded Calendar URL</label>
-        <input type="url" id="gcalEmbed" value="${esc(S.gcal.embedUrl || '')}" placeholder="https://calendar.google.com/calendar/embed?src=...">
-        <span class="mute" style="font-size:11.5px">In Google Calendar → Settings → Integrate calendar → copy the iframe <code>src</code> URL to peek at your schedule right inside Daily Nest.</span>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field" style="flex:1;margin:0">
+          <label>Google Account Slot</label>
+          <input type="number" id="gcalAcct" min="0" max="9" value="${S.gcal.accountIdx || 0}">
+        </div>
+        <div class="field" style="flex:1;margin:0">
+          <label>Open Link View</label>
+          <select id="gcalView">
+            <option value="day" ${S.gcal.defaultView === 'day' ? 'selected' : ''}>Day</option>
+            <option value="week" ${S.gcal.defaultView === 'week' ? 'selected' : ''}>Week</option>
+            <option value="month" ${S.gcal.defaultView === 'month' ? 'selected' : ''}>Month</option>
+            <option value="agenda" ${S.gcal.defaultView === 'agenda' ? 'selected' : ''}>Agenda</option>
+          </select>
+        </div>
       </div>
-      <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <details style="margin-bottom:12px">
+        <summary class="mute" style="cursor:pointer;font-weight:700;font-size:12.5px">Or paste one combined Google Customize embed URL</summary>
+        <div class="field" style="margin-top:8px">
+          <input type="text" id="gcalEmbed" value="${esc(S.gcal.embedUrl || '')}" placeholder="https://calendar.google.com/calendar/embed?src=...&src=...">
+        </div>
+      </details>
+      <div class="row" style="justify-content:flex-end;margin-top:10px">
         <button class="ghost" data-act="close-modal">Cancel</button>
-        <button class="primary" data-act="save-gcal">Save</button>
+        <button class="primary" data-act="save-gcal">Save & Show Widget</button>
       </div>
     `);
   }
@@ -3471,15 +3578,49 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       }
       return;
     }
+    if (act === 'gcal-filter') { S.gcal.filterId = btn.dataset.val; saveState(false); renderGCal(); return; }
+    if (act === 'gcal-mode') { S.gcal.embedMode = btn.dataset.val; saveState(); renderGCal(); return; }
+    if (act === 'gcal-add-cal') {
+      const rawSrc = (document.getElementById('newCalSrc')?.value || '').trim();
+      const nameInput = (document.getElementById('newCalName')?.value || '').trim();
+      const color = document.getElementById('newCalColor')?.value || PALETTE_COLORS[0];
+      const ids = extractGCalIds(rawSrc);
+      if (!ids.length) return showToast('Paste a Calendar ID or Google Calendar embed URL first');
+      if (!S.gcal.calendars) S.gcal.calendars = [];
+      ids.forEach((srcId, i) => {
+        const autoName = nameInput ? (ids.length > 1 ? `${nameInput} ${i + 1}` : nameInput) : `Calendar ${S.gcal.calendars.length + 1}`;
+        S.gcal.calendars.push({
+          id: 'cal-' + Date.now() + '-' + i,
+          name: autoName,
+          src: srcId,
+          color: i === 0 ? color : PALETTE_COLORS[(S.gcal.calendars.length + i) % PALETTE_COLORS.length]
+        });
+      });
+      S.gcal.showEmbed = true;
+      saveState();
+      openGCalModal();
+      renderGCal();
+      showToast(`Added ${ids.length} calendar${ids.length > 1 ? 's' : ''}! 📅`);
+      return;
+    }
+    if (act === 'gcal-del-cal') {
+      S.gcal.calendars = (S.gcal.calendars || []).filter(c => c.id !== btn.dataset.id);
+      if (S.gcal.filterId === btn.dataset.id) S.gcal.filterId = 'all';
+      saveState();
+      openGCalModal();
+      renderGCal();
+      return;
+    }
     if (act === 'save-gcal') {
       S.gcal.accountIdx = Math.max(0, parseInt(document.getElementById('gcalAcct').value, 10) || 0);
       S.gcal.defaultView = document.getElementById('gcalView').value;
-      S.gcal.embedUrl = document.getElementById('gcalEmbed').value.trim();
-      if (S.gcal.embedUrl) S.gcal.showEmbed = true;
+      const embEl = document.getElementById('gcalEmbed');
+      if (embEl) S.gcal.embedUrl = embEl.value.trim();
+      if (buildGCalEmbedUrl()) S.gcal.showEmbed = true;
       saveState();
       closeModal();
       renderGCal();
-      showToast('Google Calendar widget updated!');
+      showToast('Google Calendar widget updated! 📅');
       return;
     }
 
