@@ -1296,6 +1296,70 @@ textarea { resize: vertical; width: 100%; }
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .hidden { display: none !important; }
+.mascot-btn img,
+.desk-sticker img,
+.item-icon img,
+.class-mini-img,
+.upload-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  padding: 0;
+  display: block;
+}
+.desk-sticker { padding: 0; overflow: hidden; }
+.cover-banner { height: auto; aspect-ratio: 6 / 1; min-height: 104px; max-height: 180px; }
+
+/* Interactive Image Cropper */
+.crop-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 14px;
+}
+.crop-frame {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 6px 20px var(--shadow);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(45deg, var(--line) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--line) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--line) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--line) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  max-width: 100%;
+}
+.crop-frame:active { cursor: grabbing; }
+.crop-frame canvas { display: block; width: 100%; height: 100%; }
+.crop-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.crop-zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.crop-zoom-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 @media (max-width: 600px) {
   .topbar { padding: 12px 14px; gap: 10px; }
   .brand { flex: 1 1 100%; }
@@ -1443,6 +1507,193 @@ textarea { resize: vertical; width: 100%; }
       };
       reader.readAsDataURL(file);
     });
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read file'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file'));
+        img.onload = () => resolve(img);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function canvasHasTransparency(canvas) {
+    try {
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 3; i < data.length; i += 16) {
+        if (data[i] < 250) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function openImageCropper(file, opts) {
+    let img;
+    try {
+      img = await loadImageFromFile(file);
+    } catch (err) {
+      showToast('Could not open that image');
+      return;
+    }
+
+    const outW = opts.outW || 220;
+    const outH = opts.outH || 220;
+    const isBanner = !!opts.isBanner;
+    const previewW = isBanner ? 460 : 240;
+    const previewH = Math.round(previewW * (outH / outW));
+
+    let mode = opts.defaultMode || 'cover'; // 'cover' = fill whole frame, 'contain' = fit whole PNG
+    let zoom = 1;
+    let ox = 0;
+    let oy = 0;
+
+    openModal(`
+      <div class="modal-head">
+        <h3>✂️ ${esc(opts.title || 'Crop Image')}</h3>
+        <button class="icon-btn sm" id="cropCloseBtn" type="button">✕</button>
+      </div>
+      <div class="mute" style="margin-bottom:8px;font-size:12.5px">
+        Drag to reposition and slide to zoom so your image fills the frame just how you want!
+      </div>
+      <div class="crop-stage">
+        <div class="crop-frame" id="cropFrame" style="width:${previewW}px;aspect-ratio:${outW}/${outH}">
+          <canvas id="cropCanvas" width="${outW}" height="${outH}"></canvas>
+        </div>
+        <div class="crop-controls">
+          <div class="row" style="justify-content:center">
+            <button type="button" class="sm ${mode === 'cover' ? 'primary' : 'ghost'}" id="cropModeCover">Fill Whole Frame</button>
+            <button type="button" class="sm ${mode === 'contain' ? 'primary' : 'ghost'}" id="cropModeContain">Fit Whole PNG</button>
+            <button type="button" class="sm ghost" id="cropResetBtn">Reset</button>
+          </div>
+          <div class="crop-zoom-row">
+            <span class="mute" style="font-size:12px;font-weight:800">Zoom</span>
+            <input type="range" id="cropZoom" min="1" max="3" step="0.02" value="1">
+            <span id="cropZoomVal" class="mute" style="font-size:12px;font-weight:800;min-width:40px;text-align:right">100%</span>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        <button type="button" class="ghost" id="cropCancelBtn">Cancel</button>
+        <button type="button" class="primary" id="cropApplyBtn">Apply Crop ✨</button>
+      </div>
+    `);
+
+    const canvas = document.getElementById('cropCanvas');
+    const ctx = canvas.getContext('2d');
+    const frame = document.getElementById('cropFrame');
+    const zoomInput = document.getElementById('cropZoom');
+    const zoomVal = document.getElementById('cropZoomVal');
+    const btnCover = document.getElementById('cropModeCover');
+    const btnContain = document.getElementById('cropModeContain');
+
+    function getScale() {
+      const base = mode === 'cover'
+        ? Math.max(outW / img.width, outH / img.height)
+        : Math.min(outW / img.width, outH / img.height);
+      return base * zoom;
+    }
+
+    function clampOffsets() {
+      const s = getScale();
+      const dw = img.width * s;
+      const dh = img.height * s;
+      if (mode === 'cover') {
+        const maxX = Math.max(0, (dw - outW) / 2);
+        const maxY = Math.max(0, (dh - outH) / 2);
+        ox = Math.max(-maxX, Math.min(maxX, ox));
+        oy = Math.max(-maxY, Math.min(maxY, oy));
+      } else {
+        const maxX = Math.max(outW / 2, dw / 2);
+        const maxY = Math.max(outH / 2, dh / 2);
+        ox = Math.max(-maxX, Math.min(maxX, ox));
+        oy = Math.max(-maxY, Math.min(maxY, oy));
+      }
+    }
+
+    function draw() {
+      clampOffsets();
+      const s = getScale();
+      const dw = img.width * s;
+      const dh = img.height * s;
+      ctx.clearRect(0, 0, outW, outH);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, (outW - dw) / 2 + ox, (outH - dh) / 2 + oy, dw, dh);
+      zoomVal.textContent = Math.round(zoom * 100) + '%';
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      zoom = 1;
+      ox = 0;
+      oy = 0;
+      zoomInput.min = mode === 'cover' ? '1' : '0.5';
+      zoomInput.value = '1';
+      btnCover.className = 'sm ' + (mode === 'cover' ? 'primary' : 'ghost');
+      btnContain.className = 'sm ' + (mode === 'contain' ? 'primary' : 'ghost');
+      draw();
+    }
+
+    btnCover.addEventListener('click', () => setMode('cover'));
+    btnContain.addEventListener('click', () => setMode('contain'));
+    document.getElementById('cropResetBtn').addEventListener('click', () => {
+      zoom = 1; ox = 0; oy = 0; zoomInput.value = '1'; draw();
+    });
+    zoomInput.addEventListener('input', () => {
+      zoom = Number(zoomInput.value) || 1;
+      draw();
+    });
+
+    // Drag to pan (mouse + iPhone touch)
+    let dragging = false, startX = 0, startY = 0, startOx = 0, startOy = 0;
+    frame.addEventListener('pointerdown', e => {
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startOx = ox;
+      startOy = oy;
+      frame.setPointerCapture(e.pointerId);
+    });
+    frame.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const rect = frame.getBoundingClientRect();
+      const ratioX = outW / Math.max(1, rect.width);
+      const ratioY = outH / Math.max(1, rect.height);
+      ox = startOx + (e.clientX - startX) * ratioX;
+      oy = startOy + (e.clientY - startY) * ratioY;
+      draw();
+    });
+    const endDrag = () => { dragging = false; };
+    frame.addEventListener('pointerup', endDrag);
+    frame.addEventListener('pointercancel', endDrag);
+    frame.addEventListener('wheel', e => {
+      e.preventDefault();
+      const minZ = mode === 'cover' ? 1 : 0.5;
+      zoom = Math.max(minZ, Math.min(3, zoom + (e.deltaY < 0 ? 0.08 : -0.08)));
+      zoomInput.value = String(zoom);
+      draw();
+    }, { passive: false });
+
+    const cancel = () => {
+      if (opts.onCancel) opts.onCancel();
+      else closeModal();
+    };
+    document.getElementById('cropCloseBtn').addEventListener('click', cancel);
+    document.getElementById('cropCancelBtn').addEventListener('click', cancel);
+    document.getElementById('cropApplyBtn').addEventListener('click', () => {
+      draw();
+      const needsPng = canvasHasTransparency(canvas);
+      const dataUrl = canvas.toDataURL(needsPng ? 'image/png' : 'image/jpeg', 0.88);
+      if (opts.onApply) opts.onApply(dataUrl);
+    });
+
+    draw();
   }
 
   function defaultState() {
@@ -2533,7 +2784,7 @@ textarea { resize: vertical; width: 100%; }
         <label>Header PNG Stickers (up to 6)</label>
         <div class="upload-box">
           <div class="row" style="flex:1">${stickersHtml || '<span class="mute">Pin cute transparent PNG stickers to your top bar!</span>'}</div>
-          ${(S.profile.stickers || []).length < 6 ? '<input type="file" id="stickerPngFile" accept="image/png,image/webp,image/gif" style="font-size:12px;width:100%">' : ''}
+          ${(S.profile.stickers || []).length < 6 ? '<input type="file" id="stickerPngFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;width:100%">' : ''}
         </div>
       </div>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
@@ -3675,43 +3926,85 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
 
-    // PNG File Uploads
+    // PNG / Photo File Uploads (with Interactive Cropper!)
     if (t.id === 'hPngFile' && t.files[0] && draftHabit) {
       syncHabitDraftInputs();
-      draftHabit.png = await compressImageFile(t.files[0], 160);
-      renderHabitModal(S.habits.some(h => h.id === draftHabit.id));
+      const isEdit = S.habits.some(h => h.id === draftHabit.id);
+      openImageCropper(t.files[0], {
+        title: 'Crop Habit Icon',
+        outW: 180,
+        outH: 180,
+        defaultMode: 'cover',
+        onApply: dataUrl => { draftHabit.png = dataUrl; renderHabitModal(isEdit); },
+        onCancel: () => renderHabitModal(isEdit)
+      });
       return;
     }
     if (t.id === 'cPngFile' && t.files[0] && draftClass) {
       syncClassDraftInputs();
-      draftClass.png = await compressImageFile(t.files[0], 160);
-      renderClassEditor(getActiveSemester()?.classes.some(c => c.id === draftClass.id));
+      const isEdit = getActiveSemester()?.classes.some(c => c.id === draftClass.id);
+      openImageCropper(t.files[0], {
+        title: 'Crop Class Icon',
+        outW: 180,
+        outH: 180,
+        defaultMode: 'cover',
+        onApply: dataUrl => { draftClass.png = dataUrl; renderClassEditor(isEdit); },
+        onCancel: () => renderClassEditor(isEdit)
+      });
       return;
     }
     if (t.id === 'mascotPngFile' && t.files[0]) {
-      S.profile.mascotPng = await compressImageFile(t.files[0], 220);
-      saveState();
-      renderHeader();
-      openThemeModal();
-      showToast('Mascot PNG updated! ✨');
+      openImageCropper(t.files[0], {
+        title: 'Crop Mascot / Avatar',
+        outW: 240,
+        outH: 240,
+        defaultMode: 'cover',
+        onApply: dataUrl => {
+          S.profile.mascotPng = dataUrl;
+          saveState();
+          renderHeader();
+          openThemeModal();
+          showToast('Mascot cropped & saved! ✨');
+        },
+        onCancel: () => openThemeModal()
+      });
       return;
     }
     if (t.id === 'coverPngFile' && t.files[0]) {
-      S.profile.coverPng = await compressImageFile(t.files[0], 900);
-      saveState();
-      renderHeader();
-      openThemeModal();
-      showToast('Cover banner updated! 🖼️');
+      openImageCropper(t.files[0], {
+        title: 'Crop Cover Banner',
+        outW: 960,
+        outH: 160,
+        isBanner: true,
+        defaultMode: 'cover',
+        onApply: dataUrl => {
+          S.profile.coverPng = dataUrl;
+          saveState();
+          renderHeader();
+          openThemeModal();
+          showToast('Cover banner cropped & saved! 🖼️');
+        },
+        onCancel: () => openThemeModal()
+      });
       return;
     }
     if (t.id === 'stickerPngFile' && t.files[0]) {
-      const png = await compressImageFile(t.files[0], 160);
-      if (!S.profile.stickers) S.profile.stickers = [];
-      S.profile.stickers.push({ id: 'st-' + Date.now(), png, label: t.files[0].name });
-      saveState();
-      renderHeader();
-      openThemeModal();
-      showToast('Added PNG sticker! 🎀');
+      const fname = t.files[0].name;
+      openImageCropper(t.files[0], {
+        title: 'Crop Header Sticker',
+        outW: 180,
+        outH: 180,
+        defaultMode: 'cover',
+        onApply: dataUrl => {
+          if (!S.profile.stickers) S.profile.stickers = [];
+          S.profile.stickers.push({ id: 'st-' + Date.now(), png: dataUrl, label: fname });
+          saveState();
+          renderHeader();
+          openThemeModal();
+          showToast('Sticker cropped & pinned! 🎀');
+        },
+        onCancel: () => openThemeModal()
+      });
       return;
     }
 
