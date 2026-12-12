@@ -2361,7 +2361,29 @@ textarea { resize: vertical; width: 100%; }
   }
 
   // 2. Google Calendar Mini-Widget (Multi-Calendar Support)
-  function extractGCalIds(raw) {
+  // Official Google Calendar embed color hex codes (custom arbitrary hexes get remapped randomly by Google!)
+  const GCAL_COLORS = [
+    { hex: '#E67C73', name: 'Flamingo' },
+    { hex: '#D81B60', name: 'Cherry' },
+    { hex: '#AD1457', name: 'Rose' },
+    { hex: '#F4511E', name: 'Tangerine' },
+    { hex: '#F09300', name: 'Mango' },
+    { hex: '#F6BF26', name: 'Banana' },
+    { hex: '#7CB342', name: 'Pistachio' },
+    { hex: '#33B679', name: 'Sage' },
+    { hex: '#0B8043', name: 'Basil' },
+    { hex: '#009688', name: 'Teal' },
+    { hex: '#039BE5', name: 'Peacock' },
+    { hex: '#4285F4', name: 'Cobalt' },
+    { hex: '#3F51B5', name: 'Blueberry' },
+    { hex: '#7986CB', name: 'Lavender' },
+    { hex: '#B39DDB', name: 'Wisteria' },
+    { hex: '#8E24AA', name: 'Grape' },
+    { hex: '#795548', name: 'Cocoa' },
+    { hex: '#616161', name: 'Graphite' }
+  ];
+
+  function extractGCalEntries(raw) {
     let s = (raw || '').trim();
     if (!s) return [];
     const iframeMatch = s.match(/src=["']([^"']+)["']/i);
@@ -2370,11 +2392,14 @@ textarea { resize: vertical; width: 100%; }
       try {
         const u = new URL(s);
         const srcs = u.searchParams.getAll('src').filter(Boolean);
-        if (srcs.length) return srcs;
+        const colors = u.searchParams.getAll('color');
+        if (srcs.length) {
+          return srcs.map((src, i) => ({ src, color: (colors[i] || '').trim() }));
+        }
       } catch (_) {}
-      return [s];
+      return [{ src: s, color: '' }];
     }
-    return [s];
+    return [{ src: s, color: '' }];
   }
 
   function buildGCalEmbedUrl() {
@@ -2392,10 +2417,11 @@ textarea { resize: vertical; width: 100%; }
       params.set('showTz', '0');
       params.set('mode', mode);
       if (tz) params.set('ctz', tz);
+      const anyCustomColor = list.some(c => !!(c.color && c.color.trim()));
       for (const c of list) {
         if (/^https?:\/\//i.test(c.src)) return c.src;
         params.append('src', c.src);
-        if (c.color) params.append('color', c.color);
+        if (anyCustomColor) params.append('color', (c.color || '').trim());
       }
       return 'https://calendar.google.com/calendar/embed?' + params.toString();
     }
@@ -2638,7 +2664,7 @@ textarea { resize: vertical; width: 100%; }
           <button class="sm ${curFilter === 'all' ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="all">All (${cals.length})</button>
           ${cals.map(c => `
             <button class="sm ${curFilter === c.id ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="${c.id}">
-              <span style="width:8px;height:8px;border-radius:50%;background:${esc(c.color || '#e47397')};display:inline-block"></span>
+              <span style="width:8px;height:8px;border-radius:50%;background:${c.color ? esc(c.color) : 'conic-gradient(#E67C73,#F6BF26,#33B679,#039BE5,#7986CB,#E67C73)'};display:inline-block"></span>
               ${esc(c.name || 'Calendar')}
             </button>
           `).join('')}
@@ -3613,18 +3639,31 @@ textarea { resize: vertical; width: 100%; }
   // Modal: Google Calendar Settings (Multi-Calendar Manager)
   function openGCalModal() {
     if (!S.gcal.calendars) S.gcal.calendars = [];
-    const calRows = S.gcal.calendars.map(c => `
-      <div class="row" style="padding:7px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);justify-content:space-between">
-        <div class="row" style="min-width:0;flex:1">
-          <span style="width:12px;height:12px;border-radius:50%;background:${esc(c.color || '#e47397')};flex-shrink:0"></span>
-          <div style="min-width:0">
-            <div style="font-weight:800;font-size:13px">${esc(c.name || 'Calendar')}</div>
-            <div class="mute" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px">${esc(c.src)}</div>
+    const calRows = S.gcal.calendars.map(c => {
+      const curHex = (c.color || '').trim().toUpperCase();
+      const dotBg = curHex || 'conic-gradient(#E67C73,#F6BF26,#33B679,#039BE5,#7986CB,#E67C73)';
+      const swatches = GCAL_COLORS.map(gc => {
+        const active = curHex === gc.hex;
+        return `<button type="button" data-act="gcal-set-color" data-id="${c.id}" data-color="${gc.hex}" title="${gc.name}" aria-label="${gc.name}" style="width:18px;height:18px;min-width:18px;padding:0;border-radius:50%;background:${gc.hex};border:${active ? '2.5px solid var(--ink)' : '1.5px solid rgba(0,0,0,.14)'};transform:${active ? 'scale(1.15)' : 'none'};box-shadow:${active ? '0 0 0 2px var(--card)' : 'none'}"></button>`;
+      }).join('');
+      return `
+        <div style="padding:9px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);display:flex;flex-direction:column;gap:7px">
+          <div class="row" style="gap:8px;flex-wrap:nowrap">
+            <span style="width:14px;height:14px;border-radius:50%;background:${dotBg};flex-shrink:0;border:1px solid rgba(0,0,0,.12)"></span>
+            <input type="text" class="gcal-cal-name" data-id="${c.id}" value="${esc(c.name || '')}" placeholder="Calendar name" style="flex:1;padding:5px 9px;font-size:13px;font-weight:700">
+            <button class="sm danger" data-act="gcal-del-cal" data-id="${c.id}" aria-label="Remove calendar">×</button>
+          </div>
+          <div class="mute" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:22px">${esc(c.src)}</div>
+          <div class="row" style="gap:5px;padding-left:22px">
+            <button type="button" class="sm ${!curHex ? 'primary' : 'ghost'}" data-act="gcal-set-color" data-id="${c.id}" data-color="" style="padding:2px 8px;font-size:11px;border-radius:999px">Google Default</button>
+            ${swatches}
           </div>
         </div>
-        <button class="sm danger" data-act="gcal-del-cal" data-id="${c.id}" aria-label="Remove calendar">×</button>
-      </div>
-    `).join('');
+      `;
+    }).join('');
+
+    const newCalColorOpts = `<option value="">Google Default Color</option>` +
+      GCAL_COLORS.map(gc => `<option value="${gc.hex}">${gc.name}</option>`).join('');
 
     openModal(`
       <div class="modal-head">
@@ -3633,17 +3672,20 @@ textarea { resize: vertical; width: 100%; }
       </div>
       <div class="callout">
         <strong>Combine all your calendars into one widget:</strong><br>
-        In Google Calendar on desktop → <strong>⚙️ Settings</strong> → click each calendar on the left → scroll to <strong>Integrate calendar</strong> → copy its <strong>Calendar ID</strong> (or full embed code) and add each one below!
+        Rename any calendar or pick an official Google color (or <strong>Google Default</strong> so Google keeps your calendar's original color!).
       </div>
       <div class="field">
-        <label>Your Calendars (${S.gcal.calendars.length})</label>
-        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <label style="margin:0">Your Calendars (${S.gcal.calendars.length})</label>
+          ${S.gcal.calendars.length ? '<button type="button" class="ghost sm" data-act="gcal-reset-colors" style="font-size:11px;padding:3px 9px">Reset All to Google Default</button>' : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
           ${calRows || '<div class="mute">No calendars added yet — add your 4–5 calendars below!</div>'}
         </div>
         <div style="padding:10px;border:1.5px dashed var(--line);border-radius:14px;background:var(--bg-soft);display:flex;flex-direction:column;gap:8px">
           <div class="row">
             <input type="text" id="newCalName" placeholder="Name (e.g., Classes, Personal)" style="flex:1.2">
-            <input type="color" id="newCalColor" value="${PALETTE_COLORS[S.gcal.calendars.length % PALETTE_COLORS.length]}" title="Calendar color" style="width:40px;height:36px;padding:2px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer">
+            <select id="newCalColor" style="flex:0.9;font-size:12.5px" title="Calendar color">${newCalColorOpts}</select>
           </div>
           <div class="row">
             <input type="text" id="newCalSrc" placeholder="Calendar ID (you@gmail.com or ...@group.calendar.google.com) or Embed URL" style="flex:1">
@@ -4285,30 +4327,58 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
     if (act === 'gcal-mode') { S.gcal.embedMode = btn.dataset.val; saveState(); renderGCal(); return; }
+    const syncGCalModalNames = () => {
+      document.querySelectorAll('.gcal-cal-name').forEach(inp => {
+        const cal = (S.gcal.calendars || []).find(x => x.id === inp.dataset.id);
+        if (cal) cal.name = inp.value.trim() || cal.name || 'Calendar';
+      });
+    };
+    if (act === 'gcal-set-color') {
+      syncGCalModalNames();
+      const cal = (S.gcal.calendars || []).find(c => c.id === btn.dataset.id);
+      if (cal) {
+        cal.color = btn.dataset.color || '';
+        saveState();
+        openGCalModal();
+        renderGCal();
+      }
+      return;
+    }
+    if (act === 'gcal-reset-colors') {
+      syncGCalModalNames();
+      (S.gcal.calendars || []).forEach(c => { c.color = ''; });
+      saveState();
+      openGCalModal();
+      renderGCal();
+      showToast('All calendars reset to Google Default colors! 🎨');
+      return;
+    }
     if (act === 'gcal-add-cal') {
+      syncGCalModalNames();
       const rawSrc = (document.getElementById('newCalSrc')?.value || '').trim();
       const nameInput = (document.getElementById('newCalName')?.value || '').trim();
-      const color = document.getElementById('newCalColor')?.value || PALETTE_COLORS[0];
-      const ids = extractGCalIds(rawSrc);
-      if (!ids.length) return showToast('Paste a Calendar ID or Google Calendar embed URL first');
+      const pickedColor = (document.getElementById('newCalColor')?.value || '').trim();
+      const entries = extractGCalEntries(rawSrc);
+      if (!entries.length) return showToast('Paste a Calendar ID or Google Calendar embed URL first');
       if (!S.gcal.calendars) S.gcal.calendars = [];
-      ids.forEach((srcId, i) => {
-        const autoName = nameInput ? (ids.length > 1 ? `${nameInput} ${i + 1}` : nameInput) : `Calendar ${S.gcal.calendars.length + 1}`;
+      entries.forEach((entry, i) => {
+        const autoName = nameInput ? (entries.length > 1 ? `${nameInput} ${i + 1}` : nameInput) : `Calendar ${S.gcal.calendars.length + 1}`;
         S.gcal.calendars.push({
           id: 'cal-' + Date.now() + '-' + i,
           name: autoName,
-          src: srcId,
-          color: i === 0 ? color : PALETTE_COLORS[(S.gcal.calendars.length + i) % PALETTE_COLORS.length]
+          src: entry.src,
+          color: (i === 0 && pickedColor) ? pickedColor : (entry.color || '')
         });
       });
       S.gcal.showEmbed = true;
       saveState();
       openGCalModal();
       renderGCal();
-      showToast(`Added ${ids.length} calendar${ids.length > 1 ? 's' : ''}! 📅`);
+      showToast(`Added ${entries.length} calendar${entries.length > 1 ? 's' : ''}! 📅`);
       return;
     }
     if (act === 'gcal-del-cal') {
+      syncGCalModalNames();
       S.gcal.calendars = (S.gcal.calendars || []).filter(c => c.id !== btn.dataset.id);
       if (S.gcal.filterId === btn.dataset.id) S.gcal.filterId = 'all';
       saveState();
@@ -4317,6 +4387,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
     if (act === 'save-gcal') {
+      syncGCalModalNames();
       S.gcal.accountIdx = Math.max(0, parseInt(document.getElementById('gcalAcct').value, 10) || 0);
       S.gcal.defaultView = document.getElementById('gcalView').value;
       const tAcctEl = document.getElementById('gtasksAcct');
@@ -4885,6 +4956,15 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       S.gcal.tasksListId = t.value;
       saveState();
       gtasksSyncAll(false);
+      return;
+    }
+    if (t.classList && t.classList.contains('gcal-cal-name')) {
+      const cal = (S.gcal.calendars || []).find(x => x.id === t.dataset.id);
+      if (cal) {
+        cal.name = t.value.trim() || cal.name || 'Calendar';
+        saveState();
+        renderGCal();
+      }
       return;
     }
     if (t.id === 'hType' && draftHabit) {
