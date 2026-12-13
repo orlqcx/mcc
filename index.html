@@ -1571,6 +1571,107 @@ textarea { resize: vertical; width: 100%; }
 }
 .ics-time { font-weight: 800; color: var(--accent-deep); font-size: 12px; white-space: nowrap; }
 :root[data-theme="dark"] .ics-time { color: var(--accent); }
+
+.gcal-native {
+  margin-top: 10px; border: 2px solid var(--line); border-radius: 16px;
+  background: var(--card-elev); overflow: hidden;
+}
+.gcal-nav-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; background: var(--bg-soft); border-bottom: 1.5px solid var(--line);
+}
+.gcal-nav-title { font-weight: 800; font-size: 13.5px; }
+.gcal-connect-box {
+  padding: 28px 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.gcal-connect-box h4 { margin: 0; font-size: 16px; font-weight: 800; }
+.gcal-connect-box p { margin: 0; max-width: 420px; font-size: 12.5px; color: var(--mute); line-height: 1.5; }
+.gcal-week-head {
+  display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr));
+  border-bottom: 1.5px solid var(--line); background: var(--card);
+}
+.gcal-wh-cell {
+  padding: 6px 2px; text-align: center; border-left: 1px solid var(--line); cursor: pointer;
+}
+.gcal-wh-cell:first-child { border-left: 0; cursor: default; }
+.gcal-wh-wd { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--mute); }
+.gcal-wh-num {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  font-size: 12.5px; font-weight: 800; margin-top: 1px;
+}
+.gcal-wh-cell.is-today .gcal-wh-num { background: var(--accent); color: #fff; }
+.gcal-wh-cell.is-selected:not(.is-today) .gcal-wh-num { background: var(--accent-soft); color: var(--accent-deep); }
+.gcal-allday-row {
+  display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr));
+  border-bottom: 1.5px solid var(--line); background: var(--bg);
+}
+.gcal-ad-cell {
+  padding: 3px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-height: 22px;
+}
+.gcal-ad-cell:first-child { border-left: 0; font-size: 9.5px; color: var(--mute); font-weight: 700; align-items: center; justify-content: center; }
+.gcal-ad-pill {
+  display: block; text-decoration: none; color: #fff; font-size: 10.5px; font-weight: 700;
+  padding: 1px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gcal-week-scroll { max-height: 450px; overflow-y: auto; position: relative; }
+.gcal-week-body {
+  display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); position: relative;
+}
+.gcal-time-col { position: relative; background: var(--card); }
+.gcal-time-lbl {
+  position: absolute; right: 5px; transform: translateY(-50%); font-size: 9.5px;
+  font-weight: 700; color: var(--mute); white-space: nowrap;
+}
+.gcal-day-col {
+  position: relative; border-left: 1px solid var(--line);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hr-px, 44px) - 1px), var(--line) calc(var(--hr-px, 44px) - 1px), var(--line) var(--hr-px, 44px));
+}
+.gcal-day-col.is-today { background-color: rgba(228, 115, 151, 0.04); }
+.gcal-ev-block {
+  position: absolute; border-radius: 7px; padding: 2px 5px; color: #fff; text-decoration: none;
+  overflow: hidden; font-size: 10.5px; line-height: 1.25; box-shadow: 0 1px 3px rgba(0,0,0,0.14);
+  border: 1px solid rgba(255,255,255,0.28); z-index: 2; transition: filter 0.14s ease, z-index 0.1s;
+}
+.gcal-ev-block:hover { filter: brightness(1.06); z-index: 5; }
+.gcal-ev-block strong { display: block; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcal-ev-block span { display: block; font-size: 9.5px; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcal-now-line {
+  position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); z-index: 4; pointer-events: none;
+}
+.gcal-now-line::before {
+  content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+}
+.gcal-agenda-wrap { max-height: 460px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 12px; }
+.gcal-ag-day-head { font-size: 12px; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+.gcal-ag-day-head.is-today { color: var(--accent-deep); }
+:root[data-theme="dark"] .gcal-ag-day-head.is-today { color: var(--accent); }
+.gcal-ag-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+  background: var(--bg); border: 1.5px solid var(--line); text-decoration: none; color: var(--ink);
+  transition: border-color 0.14s ease;
+}
+.gcal-ag-row:hover { border-color: var(--accent); }
+.gcal-ag-bar { width: 4px; align-self: stretch; border-radius: 4px; flex-shrink: 0; }
+.gcal-ag-time { min-width: 82px; font-size: 11.5px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; }
+.gcal-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.gcal-mo-wd {
+  padding: 6px 4px; text-align: center; font-size: 10.5px; font-weight: 700;
+  color: var(--mute); text-transform: uppercase; border-bottom: 1.5px solid var(--line); background: var(--card);
+}
+.gcal-mo-cell {
+  min-height: 78px; padding: 4px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 2px; cursor: pointer; background: var(--card-elev);
+}
+.gcal-mo-cell:nth-child(7n) { border-right: 0; }
+.gcal-mo-cell.out-month { opacity: 0.45; background: var(--bg); }
+.gcal-mo-cell.is-selected { box-shadow: inset 0 0 0 2px var(--accent); }
+.gcal-mo-num { font-size: 11px; font-weight: 800; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
+.gcal-mo-cell.is-today .gcal-mo-num { background: var(--accent); color: #fff; }
+@media (max-width: 680px) {
+  .gcal-week-head, .gcal-allday-row, .gcal-week-body { grid-template-columns: 34px repeat(7, minmax(0, 1fr)); }
+  .gcal-ev-block { padding: 1px 3px; font-size: 9.5px; }
+  .gcal-mo-cell { min-height: 58px; }
+}
 </style>
 </head>
 <body>
@@ -2604,10 +2705,19 @@ textarea { resize: vertical; width: 100%; }
     return '';
   }
 
-  // ========= 2-WAY GOOGLE TASKS API SYNC =========
+  // ========= 2-WAY GOOGLE TASKS + NATIVE GOOGLE CALENDAR API SYNC =========
+  const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/tasks https://www.googleapis.com/auth/calendar.readonly';
+  const GCAL_EVENT_COLORS = {
+    '1': '#7986CB', '2': '#33B679', '3': '#8E24AA', '4': '#E67C73',
+    '5': '#F6BF26', '6': '#F4511E', '7': '#039BE5', '8': '#616161',
+    '9': '#3F51B5', '10': '#0B8043', '11': '#D50000'
+  };
   const GTASKS_TOK_KEY = 'mcc.gtasks.tok.v1';
   const GTASKS_CACHE_KEY = 'mcc.gtasks.cache.v1';
   const GTASKS_LINKED_KEY = 'mcc.gtasks.linked.v1';
+  const GCAL_CACHE_KEY = 'mcc.gcal.cache.v1';
+  const GCAL_LINKED_KEY = 'mcc.gcal.linked.v1';
+
   function loadGTasksCache() {
     try {
       const c = JSON.parse(localStorage.getItem(GTASKS_CACHE_KEY) || 'null');
@@ -2620,24 +2730,58 @@ textarea { resize: vertical; width: 100%; }
       localStorage.setItem(GTASKS_CACHE_KEY, JSON.stringify({ lists: gtasksState.lists, items: gtasksState.items, savedAt: Date.now() }));
     } catch (_) {}
   }
+  function loadGCalCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(GCAL_CACHE_KEY) || 'null');
+      if (c && Array.isArray(c.events)) {
+        return { events: c.events, calColors: c.calColors || {}, calNames: c.calNames || {}, minDay: c.minDay || '', maxDay: c.maxDay || '', loading: false, error: '', enableApiUrl: '' };
+      }
+    } catch (_) {}
+    return { events: [], calColors: {}, calNames: {}, minDay: '', maxDay: '', loading: false, error: '', enableApiUrl: '' };
+  }
+  function saveGCalCache() {
+    try {
+      localStorage.setItem(GCAL_CACHE_KEY, JSON.stringify({
+        events: gcalApiState.events,
+        calColors: gcalApiState.calColors,
+        calNames: gcalApiState.calNames,
+        minDay: gcalApiState.minDay,
+        maxDay: gcalApiState.maxDay,
+        savedAt: Date.now()
+      }));
+    } catch (_) {}
+  }
   let gtasksState = loadGTasksCache();
+  let gcalApiState = loadGCalCache();
+  let gcalAnchorDay = todayKey;
   let gtasksTokenClient = null;
   let gtasksRefreshPromise = null;
 
-  function getGTasksToken() {
+  function getStoredTokenObj() {
     try {
       const raw = JSON.parse(localStorage.getItem(GTASKS_TOK_KEY) || 'null');
-      if (raw && raw.token && raw.expiresAt > Date.now() + 30000) return raw.token;
+      if (raw && raw.token && raw.expiresAt > Date.now() + 30000) return raw;
     } catch (_) {}
     return null;
   }
-  function setGTasksToken(token, expiresInSec = 3500) {
+  function getGTasksToken() {
+    const obj = getStoredTokenObj();
+    return obj ? obj.token : null;
+  }
+  function hasGCalScope() {
+    const obj = getStoredTokenObj();
+    return !!(obj && obj.hasCalScope === true);
+  }
+  function setGTasksToken(token, expiresInSec = 3500, scopeStr = '') {
     try {
+      const hasCal = typeof scopeStr === 'string' && scopeStr.includes('calendar');
       localStorage.setItem(GTASKS_TOK_KEY, JSON.stringify({
         token,
+        hasCalScope: hasCal,
         expiresAt: Date.now() + Math.max(60, Number(expiresInSec) || 3500) * 1000
       }));
       localStorage.setItem(GTASKS_LINKED_KEY, '1');
+      if (hasCal) localStorage.setItem(GCAL_LINKED_KEY, '1');
     } catch (_) {}
   }
   function clearGTasksToken(clearCache = false) {
@@ -2646,12 +2790,17 @@ textarea { resize: vertical; width: 100%; }
       try {
         localStorage.removeItem(GTASKS_CACHE_KEY);
         localStorage.removeItem(GTASKS_LINKED_KEY);
+        localStorage.removeItem(GCAL_CACHE_KEY);
+        localStorage.removeItem(GCAL_LINKED_KEY);
       } catch (_) {}
       gtasksState = { lists: [], items: [], loading: false, error: '' };
+      gcalApiState = { events: [], calColors: {}, calNames: {}, minDay: '', maxDay: '', loading: false, error: '', enableApiUrl: '' };
     }
   }
   const isGTasksConnected = () => !!(S.gcal.tasksClientId && getGTasksToken());
   const hasCachedGTasks = () => !!(S.gcal.tasksClientId && (gtasksState.items.length || localStorage.getItem(GTASKS_LINKED_KEY) === '1'));
+  const isGCalApiConnected = () => !!(S.gcal.tasksClientId && hasGCalScope());
+  const hasCachedGCal = () => !!(S.gcal.tasksClientId && (gcalApiState.events.length || localStorage.getItem(GCAL_LINKED_KEY) === '1'));
 
   function requestGTasksToken(promptMode = '', quiet = false) {
     const cid = (S.gcal.tasksClientId || '').trim();
@@ -2670,18 +2819,19 @@ textarea { resize: vertical; width: 100%; }
       try {
         gtasksTokenClient = google.accounts.oauth2.initTokenClient({
           client_id: cid,
-          scope: 'https://www.googleapis.com/auth/tasks',
+          scope: GOOGLE_SCOPES,
           hint: hintEmail.includes('@') ? hintEmail : undefined,
           callback: resp => {
             clearTimeout(timer);
             if (resp && resp.access_token && !resp.error) {
-              setGTasksToken(resp.access_token, resp.expires_in);
+              setGTasksToken(resp.access_token, resp.expires_in, resp.scope || '');
               gtasksState.error = '';
+              gcalApiState.error = '';
               done(resp.access_token);
             } else {
               if (!quiet && resp && resp.error) {
                 gtasksState.error = resp.error;
-                showToast('Google Tasks sign-in error: ' + resp.error);
+                showToast('Google sign-in error: ' + resp.error);
               }
               done(null);
             }
@@ -2709,25 +2859,424 @@ textarea { resize: vertical; width: 100%; }
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
       return showToast('Google Sign-In is still loading — try again in a second');
     }
-    const tok = await requestGTasksToken(forceConsent ? 'consent' : '', false);
+    const needCalConsent = forceConsent || !hasGCalScope();
+    const tok = await requestGTasksToken(needCalConsent ? 'consent' : '', false);
     if (tok) {
-      showToast('Connected to Google Tasks');
+      showToast(hasGCalScope() ? 'Connected Google Calendar & Tasks' : 'Connected Google Tasks');
       if (backdrop.classList.contains('open')) openGCalModal();
-      await gtasksSyncAll(false);
+      await Promise.all([
+        gtasksSyncAll(true),
+        hasGCalScope() ? gcalApiSync(false) : Promise.resolve()
+      ]);
     } else {
       renderGCal();
     }
   }
 
   async function trySilentGTasksRefresh() {
-    if (isGTasksConnected()) return true;
-    if (!S.gcal.tasksClientId || localStorage.getItem(GTASKS_LINKED_KEY) !== '1') return false;
+    if (isGTasksConnected() && (hasGCalScope() || localStorage.getItem(GCAL_LINKED_KEY) !== '1')) return true;
+    if (!S.gcal.tasksClientId) return false;
+    if (localStorage.getItem(GTASKS_LINKED_KEY) !== '1' && localStorage.getItem(GCAL_LINKED_KEY) !== '1') return false;
     const tok = await requestGTasksToken('', true);
     if (tok) {
-      await gtasksSyncAll(true);
+      await Promise.all([
+        gtasksSyncAll(true),
+        hasGCalScope() ? gcalApiSync(true) : Promise.resolve()
+      ]);
       return true;
     }
     return false;
+  }
+
+  async function gcalApiFetch(path, allowRetry = true) {
+    let tok = getGTasksToken();
+    if ((!tok || !hasGCalScope()) && allowRetry && S.gcal.tasksClientId && localStorage.getItem(GCAL_LINKED_KEY) === '1') {
+      tok = await requestGTasksToken('', true);
+    }
+    if (!tok || !hasGCalScope()) throw new Error('NEED_CAL_CONSENT');
+    const res = await fetch('https://www.googleapis.com/calendar/v3' + path, {
+      headers: { 'Authorization': 'Bearer ' + tok }
+    });
+    if (res.status === 401) {
+      clearGTasksToken(false);
+      if (allowRetry) {
+        const refreshed = await requestGTasksToken('', true);
+        if (refreshed && hasGCalScope()) return gcalApiFetch(path, false);
+      }
+      throw new Error('AUTH_EXPIRED');
+    }
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      let msg = `HTTP ${res.status}`;
+      let reason = '';
+      try {
+        const j = JSON.parse(txt);
+        msg = (j.error && j.error.message) || msg;
+        reason = (j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || '';
+      } catch (_) {}
+      const err = new Error(msg);
+      err.status = res.status;
+      err.reason = reason;
+      const urlMatch = msg.match(/https:\/\/console\.[^\s"']+/);
+      if (urlMatch) err.enableUrl = urlMatch[0];
+      throw err;
+    }
+    return res.json();
+  }
+
+  async function gcalApiSync(silent = true) {
+    if (!isGCalApiConnected()) return;
+    gcalApiState.loading = true;
+    gcalApiState.error = '';
+    gcalApiState.enableApiUrl = '';
+    renderGCal();
+    try {
+      // Load 6-week window around gcalAnchorDay so Week, Agenda, and Month views are instant
+      const anchor = parseKey(gcalAnchorDay || selectedDay);
+      const winStart = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+      winStart.setDate(winStart.getDate() - 10);
+      const winEnd = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
+      winEnd.setDate(winEnd.getDate() + 14);
+      const timeMin = winStart.toISOString();
+      const timeMax = winEnd.toISOString();
+
+      // 1. Fetch user's calendarList to get official Google background colors & names
+      const listRes = await gcalApiFetch('/users/me/calendarList?maxResults=100');
+      const gList = (listRes && listRes.items) || [];
+      const calColors = {};
+      const calNames = {};
+      for (const item of gList) {
+        if (!item || !item.id) continue;
+        if (item.backgroundColor) calColors[item.id] = item.backgroundColor;
+        if (item.summaryOverride || item.summary) calNames[item.id] = item.summaryOverride || item.summary;
+      }
+      gcalApiState.calColors = calColors;
+      gcalApiState.calNames = calNames;
+
+      // 2. Match configured S.gcal.calendars, or auto-populate if none added yet
+      let targetCals = (S.gcal.calendars || []).filter(c => c.src && !/^https?:\/\//i.test(c.src));
+      if (!targetCals.length && gList.length) {
+        targetCals = gList.filter(item => item.selected !== false).slice(0, 8).map((item, i) => ({
+          id: 'cal-' + Date.now() + '-' + i,
+          name: item.summaryOverride || item.summary || 'Calendar',
+          src: item.id,
+          color: ''
+        }));
+        if (targetCals.length) {
+          S.gcal.calendars = targetCals;
+          saveState();
+        }
+      }
+
+      // 3. Fetch events from every calendar in parallel
+      const results = await Promise.allSettled(targetCals.map(async cal => {
+        const enc = encodeURIComponent(cal.src);
+        const evRes = await gcalApiFetch(`/calendars/${enc}/events?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=250`);
+        const items = (evRes && evRes.items) || [];
+        return items
+          .filter(ev => ev && ev.status !== 'cancelled' && ev.start)
+          .map(ev => {
+            const isAllDay = !!(ev.start.date && !ev.start.dateTime);
+            const startDate = isAllDay ? parseKey(ev.start.date) : new Date(ev.start.dateTime);
+            const endDate = isAllDay
+              ? parseKey(ev.end && ev.end.date ? addDays(ev.end.date, -1) : ev.start.date)
+              : new Date((ev.end && ev.end.dateTime) || ev.start.dateTime);
+            const dayKey = isAllDay ? ev.start.date : toKey(startDate);
+            const endDayKey = isAllDay ? (ev.end && ev.end.date ? addDays(ev.end.date, -1) : dayKey) : toKey(endDate);
+            const startMin = isAllDay ? 0 : (startDate.getHours() * 60 + startDate.getMinutes());
+            let endMin = isAllDay ? 1440 : (endDate.getHours() * 60 + endDate.getMinutes());
+            if (!isAllDay && (endDayKey > dayKey || endMin <= startMin)) endMin = Math.min(1440, startMin + 45);
+            const evColor = (cal.color && cal.color.trim())
+              || (ev.colorId && GCAL_EVENT_COLORS[ev.colorId])
+              || calColors[cal.src]
+              || '#5d8fe0';
+            return {
+              id: ev.id + '@' + cal.id,
+              calId: cal.id,
+              calSrc: cal.src,
+              calName: cal.name || calNames[cal.src] || 'Calendar',
+              title: ev.summary || '(No title)',
+              location: ev.location || '',
+              htmlLink: ev.htmlLink || '',
+              isAllDay,
+              dayKey,
+              endDayKey,
+              startMin,
+              endMin,
+              color: evColor
+            };
+          });
+      }));
+
+      const merged = [];
+      for (const r of results) {
+        if (r.status === 'fulfilled' && Array.isArray(r.value)) merged.push(...r.value);
+      }
+      gcalApiState.events = merged;
+      gcalApiState.minDay = toKey(winStart);
+      gcalApiState.maxDay = toKey(winEnd);
+      gcalApiState.error = '';
+      gcalApiState.enableApiUrl = '';
+      saveGCalCache();
+      if (!silent) showToast(`Synced ${merged.length} calendar events`);
+    } catch (err) {
+      if (err.message === 'NEED_CAL_CONSENT' || err.reason === 'insufficientPermissions') {
+        try {
+          const obj = getStoredTokenObj();
+          if (obj) { obj.hasCalScope = false; localStorage.setItem(GTASKS_TOK_KEY, JSON.stringify(obj)); }
+        } catch (_) {}
+        gcalApiState.error = 'NEED_CAL_CONSENT';
+      } else if (err.status === 403 && (err.reason === 'accessNotConfigured' || /Calendar API has not been used|disabled/i.test(err.message))) {
+        gcalApiState.error = 'API_NOT_ENABLED';
+        gcalApiState.enableApiUrl = err.enableUrl || 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com';
+      } else if (err.message === 'AUTH_EXPIRED') {
+        gcalApiState.error = 'AUTH_EXPIRED';
+      } else {
+        gcalApiState.error = err.message || 'Could not load Google Calendar';
+      }
+      if (!silent && gcalApiState.error !== 'API_NOT_ENABLED') showToast('Calendar sync: ' + gcalApiState.error);
+    } finally {
+      gcalApiState.loading = false;
+      renderGCal();
+    }
+  }
+
+  function fmtMinCompact(m) {
+    const hh = Math.floor(m / 60) % 24;
+    const mm = m % 60;
+    const ap = hh >= 12 ? 'p' : 'a';
+    const h12 = hh % 12 || 12;
+    return mm ? `${h12}:${pad2(mm)}${ap}` : `${h12}${ap}`;
+  }
+  function fmtMinFull(m) {
+    const hh = Math.floor(m / 60) % 24;
+    const mm = m % 60;
+    const ap = hh >= 12 ? 'PM' : 'AM';
+    const h12 = hh % 12 || 12;
+    return `${h12}:${pad2(mm)} ${ap}`;
+  }
+  function wrapEventLink(htmlLink) {
+    if (!htmlLink) return '#';
+    const email = getPrimaryGoogleEmail();
+    return email
+      ? `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(email)}&continue=${encodeURIComponent(htmlLink)}`
+      : htmlLink;
+  }
+  function layoutDayEvents(timedEvents) {
+    const sorted = [...timedEvents].sort((a, b) => a.startMin - b.startMin || (b.endMin - b.startMin) - (a.endMin - a.startMin));
+    const placed = [];
+    let cluster = [], clusterEnd = -1;
+    const flush = () => {
+      if (!cluster.length) return;
+      const cols = [];
+      for (const ev of cluster) {
+        let ci = cols.findIndex(endT => endT <= ev.startMin);
+        if (ci < 0) { ci = cols.length; cols.push(ev.endMin); }
+        else cols[ci] = ev.endMin;
+        ev._col = ci;
+      }
+      const total = Math.max(1, cols.length);
+      for (const ev of cluster) { ev._cols = total; placed.push(ev); }
+      cluster = []; clusterEnd = -1;
+    };
+    for (const ev of sorted) {
+      if (cluster.length && ev.startMin >= clusterEnd) flush();
+      cluster.push({ ...ev });
+      clusterEnd = Math.max(clusterEnd, ev.endMin);
+    }
+    flush();
+    return placed;
+  }
+
+  function renderNativeCalendarBody(cals, curFilter, curMode, zoom) {
+    // Handle missing permission / API not enabled states cleanly
+    if (gcalApiState.error === 'API_NOT_ENABLED') {
+      return `
+        <div class="gcal-native">
+          <div class="gcal-connect-box">
+            <h4>One quick step: Enable Google Calendar API</h4>
+            <p>Your Google Cloud project already has Google Tasks enabled — turn on <strong>Google Calendar API</strong> once (takes 5 seconds) and your calendar will load natively with zero cookie errors.</p>
+            <div class="row" style="justify-content:center;margin-top:4px">
+              <a href="${esc(gcalApiState.enableApiUrl || 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com')}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">
+                <button class="primary sm" type="button">Enable Google Calendar API ↗</button>
+              </a>
+              <button class="ghost sm" data-act="refresh-gcal-api">I Enabled It — Retry</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    if (!isGCalApiConnected() && !gcalApiState.events.length) {
+      return `
+        <div class="gcal-native">
+          <div class="gcal-connect-box">
+            <h4>Connect Google Calendar (No-Cookie View)</h4>
+            <p>Safari & Chrome block Google cookies inside calendar iframes. Grant Google Calendar read permission once using your existing Google Sign-In to load all your calendars natively.</p>
+            <div class="row" style="justify-content:center;margin-top:4px">
+              <button class="primary sm" data-act="connect-gcal-api">Grant Google Calendar Permission</button>
+              <button class="ghost sm" data-act="gcal-engine" data-val="embed">Use Iframe Embed Instead</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Filter events & resolve live custom colors from S.gcal.calendars
+    const calMap = new Map(cals.map(c => [c.id, c]));
+    const filtered = gcalApiState.events
+      .filter(ev => curFilter === 'all' || ev.calId === curFilter)
+      .map(ev => {
+        const cfg = calMap.get(ev.calId);
+        const liveColor = (cfg && cfg.color && cfg.color.trim()) || ev.color;
+        const liveName = (cfg && cfg.name) || ev.calName;
+        return { ...ev, color: liveColor, calName: liveName };
+      });
+
+    const anchor = gcalAnchorDay || selectedDay;
+    const anchorDt = parseKey(anchor);
+    const reauthBanner = !isGCalApiConnected()
+      ? `<div class="gcal-embed-bar" style="margin:0;border-radius:0;border:0;border-bottom:1.5px solid var(--line)"><span>Showing cached events — reconnect to refresh live.</span><button class="primary sm" data-act="connect-gcal-api" style="padding:3px 9px;font-size:11.5px">Reconnect</button></div>`
+      : '';
+
+    let rangeTitle = '';
+    let contentHtml = '';
+
+    if (curMode === 'WEEK') {
+      const wStart = getWeekStart(anchor);
+      const wDays = Array.from({ length: 7 }, (_, i) => addDays(wStart, i));
+      rangeTitle = `${parseKey(wDays[0]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${parseKey(wDays[6]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+      const byDayAllDay = {};
+      const byDayTimed = {};
+      wDays.forEach(k => { byDayAllDay[k] = []; byDayTimed[k] = []; });
+      let minHour = 7, maxHour = 22;
+      for (const ev of filtered) {
+        if (ev.isAllDay) {
+          for (const k of wDays) {
+            if (k >= ev.dayKey && k <= ev.endDayKey) byDayAllDay[k].push(ev);
+          }
+        } else if (byDayTimed[ev.dayKey]) {
+          byDayTimed[ev.dayKey].push(ev);
+          minHour = Math.min(minHour, Math.floor(ev.startMin / 60));
+          maxHour = Math.max(maxHour, Math.min(24, Math.ceil(ev.endMin / 60)));
+        }
+      }
+      const hasAnyAllDay = wDays.some(k => byDayAllDay[k].length > 0);
+      const hourPx = Math.round(28 + (zoom - 0.6) * 70); // ~40px at 78%, 56px at 100%
+      const totalH = (maxHour - minHour) * hourPx;
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      const headCells = wDays.map((k, idx) => {
+        const dt = parseKey(k);
+        const cls = ['gcal-wh-cell'];
+        if (k === todayKey) cls.push('is-today');
+        if (k === selectedDay) cls.push('is-selected');
+        return `<div class="${cls.join(' ')}" data-act="select-day" data-day="${k}"><div class="gcal-wh-wd">${WEEKDAYS[idx]}</div><div class="gcal-wh-num">${dt.getDate()}</div></div>`;
+      }).join('');
+
+      const allDayHtml = hasAnyAllDay ? `
+        <div class="gcal-allday-row">
+          <div class="gcal-ad-cell">All day</div>
+          ${wDays.map(k => `<div class="gcal-ad-cell">${byDayAllDay[k].map(ev => `<a class="gcal-ad-pill" href="${esc(wrapEventLink(ev.htmlLink))}" target="_blank" rel="noopener noreferrer" style="background:${esc(ev.color)}" title="${esc(ev.title)} (${esc(ev.calName)})">${esc(ev.title)}</a>`).join('')}</div>`).join('')}
+        </div>` : '';
+
+      const timeLabels = [];
+      for (let h = minHour; h < maxHour; h++) {
+        const top = (h - minHour) * hourPx;
+        const lbl = h === 0 ? '12a' : h < 12 ? `${h}a` : h === 12 ? '12p' : `${h - 12}p`;
+        timeLabels.push(`<div class="gcal-time-lbl" style="top:${top}px">${lbl}</div>`);
+      }
+
+      const dayCols = wDays.map(k => {
+        const laid = layoutDayEvents(byDayTimed[k]);
+        const evHtml = laid.map(ev => {
+          const top = ((ev.startMin - minHour * 60) / 60) * hourPx;
+          const height = Math.max(18, ((ev.endMin - ev.startMin) / 60) * hourPx - 2);
+          const wPct = (100 / ev._cols);
+          const lPct = ev._col * wPct;
+          return `<a class="gcal-ev-block" href="${esc(wrapEventLink(ev.htmlLink))}" target="_blank" rel="noopener noreferrer" style="top:${top}px;height:${height}px;left:calc(${lPct}% + 2px);width:calc(${wPct}% - 4px);background:${esc(ev.color)}" title="${esc(ev.title)} · ${fmtMinFull(ev.startMin)}–${fmtMinFull(ev.endMin)} (${esc(ev.calName)})"><strong>${esc(ev.title)}</strong>${height >= 28 ? `<span>${fmtMinCompact(ev.startMin)}</span>` : ''}</a>`;
+        }).join('');
+        const nowLine = (k === todayKey && nowMin >= minHour * 60 && nowMin <= maxHour * 60)
+          ? `<div class="gcal-now-line" style="top:${((nowMin - minHour * 60) / 60) * hourPx}px"></div>`
+          : '';
+        return `<div class="gcal-day-col ${k === todayKey ? 'is-today' : ''}" style="height:${totalH}px;--hr-px:${hourPx}px">${evHtml}${nowLine}</div>`;
+      }).join('');
+
+      contentHtml = `
+        <div class="gcal-week-head"><div class="gcal-wh-cell"></div>${headCells}</div>
+        ${allDayHtml}
+        <div class="gcal-week-scroll">
+          <div class="gcal-week-body">
+            <div class="gcal-time-col" style="height:${totalH}px">${timeLabels.join('')}</div>
+            ${dayCols}
+          </div>
+        </div>
+      `;
+    } else if (curMode === 'AGENDA') {
+      const startK = anchor;
+      const endK = addDays(startK, 13);
+      rangeTitle = `${parseKey(startK).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${parseKey(endK).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+      const grouped = [];
+      for (let i = 0; i < 14; i++) {
+        const k = addDays(startK, i);
+        const evs = filtered.filter(ev => ev.isAllDay ? (k >= ev.dayKey && k <= ev.endDayKey) : ev.dayKey === k)
+          .sort((a, b) => (a.isAllDay ? -1 : a.startMin) - (b.isAllDay ? -1 : b.startMin));
+        if (evs.length) grouped.push({ k, evs });
+      }
+      contentHtml = `<div class="gcal-agenda-wrap">${grouped.length ? grouped.map(g => {
+        const dt = parseKey(g.k);
+        const lbl = (g.k === todayKey ? 'Today · ' : '') + dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        return `<div><div class="gcal-ag-day-head ${g.k === todayKey ? 'is-today' : ''}">${esc(lbl)}</div><div style="display:flex;flex-direction:column;gap:5px">${g.evs.map(ev => `
+          <a class="gcal-ag-row" href="${esc(wrapEventLink(ev.htmlLink))}" target="_blank" rel="noopener noreferrer">
+            <span class="gcal-ag-bar" style="background:${esc(ev.color)}"></span>
+            <span class="gcal-ag-time">${ev.isAllDay ? 'All day' : `${fmtMinCompact(ev.startMin)} – ${fmtMinCompact(ev.endMin)}`}</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ev.title)}</div>
+              ${ev.location ? `<div class="mute" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ev.location)}</div>` : ''}
+            </div>
+            <span class="tag-pill">${esc(ev.calName)}</span>
+          </a>`).join('')}</div></div>`;
+      }).join('') : `<div class="mute" style="text-align:center;padding:24px 8px">${gcalApiState.loading ? 'Loading events...' : 'No events in this 2-week range.'}</div>`}</div>`;
+    } else {
+      // MONTH view
+      const firstOfMonth = new Date(anchorDt.getFullYear(), anchorDt.getMonth(), 1);
+      rangeTitle = firstOfMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const gridStart = getWeekStart(toKey(firstOfMonth));
+      const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+      const mIdx = firstOfMonth.getMonth();
+      contentHtml = `<div class="gcal-month-grid">${WEEKDAYS.map(w => `<div class="gcal-mo-wd">${w}</div>`).join('')}${cells.map(k => {
+        const dt = parseKey(k);
+        const evs = filtered.filter(ev => ev.isAllDay ? (k >= ev.dayKey && k <= ev.endDayKey) : ev.dayKey === k)
+          .sort((a, b) => (a.isAllDay ? -1 : a.startMin) - (b.isAllDay ? -1 : b.startMin));
+        const cls = ['gcal-mo-cell'];
+        if (dt.getMonth() !== mIdx) cls.push('out-month');
+        if (k === todayKey) cls.push('is-today');
+        if (k === selectedDay) cls.push('is-selected');
+        const shown = evs.slice(0, 3).map(ev => `<a class="gcal-ad-pill" href="${esc(wrapEventLink(ev.htmlLink))}" target="_blank" rel="noopener noreferrer" style="background:${esc(ev.color)}" title="${esc(ev.title)}">${esc(ev.title)}</a>`).join('');
+        const more = evs.length > 3 ? `<span class="mute" style="font-size:9.5px;font-weight:700">+${evs.length - 3} more</span>` : '';
+        return `<div class="${cls.join(' ')}" data-act="select-day" data-day="${k}"><span class="gcal-mo-num">${dt.getDate()}</span>${shown}${more}</div>`;
+      }).join('')}</div>`;
+    }
+
+    return `
+      <div class="gcal-native">
+        <div class="gcal-nav-bar">
+          <div class="row" style="gap:5px">
+            <button class="icon-btn sm" data-act="gcal-nav" data-dir="-1" aria-label="Previous">‹</button>
+            <button class="ghost sm" data-act="gcal-nav" data-dir="0">Today</button>
+            <button class="icon-btn sm" data-act="gcal-nav" data-dir="1" aria-label="Next">›</button>
+            <span class="gcal-nav-title">${esc(rangeTitle)}</span>
+          </div>
+          <div class="row" style="gap:5px">
+            ${gcalApiState.loading ? '<span class="mute" style="font-size:11.5px">Syncing...</span>' : ''}
+            <button class="ghost sm" data-act="refresh-gcal-api" title="Sync calendar from Google" style="padding:3px 8px;font-size:11.5px">↻ Sync</button>
+          </div>
+        </div>
+        ${reauthBanner}
+        ${contentHtml}
+      </div>
+    `;
   }
 
   async function gtasksFetch(path, opts = {}, allowRetry = true) {
@@ -2922,17 +3471,21 @@ textarea { resize: vertical; width: 100%; }
         ).join('')}</div>`
       : '';
 
+    const hasClientId = !!(S.gcal.tasksClientId && S.gcal.tasksClientId.trim());
+    const useNativeApi = hasClientId && S.gcal.viewEngine !== 'embed';
     let embedHtml = '';
-    if (S.gcal.showEmbed && embedSrc) {
+    if (S.gcal.showEmbed && (useNativeApi || embedSrc)) {
       const filterPills = cals.length ? `
         <div class="row" style="gap:5px">
           <button class="sm ${curFilter === 'all' ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="all">All (${cals.length})</button>
-          ${cals.map(c => `
+          ${cals.map(c => {
+            const dotCol = (c.color && c.color.trim()) || gcalApiState.calColors[c.src] || '';
+            return `
             <button class="sm ${curFilter === c.id ? 'primary' : 'ghost'}" data-act="gcal-filter" data-val="${c.id}">
-              <span style="width:8px;height:8px;border-radius:50%;background:${c.color ? esc(c.color) : 'conic-gradient(#E67C73,#F6BF26,#33B679,#039BE5,#7986CB,#E67C73)'};display:inline-block"></span>
+              <span style="width:8px;height:8px;border-radius:50%;background:${dotCol ? esc(dotCol) : 'conic-gradient(#E67C73,#F6BF26,#33B679,#039BE5,#7986CB,#E67C73)'};display:inline-block"></span>
               ${esc(c.name || 'Calendar')}
             </button>
-          `).join('')}
+          `; }).join('')}
         </div>
       ` : '<span></span>';
 
@@ -2943,7 +3496,7 @@ textarea { resize: vertical; width: 100%; }
             <span>${zoomPct}%</span>
             <button type="button" data-act="gcal-zoom" data-delta="0.06" aria-label="Zoom in calendar">+</button>
           </div>
-          ${cals.length ? `
+          ${(cals.length || useNativeApi) ? `
             <div class="mode-tabs">
               <button class="${curMode === 'WEEK' ? 'active' : ''}" data-act="gcal-mode" data-val="WEEK">Week</button>
               <button class="${curMode === 'AGENDA' ? 'active' : ''}" data-act="gcal-mode" data-val="AGENDA">Agenda</button>
@@ -2958,23 +3511,25 @@ textarea { resize: vertical; width: 100%; }
           ${filterPills}
           ${viewControls}
         </div>
-        <div class="gcal-embed-bar">
-          <span>Calendar blank or saying no permission?</span>
-          <div class="row" style="gap:6px">
-            <button class="ghost sm" data-act="reload-gcal-embed" style="padding:3px 8px;font-size:11.5px">Reload</button>
-            <a href="${esc(gcalUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><button class="ghost sm" type="button" style="padding:3px 8px;font-size:11.5px">Refresh Google Sign-In ↗</button></a>
-          </div>
-        </div>
-        <div class="gcal-embed-wrap">
-          <iframe src="${esc(embedSrc)}" loading="lazy" title="Google Calendar" style="width:${invPct}%;height:${invPct}%;transform:scale(${zoom})"></iframe>
-        </div>
+        ${useNativeApi
+          ? renderNativeCalendarBody(cals, curFilter, curMode, zoom)
+          : `<div class="gcal-embed-bar">
+              <span>Iframe blocked by browser cookies? ${hasClientId ? 'Switch to Native API mode for zero-cookie access.' : 'Add your Google OAuth Client ID in Settings to use Native API mode.'}</span>
+              <div class="row" style="gap:6px">
+                ${hasClientId ? '<button class="primary sm" data-act="gcal-engine" data-val="api" style="padding:3px 8px;font-size:11.5px">Switch to Native API</button>' : ''}
+                <button class="ghost sm" data-act="reload-gcal-embed" style="padding:3px 8px;font-size:11.5px">Reload</button>
+              </div>
+            </div>
+            <div class="gcal-embed-wrap">
+              <iframe src="${esc(embedSrc)}" loading="lazy" title="Google Calendar" style="width:${invPct}%;height:${invPct}%;transform:scale(${zoom})"></iframe>
+            </div>`
+        }
       `;
     }
 
     // 20% Tasks Pane (Live 2-way Google Tasks API when connected, cached while reconnecting, or local fallback)
     const gConnected = isGTasksConnected();
     const gHasCache = !gConnected && hasCachedGTasks();
-    const hasClientId = !!(S.gcal.tasksClientId && S.gcal.tasksClientId.trim());
     if (!Array.isArray(S.tasks)) S.tasks = [];
     const sourceTasks = (gConnected || gHasCache) ? gtasksState.items : S.tasks;
     const openTasks = sourceTasks.filter(t => !t.done);
@@ -3033,7 +3588,7 @@ textarea { resize: vertical; width: 100%; }
                 <button class="ghost sm" type="button">+ Event</button>
               </a>
               <button class="ghost sm" data-act="add-plan-inline">+ Note</button>
-              ${embedSrc ? `<button class="ghost sm" data-act="toggle-gcal-embed">${S.gcal.showEmbed ? 'Hide' : 'Peek' + (cals.length > 1 ? ' (' + cals.length + ')' : '')}</button>` : ''}
+              ${(useNativeApi || embedSrc) ? `<button class="ghost sm" data-act="toggle-gcal-embed">${S.gcal.showEmbed ? 'Hide' : 'Peek' + (cals.length > 1 ? ' (' + cals.length + ')' : '')}</button>` : ''}
               <button class="ghost sm" data-act="open-gcal-settings" title="Manage Google Calendars & Tasks Sync" aria-label="Google Calendar settings">Settings</button>
             </div>
           </div>
@@ -4066,10 +4621,15 @@ textarea { resize: vertical; width: 100%; }
         <button class="icon-btn sm" data-act="close-modal">✕</button>
       </div>
       <div class="callout">
-        <strong>Why Google access flickers on & off (and how it's fixed):</strong><br>
-        1. Pinning your <strong>Google Account Email</strong> below stops multi-account <code>/u/0/</code> vs <code>/u/1/</code> mix-ups on links & embeds.<br>
-        2. Safari ("Prevent Cross-Site Tracking") & Chrome can block Google cookies in private embeds — use the <strong>Refresh Google Sign-In</strong> / <strong>Reload</strong> bar above the embed, or import a <strong>.ics</strong> file below for zero-login offline viewing.<br>
-        3. Google Tasks now caches your list locally and auto-refreshes tokens silently so tasks don't vanish every hour.
+        <strong>Native Google API Mode (Recommended):</strong><br>
+        Fetches your Google Calendars directly with your Google Sign-In instead of Google's cookie-blocked iframe, so Safari, iPhone, and Chrome never show "Can't access your Google Account".
+      </div>
+      <div class="field">
+        <label>Calendar Display Mode</label>
+        <div class="row">
+          <button type="button" class="sm ${S.gcal.viewEngine !== 'embed' ? 'primary' : 'ghost'}" data-act="gcal-engine" data-val="api">Native Google API (No Cookies)</button>
+          <button type="button" class="sm ${S.gcal.viewEngine === 'embed' ? 'primary' : 'ghost'}" data-act="gcal-engine" data-val="embed">Iframe Embed</button>
+        </div>
       </div>
       <div class="field">
         <label>Google Calendar Account Email (pins links & embed to this account)</label>
@@ -4586,10 +5146,15 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
 
     // Week & Day Zoom Navigation
     if (act === 'select-day') {
+      if (e.target.closest('a')) return;
       selectedDay = btn.dataset.day;
+      gcalAnchorDay = selectedDay;
       weekStart = getWeekStart(selectedDay);
       expandedHabitNoteId = null;
       renderAll();
+      if (isGCalApiConnected() && (!gcalApiState.minDay || selectedDay < addDays(gcalApiState.minDay, 4) || selectedDay > addDays(gcalApiState.maxDay, -4))) {
+        gcalApiSync(true);
+      }
       return;
     }
     if (act === 'prev-week') {
@@ -4616,6 +5181,39 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     // Google Calendar Quick Actions
     if (act === 'toggle-gcal-embed') { S.gcal.showEmbed = !S.gcal.showEmbed; saveState(); renderGCal(); return; }
     if (act === 'reload-gcal-embed') { gcalCacheBust = Date.now(); renderGCal(); showToast('Reloaded calendar embed'); return; }
+    if (act === 'connect-gcal-api') { S.gcal.viewEngine = 'api'; S.gcal.showEmbed = true; saveState(); connectGTasks(true); return; }
+    if (act === 'refresh-gcal-api') {
+      if (!isGCalApiConnected()) { connectGTasks(true); return; }
+      gcalApiSync(false);
+      return;
+    }
+    if (act === 'gcal-engine') {
+      S.gcal.viewEngine = btn.dataset.val === 'embed' ? 'embed' : 'api';
+      S.gcal.showEmbed = true;
+      saveState();
+      if (backdrop.classList.contains('open')) openGCalModal();
+      renderGCal();
+      if (S.gcal.viewEngine === 'api' && isGCalApiConnected() && !gcalApiState.events.length) gcalApiSync(true);
+      return;
+    }
+    if (act === 'gcal-nav') {
+      const dir = Number(btn.dataset.dir || 0);
+      const mode = S.gcal.embedMode || 'WEEK';
+      if (dir === 0) {
+        gcalAnchorDay = todayKey;
+      } else if (mode === 'MONTH') {
+        const dt = parseKey(gcalAnchorDay || selectedDay);
+        dt.setMonth(dt.getMonth() + dir);
+        gcalAnchorDay = toKey(dt);
+      } else {
+        gcalAnchorDay = addDays(gcalAnchorDay || selectedDay, dir * (mode === 'AGENDA' ? 14 : 7));
+      }
+      renderGCal();
+      if (isGCalApiConnected() && (!gcalApiState.minDay || gcalAnchorDay < addDays(gcalApiState.minDay, 7) || gcalAnchorDay > addDays(gcalApiState.maxDay, -7))) {
+        gcalApiSync(true);
+      }
+      return;
+    }
     if (act === 'clear-ics') { S.gcal.icsEvents = {}; saveState(); renderGCal(); openGCalModal(); showToast('Cleared imported .ics events'); return; }
     if (act === 'add-plan-inline') {
       const label = parseKey(selectedDay).toLocaleDateString(undefined,{month:'short',day:'numeric'});
@@ -4786,7 +5384,8 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       saveState();
       openGCalModal();
       renderGCal();
-      showToast(`Added ${entries.length} calendar${entries.length > 1 ? 's' : ''}! 📅`);
+      if (isGCalApiConnected()) gcalApiSync(true);
+      showToast(`Added ${entries.length} calendar${entries.length > 1 ? 's' : ''}`);
       return;
     }
     if (act === 'gcal-del-cal') {
@@ -4815,6 +5414,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       saveState();
       closeModal();
       renderGCal();
+      if (isGCalApiConnected()) gcalApiSync(true);
       showToast('Google Calendar & Tasks updated');
       return;
     }
@@ -5657,10 +6257,11 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
   }, 1000);
 
-  // Auto-pull cloud sync & Google Tasks on load / tab focus if configured
+  // Auto-pull cloud sync, Google Tasks & Google Calendar on load / tab focus if configured
   window.addEventListener('focus', () => {
     if (S.sync.mode !== 'local') cloudPull(true);
     if (isGTasksConnected()) gtasksSyncAll(true);
+    if (isGCalApiConnected()) gcalApiSync(true);
     else if (S.gcal.tasksClientId) trySilentGTasksRefresh();
   });
 
@@ -5680,6 +6281,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
   handleFitbitCallback();
   if (S.sync.mode !== 'local') cloudPull(true);
   if (isGTasksConnected()) gtasksSyncAll(true);
+  if (isGCalApiConnected()) gcalApiSync(true);
   else if (S.gcal.tasksClientId) setTimeout(() => trySilentGTasksRefresh(), 1200);
 })();
 </script>
