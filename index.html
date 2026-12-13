@@ -2100,6 +2100,8 @@ textarea { resize: vertical; width: 100%; }
         subtitle: '',
         palette: 'blush',
         darkMode: false,
+        autoTheme: true,
+        manualThemePeriod: '',
         hideEmojis: false,
         mascotEmoji: '🌱',
         mascotPng: '',
@@ -2239,6 +2241,8 @@ textarea { resize: vertical; width: 100%; }
     if (s.profile.title === 'Daily Nest') s.profile.title = 'mcc';
     if (s.profile.subtitle === 'Small gentle steps, every day') s.profile.subtitle = '';
     if (typeof s.profile.hideEmojis !== 'boolean') s.profile.hideEmojis = false;
+    if (typeof s.profile.autoTheme !== 'boolean') s.profile.autoTheme = true;
+    if (typeof s.profile.manualThemePeriod !== 'string') s.profile.manualThemePeriod = '';
     if (!Array.isArray(s.profile.stickers)) s.profile.stickers = [];
     if (!s.gcal) s.gcal = {};
     if (s.gcal.tasksAccount === 'olrqcx@gmail.com') s.gcal.tasksAccount = 'orlqcx@gmail.com';
@@ -2421,7 +2425,40 @@ textarea { resize: vertical; width: 100%; }
     toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
+  function getEstScheduleState(now = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(now);
+    const pick = type => parts.find(p => p.type === type)?.value || '0';
+    const estDate = `${pick('year')}-${pick('month')}-${pick('day')}`;
+    const h = Number(pick('hour')) % 24;
+    const m = Number(pick('minute'));
+    const mins = h * 60 + m;
+    const isDark = mins >= (20 * 60 + 30) || mins < (8 * 60); // 8:30 PM – 8:00 AM EST
+    const period = !isDark
+      ? `${estDate}-day`
+      : (mins >= (20 * 60 + 30) ? `${estDate}-night` : `${addDays(estDate, -1)}-night`);
+    return { isDark, period };
+  }
+
+  function applyAutoTheme() {
+    if (!S.profile.autoTheme) return false;
+    const { isDark, period } = getEstScheduleState();
+    if (S.profile.manualThemePeriod === period) return false;
+    if (S.profile.manualThemePeriod && S.profile.manualThemePeriod !== period) {
+      S.profile.manualThemePeriod = '';
+    }
+    if (S.profile.darkMode !== isDark) {
+      S.profile.darkMode = isDark;
+      return true;
+    }
+    return false;
+  }
+
   function applyTheme() {
+    applyAutoTheme();
     const root = document.documentElement;
     root.dataset.palette = S.profile.palette || 'blush';
     root.dataset.theme = S.profile.darkMode ? 'dark' : 'light';
@@ -4585,6 +4622,13 @@ textarea { resize: vertical; width: 100%; }
       </div>
       <label class="toggle-row">
         <div>
+          <div style="font-weight:800;font-size:13.5px">Auto Dark Mode (8:30 PM – 8:00 AM EST)</div>
+          <div class="mute" style="font-size:12px">Switches to dark mode at 8:30 PM EST and back to light mode at 8:00 AM EST automatically.</div>
+        </div>
+        <input type="checkbox" id="toggleAutoTheme" ${S.profile.autoTheme ? 'checked' : ''}>
+      </label>
+      <label class="toggle-row">
+        <div>
           <div style="font-weight:800;font-size:13.5px">Hide all emojis</div>
           <div class="mute" style="font-size:12px">Minimal mode: replace emojis with clean colored dots across drinks, habits, classes, and countdowns.</div>
         </div>
@@ -5309,7 +5353,13 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     const act = btn.dataset.act;
 
     if (act === 'close-modal') { closeModal(); return; }
-    if (act === 'toggle-dark') { S.profile.darkMode = !S.profile.darkMode; saveState(); renderHeader(); return; }
+    if (act === 'toggle-dark') {
+      S.profile.darkMode = !S.profile.darkMode;
+      if (S.profile.autoTheme) S.profile.manualThemePeriod = getEstScheduleState().period;
+      saveState();
+      renderHeader();
+      return;
+    }
     if (act === 'open-theme') { openThemeModal(); return; }
     if (act === 'open-sync') { openSyncModal(); return; }
     if (act === 'sync-tab') { openSyncModal(btn.dataset.tab); return; }
@@ -6228,6 +6278,15 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
 
   document.addEventListener('change', async e => {
     const t = e.target;
+    if (t.id === 'toggleAutoTheme') {
+      S.profile.autoTheme = !!t.checked;
+      S.profile.manualThemePeriod = '';
+      if (S.profile.autoTheme) S.profile.darkMode = getEstScheduleState().isDark;
+      saveState();
+      renderHeader();
+      showToast(S.profile.autoTheme ? 'Auto Dark Mode enabled (8:30 PM – 8:00 AM EST)' : 'Auto Dark Mode disabled');
+      return;
+    }
     if (t.id === 'toggleHideEmojis') {
       S.profile.hideEmojis = !!t.checked;
       saveState();
@@ -6445,10 +6504,11 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
   });
 
-  // Live EST Clock + Study Timer Tick + Midnight Rollover
+  // Live EST Clock + Auto Dark Mode Schedule + Study Timer Tick + Midnight Rollover
   setInterval(() => {
     const estEl = document.getElementById('estClock');
     if (estEl) estEl.textContent = fmtEstTime();
+    if (applyAutoTheme()) renderHeader();
     const nowKey = toKey(new Date());
     if (nowKey !== todayKey) {
       const wasToday = selectedDay === todayKey;
