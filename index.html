@@ -2924,6 +2924,32 @@ textarea { resize: vertical; width: 100%; }
     return res.json();
   }
 
+  function decodeGCalSrc(raw) {
+    let s = (raw || '').trim();
+    if (!s) return '';
+    const iframeMatch = s.match(/src=["']([^"']+)["']/i);
+    if (iframeMatch) s = iframeMatch[1].replace(/&amp;/g, '&');
+    if (/^https?:\/\//i.test(s)) {
+      try {
+        const u = new URL(s);
+        const firstSrc = u.searchParams.get('src');
+        if (firstSrc) s = firstSrc.trim();
+      } catch (_) {}
+    }
+    try {
+      if (/%[0-9A-Fa-f]{2}/.test(s)) s = decodeURIComponent(s);
+    } catch (_) {}
+    if (!s.includes('@') && /^[A-Za-z0-9+/_-]{8,}={0,2}$/.test(s)) {
+      try {
+        const b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+        const decoded = atob(padded).trim();
+        if (decoded.includes('@') && /^[\x20-\x7E]+$/.test(decoded)) return decoded;
+      } catch (_) {}
+    }
+    return s;
+  }
+
   async function gcalApiSync(silent = true) {
     if (!isGCalApiConnected()) return;
     gcalApiState.loading = true;
@@ -2940,85 +2966,144 @@ textarea { resize: vertical; width: 100%; }
       const timeMin = winStart.toISOString();
       const timeMax = winEnd.toISOString();
 
-      // 1. Fetch user's calendarList to get official Google background colors & names
+      // 1. Fetch user's calendarList to get real Calendar IDs, Google background colors & names
       const listRes = await gcalApiFetch('/users/me/calendarList?maxResults=100');
       const gList = (listRes && listRes.items) || [];
       const calColors = {};
       const calNames = {};
+      const gById = new Map();
+      const gByName = new Map();
       for (const item of gList) {
         if (!item || !item.id) continue;
         if (item.backgroundColor) calColors[item.id] = item.backgroundColor;
-        if (item.summaryOverride || item.summary) calNames[item.id] = item.summaryOverride || item.summary;
+        const nm = item.summaryOverride || item.summary || '';
+        if (nm) {
+          calNames[item.id] = nm;
+          gByName.set(nm.toLowerCase().trim(), item);
+        }
+        gById.set(item.id.toLowerCase(), item);
       }
       gcalApiState.calColors = calColors;
       gcalApiState.calNames = calNames;
 
-      // 2. Match configured S.gcal.calendars, or auto-populate if none added yet
-      let targetCals = (S.gcal.calendars || []).filter(c => c.src && !/^https?:\/\//i.test(c.src));
+      // 2. Resolve configured S.gcal.calendars (decoding Base64 / URL-encoded embed src IDs!)
+      let targetCals = [];
+      let updatedAnySrc = false;
+      const configured = (S.gcal.calendars || []).filter(c => c.src);
+      for (const cal of configured) {
+        const decoded = decodeGCalSrc(cal.src);
+        let matched = gById.get(decoded.toLowerCase()) || gById.get(cal.src.toLowerCase());
+        if (!matched && cal.name) matched = gByName.get(cal.name.toLowerCase().trim());
+        const apiId = matched ? matched.id : decoded;
+        if (matched && cal.src !== matched.id) {
+          cal.src = matched.id;
+          updatedAnySrc = true;
+        } else if (decoded && decoded !== cal.src && decoded.includes('@')) {
+          cal.src = decoded;
+          updatedAnySrc = true;
+        }
+        if (apiId) targetCals.push({ ...cal, apiId });
+      }
+      if (updatedAnySrc) saveState();
+
+      // If no calendars configured yet, auto-import selected calendars from the Google account
       if (!targetCals.length && gList.length) {
-        targetCals = gList.filter(item => item.selected !== false).slice(0, 8).map((item, i) => ({
+        const autoCals = gList.filter(item => item.selected !== false && !item.id.includes('#contacts@group')).slice(0, 10).map((item, i) => ({
           id: 'cal-' + Date.now() + '-' + i,
           name: item.summaryOverride || item.summary || 'Calendar',
           src: item.id,
           color: ''
         }));
-        if (targetCals.length) {
-          S.gcal.calendars = targetCals;
+        if (autoCals.length) {
+          S.gcal.calendars = autoCals;
+          saveState();
+          targetCals = autoCals.map(c => ({ ...c, apiId: c.src }));
+        }
+      }
+
+      const fetchEventsForList = async (calList) => {
+        const resArr = await Promise.allSettled(calList.map(async cal => {
+          const enc = encodeURIComponent(cal.apiId);
+          const evRes = await gcalApiFetch(`/calendars/${enc}/events?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=250`);
+          const items = (evRes && evRes.items) || [];
+          return items
+            .filter(ev => ev && ev.status !== 'cancelled' && ev.start)
+            .map(ev => {
+              const isAllDay = !!(ev.start.date && !ev.start.dateTime);
+              const startDate = isAllDay ? parseKey(ev.start.date) : new Date(ev.start.dateTime);
+              const endDate = isAllDay
+                ? parseKey(ev.end && ev.end.date ? addDays(ev.end.date, -1) : ev.start.date)
+                : new Date((ev.end && ev.end.dateTime) || ev.start.dateTime);
+              const dayKey = isAllDay ? ev.start.date : toKey(startDate);
+              const endDayKey = isAllDay ? (ev.end && ev.end.date ? addDays(ev.end.date, -1) : dayKey) : toKey(endDate);
+              const startMin = isAllDay ? 0 : (startDate.getHours() * 60 + startDate.getMinutes());
+              let endMin = isAllDay ? 1440 : (endDate.getHours() * 60 + endDate.getMinutes());
+              if (!isAllDay && (endDayKey > dayKey || endMin <= startMin)) endMin = Math.min(1440, startMin + 45);
+              const evColor = (cal.color && cal.color.trim())
+                || (ev.colorId && GCAL_EVENT_COLORS[ev.colorId])
+                || calColors[cal.apiId]
+                || '#5d8fe0';
+              return {
+                id: ev.id + '@' + cal.id,
+                calId: cal.id,
+                calSrc: cal.apiId,
+                calName: cal.name || calNames[cal.apiId] || 'Calendar',
+                title: ev.summary || '(No title)',
+                location: ev.location || '',
+                htmlLink: ev.htmlLink || '',
+                isAllDay,
+                dayKey,
+                endDayKey,
+                startMin,
+                endMin,
+                color: evColor
+              };
+            });
+        }));
+        const out = [];
+        let okCount = 0, failCount = 0;
+        for (const r of resArr) {
+          if (r.status === 'fulfilled' && Array.isArray(r.value)) { okCount++; out.push(...r.value); }
+          else failCount++;
+        }
+        return { out, okCount, failCount };
+      };
+
+      // 3. Fetch events from resolved calendars; if all failed (stale/wrong IDs), auto-load from calendarList!
+      let { out: merged, okCount, failCount } = await fetchEventsForList(targetCals);
+      if (okCount === 0 && gList.length) {
+        const fallbackCals = gList
+          .filter(item => item.selected !== false && !item.id.includes('#contacts@group'))
+          .slice(0, 10)
+          .map((item, i) => ({
+            id: 'cal-auto-' + i,
+            name: item.summaryOverride || item.summary || 'Calendar',
+            src: item.id,
+            apiId: item.id,
+            color: ''
+          }));
+        const fb = await fetchEventsForList(fallbackCals);
+        if (fb.okCount > 0) {
+          merged = fb.out;
+          okCount = fb.okCount;
+          failCount = fb.failCount;
+          S.gcal.calendars = fallbackCals.map(({ id, name, src, color }) => ({ id, name, src, color }));
+          S.gcal.filterId = 'all';
           saveState();
         }
       }
 
-      // 3. Fetch events from every calendar in parallel
-      const results = await Promise.allSettled(targetCals.map(async cal => {
-        const enc = encodeURIComponent(cal.src);
-        const evRes = await gcalApiFetch(`/calendars/${enc}/events?singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}&maxResults=250`);
-        const items = (evRes && evRes.items) || [];
-        return items
-          .filter(ev => ev && ev.status !== 'cancelled' && ev.start)
-          .map(ev => {
-            const isAllDay = !!(ev.start.date && !ev.start.dateTime);
-            const startDate = isAllDay ? parseKey(ev.start.date) : new Date(ev.start.dateTime);
-            const endDate = isAllDay
-              ? parseKey(ev.end && ev.end.date ? addDays(ev.end.date, -1) : ev.start.date)
-              : new Date((ev.end && ev.end.dateTime) || ev.start.dateTime);
-            const dayKey = isAllDay ? ev.start.date : toKey(startDate);
-            const endDayKey = isAllDay ? (ev.end && ev.end.date ? addDays(ev.end.date, -1) : dayKey) : toKey(endDate);
-            const startMin = isAllDay ? 0 : (startDate.getHours() * 60 + startDate.getMinutes());
-            let endMin = isAllDay ? 1440 : (endDate.getHours() * 60 + endDate.getMinutes());
-            if (!isAllDay && (endDayKey > dayKey || endMin <= startMin)) endMin = Math.min(1440, startMin + 45);
-            const evColor = (cal.color && cal.color.trim())
-              || (ev.colorId && GCAL_EVENT_COLORS[ev.colorId])
-              || calColors[cal.src]
-              || '#5d8fe0';
-            return {
-              id: ev.id + '@' + cal.id,
-              calId: cal.id,
-              calSrc: cal.src,
-              calName: cal.name || calNames[cal.src] || 'Calendar',
-              title: ev.summary || '(No title)',
-              location: ev.location || '',
-              htmlLink: ev.htmlLink || '',
-              isAllDay,
-              dayKey,
-              endDayKey,
-              startMin,
-              endMin,
-              color: evColor
-            };
-          });
-      }));
-
-      const merged = [];
-      for (const r of results) {
-        if (r.status === 'fulfilled' && Array.isArray(r.value)) merged.push(...r.value);
-      }
       gcalApiState.events = merged;
       gcalApiState.minDay = toKey(winStart);
       gcalApiState.maxDay = toKey(winEnd);
       gcalApiState.error = '';
       gcalApiState.enableApiUrl = '';
       saveGCalCache();
-      if (!silent) showToast(`Synced ${merged.length} calendar events`);
+      if (!silent) {
+        showToast(failCount
+          ? `Synced ${merged.length} events (${okCount} calendars ok, ${failCount} skipped)`
+          : `Synced ${merged.length} events across ${okCount} calendar${okCount === 1 ? '' : 's'}`);
+      }
     } catch (err) {
       if (err.message === 'NEED_CAL_CONSENT' || err.reason === 'insufficientPermissions') {
         try {
@@ -3185,7 +3270,8 @@ textarea { resize: vertical; width: 100%; }
       for (let h = minHour; h < maxHour; h++) {
         const top = (h - minHour) * hourPx;
         const lbl = h === 0 ? '12a' : h < 12 ? `${h}a` : h === 12 ? '12p' : `${h - 12}p`;
-        timeLabels.push(`<div class="gcal-time-lbl" style="top:${top}px">${lbl}</div>`);
+        const style = h === minHour ? `top:2px;transform:none` : `top:${top}px`;
+        timeLabels.push(`<div class="gcal-time-lbl" style="${style}">${lbl}</div>`);
       }
 
       const dayCols = wDays.map(k => {
@@ -4638,7 +4724,10 @@ textarea { resize: vertical; width: 100%; }
       <div class="field">
         <div class="row" style="justify-content:space-between;margin-bottom:6px">
           <label style="margin:0">Your Calendars (${S.gcal.calendars.length})</label>
-          ${S.gcal.calendars.length ? '<button type="button" class="ghost sm" data-act="gcal-reset-colors" style="font-size:11px;padding:3px 9px">Reset All to Google Default</button>' : ''}
+          <div class="row" style="gap:5px">
+            ${isGCalApiConnected() ? '<button type="button" class="primary sm" data-act="gcal-import-google" style="font-size:11px;padding:3px 9px">Import from Google</button>' : ''}
+            ${S.gcal.calendars.length ? '<button type="button" class="ghost sm" data-act="gcal-reset-colors" style="font-size:11px;padding:3px 9px">Reset Colors</button>' : ''}
+          </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
           ${calRows || '<div class="mute">No calendars added yet — add your calendars below.</div>'}
@@ -5351,6 +5440,29 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
         saveState();
         openGCalModal();
         renderGCal();
+      }
+      return;
+    }
+    if (act === 'gcal-import-google') {
+      if (!isGCalApiConnected()) { connectGTasks(true); return; }
+      try {
+        const listRes = await gcalApiFetch('/users/me/calendarList?maxResults=100');
+        const gList = (listRes && listRes.items) || [];
+        const picked = gList.filter(item => item.selected !== false && !item.id.includes('#contacts@group')).slice(0, 12);
+        if (!picked.length) return showToast('No calendars found in this Google account');
+        S.gcal.calendars = picked.map((item, i) => ({
+          id: 'cal-' + Date.now() + '-' + i,
+          name: item.summaryOverride || item.summary || 'Calendar',
+          src: item.id,
+          color: ''
+        }));
+        S.gcal.filterId = 'all';
+        S.gcal.showEmbed = true;
+        saveState();
+        openGCalModal();
+        await gcalApiSync(false);
+      } catch (err) {
+        showToast('Could not import calendars: ' + err.message);
       }
       return;
     }
