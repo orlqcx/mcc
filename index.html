@@ -1611,8 +1611,9 @@ textarea { resize: vertical; width: 100%; }
 .gcal-ad-cell:first-child { border-left: 0; font-size: 9.5px; color: var(--mute); font-weight: 700; align-items: center; justify-content: center; }
 .gcal-ad-pill {
   display: block; text-decoration: none; color: #fff; font-size: 10.5px; font-weight: 700;
-  padding: 1px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 1px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
 }
+.gcal-ad-pill:hover { filter: brightness(1.06); }
 .gcal-week-scroll { max-height: 450px; overflow-y: auto; position: relative; }
 .gcal-week-body {
   display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); position: relative;
@@ -1628,7 +1629,7 @@ textarea { resize: vertical; width: 100%; }
 }
 .gcal-day-col.is-today { background-color: rgba(228, 115, 151, 0.04); }
 .gcal-ev-block {
-  position: absolute; border-radius: 7px; padding: 2px 5px; color: #fff; text-decoration: none;
+  position: absolute; border-radius: 7px; padding: 2px 5px; color: #fff; text-decoration: none; cursor: pointer;
   overflow: hidden; font-size: 10.5px; line-height: 1.25; box-shadow: 0 1px 3px rgba(0,0,0,0.14);
   border: 1px solid rgba(255,255,255,0.28); z-index: 2; transition: filter 0.14s ease, z-index 0.1s;
 }
@@ -1646,10 +1647,19 @@ textarea { resize: vertical; width: 100%; }
 .gcal-ag-day-head.is-today { color: var(--accent-deep); }
 :root[data-theme="dark"] .gcal-ag-day-head.is-today { color: var(--accent); }
 .gcal-ag-row {
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; cursor: pointer;
   background: var(--bg); border: 1.5px solid var(--line); text-decoration: none; color: var(--ink);
   transition: border-color 0.14s ease;
 }
+.ev-detail-meta { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.ev-detail-row {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 11px;
+  border-radius: 12px; background: var(--bg-soft); border: 1.5px solid var(--line); font-size: 13px;
+}
+.ev-detail-lbl { min-width: 72px; font-size: 11.5px; font-weight: 800; color: var(--mute); text-transform: uppercase; letter-spacing: 0.03em; padding-top: 1px; }
+.ev-detail-desc { font-size: 13px; line-height: 1.55; word-break: break-word; }
+.ev-detail-desc a { color: var(--accent-deep); text-decoration: underline; }
+:root[data-theme="dark"] .ev-detail-desc a { color: var(--accent); }
 .gcal-ag-row:hover { border-color: var(--accent); }
 .gcal-ag-bar { width: 4px; align-self: stretch; border-radius: 4px; flex-shrink: 0; }
 .gcal-ag-time { min-width: 82px; font-size: 11.5px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -3043,6 +3053,9 @@ textarea { resize: vertical; width: 100%; }
                 || (ev.colorId && GCAL_EVENT_COLORS[ev.colorId])
                 || calColors[cal.apiId]
                 || '#5d8fe0';
+              const confEntry = ev.conferenceData && Array.isArray(ev.conferenceData.entryPoints)
+                ? (ev.conferenceData.entryPoints.find(p => p.entryPointType === 'video') || ev.conferenceData.entryPoints[0])
+                : null;
               return {
                 id: ev.id + '@' + cal.id,
                 calId: cal.id,
@@ -3050,13 +3063,18 @@ textarea { resize: vertical; width: 100%; }
                 calName: cal.name || calNames[cal.apiId] || 'Calendar',
                 title: ev.summary || '(No title)',
                 location: ev.location || '',
+                description: ev.description || '',
+                meetLink: ev.hangoutLink || (confEntry && confEntry.uri) || '',
+                organizer: (ev.organizer && (ev.organizer.displayName || ev.organizer.email)) || '',
+                attendees: (ev.attendees || []).slice(0, 12).map(a => ({ name: a.displayName || a.email || '', status: a.responseStatus || '' })).filter(a => a.name),
                 htmlLink: ev.htmlLink || '',
                 isAllDay,
                 dayKey,
                 endDayKey,
                 startMin,
                 endMin,
-                color: evColor
+                color: evColor,
+                hasDetails: true
               };
             });
         }));
@@ -3173,6 +3191,95 @@ textarea { resize: vertical; width: 100%; }
     return placed;
   }
 
+  function formatEventDescription(raw) {
+    if (!raw) return '';
+    let s = String(raw)
+      .replace(/<\s*br\s*\/?>/gi, '\n')
+      .replace(/<\/\s*(p|div|li|tr)\s*>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    return esc(s)
+      .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function openEventDetailModal(evId) {
+    const rawEv = (gcalApiState.events || []).find(x => x.id === evId);
+    if (!rawEv) return;
+    const cfg = (S.gcal.calendars || []).find(c => c.id === rawEv.calId);
+    const color = (cfg && cfg.color && cfg.color.trim()) || rawEv.color || 'var(--accent)';
+    const calName = (cfg && cfg.name) || rawEv.calName || 'Calendar';
+    const startDt = parseKey(rawEv.dayKey);
+    const endDt = parseKey(rawEv.endDayKey || rawEv.dayKey);
+    const fmtDate = dt => dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    let whenText = '';
+    if (rawEv.isAllDay) {
+      whenText = rawEv.endDayKey && rawEv.endDayKey > rawEv.dayKey
+        ? `${fmtDate(startDt)} – ${fmtDate(endDt)} · All day`
+        : `${fmtDate(startDt)} · All day`;
+    } else {
+      whenText = `${fmtDate(startDt)} · ${fmtMinFull(rawEv.startMin)} – ${fmtMinFull(rawEv.endMin)}`;
+    }
+    const descHtml = formatEventDescription(rawEv.description);
+    const attendeesHtml = Array.isArray(rawEv.attendees) && rawEv.attendees.length
+      ? `<div class="ev-detail-row"><span class="ev-detail-lbl">Guests</span><div style="flex:1;display:flex;flex-wrap:wrap;gap:5px">${rawEv.attendees.map(a => `<span class="tag-pill">${esc(a.name)}${a.status === 'accepted' ? ' ✓' : a.status === 'declined' ? ' ✕' : ''}</span>`).join('')}</div></div>`
+      : '';
+    const mapUrl = rawEv.location ? `https://maps.google.com/?q=${encodeURIComponent(rawEv.location)}` : '';
+
+    openModal(`
+      <div class="modal-head">
+        <div class="row" style="gap:8px;min-width:0;flex:1">
+          <span style="width:12px;height:12px;border-radius:50%;background:${esc(color)};flex-shrink:0"></span>
+          <h3 style="word-break:break-word">${esc(rawEv.title)}</h3>
+        </div>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="ev-detail-meta">
+        <div class="ev-detail-row">
+          <span class="ev-detail-lbl">When</span>
+          <div style="flex:1;font-weight:700">${esc(whenText)}</div>
+        </div>
+        <div class="ev-detail-row">
+          <span class="ev-detail-lbl">Calendar</span>
+          <div style="flex:1;display:flex;align-items:center;gap:6px;font-weight:700">
+            <span style="width:9px;height:9px;border-radius:50%;background:${esc(color)};display:inline-block"></span>
+            ${esc(calName)}
+          </div>
+        </div>
+        ${rawEv.location ? `
+          <div class="ev-detail-row">
+            <span class="ev-detail-lbl">Location</span>
+            <div style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <span>${esc(rawEv.location)}</span>
+              <a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:var(--accent-deep)">Map ↗</a>
+            </div>
+          </div>` : ''}
+        ${rawEv.meetLink ? `
+          <div class="ev-detail-row">
+            <span class="ev-detail-lbl">Meeting</span>
+            <div style="flex:1"><a href="${esc(rawEv.meetLink)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><button class="primary sm" type="button">Join Meeting ↗</button></a></div>
+          </div>` : ''}
+        ${descHtml ? `
+          <div class="ev-detail-row">
+            <span class="ev-detail-lbl">Details</span>
+            <div class="ev-detail-desc" style="flex:1">${descHtml}</div>
+          </div>` : ''}
+        ${attendeesHtml}
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        ${rawEv.htmlLink ? `<a href="${esc(wrapEventLink(rawEv.htmlLink))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><button class="ghost sm" type="button">Open in Google Calendar ↗</button></a>` : '<span></span>'}
+        <button class="primary sm" data-act="close-modal">Close</button>
+      </div>
+    `);
+  }
+
   function renderNativeCalendarBody(cals, curFilter, curMode, zoom) {
     // Handle missing permission / API not enabled states cleanly
     if (gcalApiState.error === 'API_NOT_ENABLED') {
@@ -3263,7 +3370,7 @@ textarea { resize: vertical; width: 100%; }
       const allDayHtml = hasAnyAllDay ? `
         <div class="gcal-allday-row">
           <div class="gcal-ad-cell">All day</div>
-          ${wDays.map(k => `<div class="gcal-ad-cell">${byDayAllDay[k].map(ev => `<a class="gcal-ad-pill" href="${esc(wrapEventLink(ev.htmlLink))}" target="_blank" rel="noopener noreferrer" style="background:${esc(ev.color)}" title="${esc(ev.title)} (${esc(ev.calName)})">${esc(ev.title)}</a>`).join('')}</div>`).join('')}
+          ${wDays.map(k => `<div class="gcal-ad-cell">${byDayAllDay[k].map(ev => `<div role="button" tabindex="0" class="gcal-ad-pill" data-act="open-gcal-event" data-ev-id="${esc(ev.id)}" style="background:${esc(ev.color)}" title="${esc(ev.title)} (${esc(ev.calName)})">${esc(ev.title)}</div>`).join('')}</div>`).join('')}
         </div>` : '';
 
       const timeLabels = [];
@@ -3281,7 +3388,7 @@ textarea { resize: vertical; width: 100%; }
           const height = Math.max(18, ((ev.endMin - ev.startMin) / 60) * hourPx - 2);
           const wPct = (100 / ev._cols);
           const lPct = ev._col * wPct;
-          return `<a class="gcal-ev-block" href="${esc(wrapEventLink(ev.htmlLink))}" target="_blank" rel="noopener noreferrer" style="top:${top}px;height:${height}px;left:calc(${lPct}% + 2px);width:calc(${wPct}% - 4px);background:${esc(ev.color)}" title="${esc(ev.title)} · ${fmtMinFull(ev.startMin)}–${fmtMinFull(ev.endMin)} (${esc(ev.calName)})"><strong>${esc(ev.title)}</strong>${height >= 28 ? `<span>${fmtMinCompact(ev.startMin)}</span>` : ''}</a>`;
+          return `<div role="button" tabindex="0" class="gcal-ev-block" data-act="open-gcal-event" data-ev-id="${esc(ev.id)}" style="top:${top}px;height:${height}px;left:calc(${lPct}% + 2px);width:calc(${wPct}% - 4px);background:${esc(ev.color)}" title="${esc(ev.title)} · ${fmtMinFull(ev.startMin)}–${fmtMinFull(ev.endMin)} (${esc(ev.calName)})"><strong>${esc(ev.title)}</strong>${height >= 28 ? `<span>${fmtMinCompact(ev.startMin)}</span>` : ''}</div>`;
         }).join('');
         const nowLine = (k === todayKey && nowMin >= minHour * 60 && nowMin <= maxHour * 60)
           ? `<div class="gcal-now-line" style="top:${((nowMin - minHour * 60) / 60) * hourPx}px"></div>`
@@ -3314,7 +3421,7 @@ textarea { resize: vertical; width: 100%; }
         const dt = parseKey(g.k);
         const lbl = (g.k === todayKey ? 'Today · ' : '') + dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
         return `<div><div class="gcal-ag-day-head ${g.k === todayKey ? 'is-today' : ''}">${esc(lbl)}</div><div style="display:flex;flex-direction:column;gap:5px">${g.evs.map(ev => `
-          <a class="gcal-ag-row" href="${esc(wrapEventLink(ev.htmlLink))}" target="_blank" rel="noopener noreferrer">
+          <div role="button" tabindex="0" class="gcal-ag-row" data-act="open-gcal-event" data-ev-id="${esc(ev.id)}">
             <span class="gcal-ag-bar" style="background:${esc(ev.color)}"></span>
             <span class="gcal-ag-time">${ev.isAllDay ? 'All day' : `${fmtMinCompact(ev.startMin)} – ${fmtMinCompact(ev.endMin)}`}</span>
             <div style="flex:1;min-width:0">
@@ -3322,7 +3429,7 @@ textarea { resize: vertical; width: 100%; }
               ${ev.location ? `<div class="mute" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ev.location)}</div>` : ''}
             </div>
             <span class="tag-pill">${esc(ev.calName)}</span>
-          </a>`).join('')}</div></div>`;
+          </div>`).join('')}</div></div>`;
       }).join('') : `<div class="mute" style="text-align:center;padding:24px 8px">${gcalApiState.loading ? 'Loading events...' : 'No events in this 2-week range.'}</div>`}</div>`;
     } else {
       // MONTH view
@@ -3339,7 +3446,7 @@ textarea { resize: vertical; width: 100%; }
         if (dt.getMonth() !== mIdx) cls.push('out-month');
         if (k === todayKey) cls.push('is-today');
         if (k === selectedDay) cls.push('is-selected');
-        const shown = evs.slice(0, 3).map(ev => `<a class="gcal-ad-pill" href="${esc(wrapEventLink(ev.htmlLink))}" target="_blank" rel="noopener noreferrer" style="background:${esc(ev.color)}" title="${esc(ev.title)}">${esc(ev.title)}</a>`).join('');
+        const shown = evs.slice(0, 3).map(ev => `<div role="button" tabindex="0" class="gcal-ad-pill" data-act="open-gcal-event" data-ev-id="${esc(ev.id)}" style="background:${esc(ev.color)}" title="${esc(ev.title)}">${esc(ev.title)}</div>`).join('');
         const more = evs.length > 3 ? `<span class="mute" style="font-size:9.5px;font-weight:700">+${evs.length - 3} more</span>` : '';
         return `<div class="${cls.join(' ')}" data-act="select-day" data-day="${k}"><span class="gcal-mo-num">${dt.getDate()}</span>${shown}${more}</div>`;
       }).join('')}</div>`;
@@ -5268,6 +5375,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (act === 'toggle-show-all') { showAllHabits = !showAllHabits; renderHabits(); return; }
 
     // Google Calendar Quick Actions
+    if (act === 'open-gcal-event') { openEventDetailModal(btn.dataset.evId); return; }
     if (act === 'toggle-gcal-embed') { S.gcal.showEmbed = !S.gcal.showEmbed; saveState(); renderGCal(); return; }
     if (act === 'reload-gcal-embed') { gcalCacheBust = Date.now(); renderGCal(); showToast('Reloaded calendar embed'); return; }
     if (act === 'connect-gcal-api') { S.gcal.viewEngine = 'api'; S.gcal.showEmbed = true; saveState(); connectGTasks(true); return; }
@@ -6330,6 +6438,10 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
     if (e.key === 'Enter' && e.target && e.target.id === 'newTaskInput') {
       document.querySelector('[data-act="add-task"]')?.click();
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.dataset && e.target.dataset.act === 'open-gcal-event') {
+      e.preventDefault();
+      openEventDetailModal(e.target.dataset.evId);
     }
   });
 
