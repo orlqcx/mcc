@@ -1739,17 +1739,8 @@ textarea { resize: vertical; width: 100%; }
   <!-- Weekly Overview + Zoom-in Strip -->
   <section class="card" id="weekCard"></section>
 
-  <!-- Daily Focus Habits + Animated Hydration Tracker -->
-  <div class="grid-2">
-    <section class="card" id="habitsCard"></section>
-    <section class="card" id="waterCard"></section>
-  </div>
-
-  <!-- Semester Study Tracker + Fitbit-Ready Steps Tracker -->
-  <div class="grid-even">
-    <section class="card" id="studyCard"></section>
-    <section class="card" id="stepsCard"></section>
-  </div>
+  <!-- Daily Focus Habits -->
+  <section class="card" id="habitsCard"></section>
 </div>
 
 <!-- Universal Modal Container -->
@@ -2277,11 +2268,9 @@ textarea { resize: vertical; width: 100%; }
         tint: Array.isArray(d.tint) && d.tint.length === 3 ? d.tint : makeTintFromHex(d.color || '#4eaef7')
       }));
     }
-    if (!s.healthGoals) s.healthGoals = {};
-    if (typeof s.healthGoals.steps !== 'number') s.healthGoals.steps = s.stepGoal || 8000;
-    if (typeof s.healthGoals.sleepMin !== 'number') s.healthGoals.sleepMin = 480;
-    if (typeof s.healthGoals.activeMin !== 'number') s.healthGoals.activeMin = 30;
-    if (typeof s.healthGoals.calories !== 'number') s.healthGoals.calories = 2000;
+    if (Array.isArray(s.habits)) {
+      s.habits.forEach(h => { if (h && h.type === 'water') h.type = 'check'; });
+    }
     return s;
   }
 
@@ -3894,9 +3883,6 @@ textarea { resize: vertical; width: 100%; }
       const dt = parseKey(k);
       const sched = activeHabits.filter(h => isHabitScheduled(h, k));
       const done = sched.filter(h => isHabitDone(h, k)).length;
-      const waterOk = getWaterTotal(k) >= S.waterGoal;
-      const stepsOk = ((S.days[k] && S.days[k].steps) || 0) >= S.stepGoal;
-      const studySec = S.days[k] && S.days[k].study ? Object.values(S.days[k].study).reduce((a,b) => a+b, 0) : 0;
       const cls = ['day-pill'];
       if (k === selectedDay) cls.push('selected');
       if (k === todayKey) cls.push('is-today');
@@ -3905,11 +3891,6 @@ textarea { resize: vertical; width: 100%; }
           <span class="day-wd">${WEEKDAYS[idx]}</span>
           <span class="day-num">${dt.getDate()}</span>
           <span class="day-ring-txt">${done}/${sched.length}</span>
-          <span class="day-dots" title="Water · Steps · Study">
-            <span class="day-dot ${waterOk ? 'on-water' : ''}"></span>
-            <span class="day-dot ${stepsOk ? 'on-steps' : ''}"></span>
-            <span class="day-dot ${studySec > 0 ? 'on-study' : ''}"></span>
-          </span>
         </button>
       `;
     }).join('');
@@ -3964,11 +3945,6 @@ textarea { resize: vertical; width: 100%; }
       ${matrixHtml}
       <div class="mute" style="margin-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
         <span>Tap any day to zoom in and log specific daily details.</span>
-        <span class="row" style="gap:10px">
-          <span class="legend-item"><span class="day-dot on-water"></span> Hydration</span>
-          <span class="legend-item"><span class="day-dot on-steps"></span> Steps</span>
-          <span class="legend-item"><span class="day-dot on-study"></span> Study</span>
-        </span>
       </div>
     `;
   }
@@ -4520,9 +4496,6 @@ textarea { resize: vertical; width: 100%; }
     renderCountdowns();
     renderWeek();
     renderHabits();
-    renderWater();
-    renderStudy();
-    renderSteps();
   }
 
   // ========= MODALS =========
@@ -4680,7 +4653,6 @@ textarea { resize: vertical; width: 100%; }
         <select id="hType">
           <option value="check" ${h.type === 'check' ? 'selected' : ''}>Simple Check-off + Daily Note</option>
           <option value="count" ${h.type === 'count' ? 'selected' : ''}>Quantity / Counter (pages, reps, mins)</option>
-          <option value="water" ${h.type === 'water' ? 'selected' : ''}>Linked to Hydration Tracker (auto-checks at ml goal)</option>
         </select>
       </div>
       <div id="hTargetRow" class="row ${h.type === 'check' ? 'hidden' : ''}" style="margin-bottom:12px">
