@@ -1660,6 +1660,24 @@ textarea { resize: vertical; width: 100%; }
 .ev-detail-desc { font-size: 13px; line-height: 1.55; word-break: break-word; }
 .ev-detail-desc a { color: var(--accent-deep); text-decoration: underline; }
 :root[data-theme="dark"] .ev-detail-desc a { color: var(--accent); }
+.health-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+.health-tab {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px;
+  border-radius: 13px; background: var(--bg); border: 1.5px solid var(--line); color: var(--ink);
+  font-size: 11px; text-align: center;
+}
+.health-tab:hover { border-color: var(--accent); background: var(--accent-soft); }
+.health-tab.active { background: var(--accent); border-color: var(--accent-deep); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.health-tab .ht-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0.8; }
+.health-tab .ht-val { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.workout-list { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; max-height: 110px; overflow-y: auto; }
+.workout-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 9px; border-radius: 10px; background: var(--bg); font-size: 12.5px;
+}
+@media (max-width: 500px) {
+  .health-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .gcal-ag-row:hover { border-color: var(--accent); }
 .gcal-ag-bar { width: 4px; align-self: stretch; border-radius: 4px; flex-shrink: 0; }
 .gcal-ag-time { min-width: 82px; font-size: 11.5px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -2259,6 +2277,11 @@ textarea { resize: vertical; width: 100%; }
         tint: Array.isArray(d.tint) && d.tint.length === 3 ? d.tint : makeTintFromHex(d.color || '#4eaef7')
       }));
     }
+    if (!s.healthGoals) s.healthGoals = {};
+    if (typeof s.healthGoals.steps !== 'number') s.healthGoals.steps = s.stepGoal || 8000;
+    if (typeof s.healthGoals.sleepMin !== 'number') s.healthGoals.sleepMin = 480;
+    if (typeof s.healthGoals.activeMin !== 'number') s.healthGoals.activeMin = 30;
+    if (typeof s.healthGoals.calories !== 'number') s.healthGoals.calories = 2000;
     return s;
   }
 
@@ -2283,6 +2306,7 @@ textarea { resize: vertical; width: 100%; }
   let showAllHabits = false;
   let expandedHabitNoteId = null;
   let selectedDrinkId = S.drinkTypes[0].id;
+  let activeHealthTab = 'steps'; // 'steps' | 'sleep' | 'heart' | 'active' | 'burn'
   let customPourMl = 450;
   let gcalCacheBust = 0;
   let icloudFileHandle = null; // File System Access API handle when linked on Mac
@@ -2315,7 +2339,7 @@ textarea { resize: vertical; width: 100%; }
 
   function ensureDay(k) {
     if (!S.days[k]) {
-      S.days[k] = { updatedAt: Date.now(), habits: {}, water: [], study: {}, studyLogs: [], steps: 0 };
+      S.days[k] = { updatedAt: Date.now(), habits: {}, water: [], study: {}, studyLogs: [], steps: 0, health: {} };
     }
     const d = S.days[k];
     if (!d.habits) d.habits = {};
@@ -2323,6 +2347,14 @@ textarea { resize: vertical; width: 100%; }
     if (!d.study) d.study = {};
     if (!d.studyLogs) d.studyLogs = [];
     if (typeof d.steps !== 'number') d.steps = 0;
+    if (!d.health || typeof d.health !== 'object') d.health = {};
+    if (typeof d.health.sleepMin !== 'number') d.health.sleepMin = 0;
+    if (typeof d.health.sleepScore !== 'number') d.health.sleepScore = 0;
+    if (typeof d.health.rhr !== 'number') d.health.rhr = 0;
+    if (typeof d.health.activeMin !== 'number') d.health.activeMin = 0;
+    if (typeof d.health.calories !== 'number') d.health.calories = 0;
+    if (typeof d.health.distanceMi !== 'number') d.health.distanceMi = 0;
+    if (!Array.isArray(d.health.workouts)) d.health.workouts = [];
     return d;
   }
 
@@ -4318,65 +4350,166 @@ textarea { resize: vertical; width: 100%; }
     `;
   }
 
-  // 7. Daily Steps Tracker (Fitbit-Ready!)
+  // 7. All-in-One Health & Fitness Tracker (Steps, Sleep, Heart Rate, Active/Workouts, Burn)
+  function fmtSleepHM(mins) {
+    mins = Math.max(0, Math.round(Number(mins) || 0));
+    if (!mins) return '—';
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return m ? `${h}h ${m}m` : `${h}h`;
+  }
+
   function renderSteps() {
     const d = ensureDay(selectedDay);
-    const goal = S.stepGoal || 8000;
-    const pct = Math.min(100, Math.round((d.steps / goal) * 100));
-    const miles = (d.steps * 0.00047).toFixed(1);
-    const km = (d.steps * 0.00076).toFixed(1);
-
+    const h = d.health;
+    const goals = S.healthGoals || { steps: S.stepGoal || 8000, sleepMin: 480, activeMin: 30, calories: 2000 };
+    const stepGoal = S.stepGoal || goals.steps || 8000;
+    const distMi = h.distanceMi > 0 ? h.distanceMi : (d.steps * 0.00047);
+    const distKm = distMi * 1.60934;
     const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-    let maxSteps = goal;
-    const cols = weekDays.map((k, idx) => {
-      const st = (S.days[k] && S.days[k].steps) || 0;
-      maxSteps = Math.max(maxSteps, st);
-      return { k, st, lab: WEEKDAYS[idx] };
-    });
 
-    const chartHtml = cols.map(c => {
-      const hPx = Math.max(5, Math.round((c.st / maxSteps) * 68));
-      const shortVal = c.st >= 1000 ? (c.st / 1000).toFixed(1) + 'k' : (c.st ? c.st : '');
-      return `
-        <div class="mini-col ${c.k === selectedDay ? 'selected' : ''}" data-act="select-day" data-day="${c.k}" title="${c.lab}: ${c.st.toLocaleString()} steps">
-          <span>${shortVal}</span>
-          <b style="height:${hPx}px"></b>
-          <span>${c.lab}</span>
+    const tabs = [
+      { id: 'steps', lbl: 'Steps', val: d.steps ? (d.steps >= 1000 ? (d.steps / 1000).toFixed(1) + 'k' : String(d.steps)) : '0' },
+      { id: 'sleep', lbl: 'Sleep', val: fmtSleepHM(h.sleepMin) },
+      { id: 'heart', lbl: 'Heart', val: h.rhr ? `${Math.round(h.rhr)}` : '—' },
+      { id: 'active', lbl: 'Active', val: h.activeMin ? `${h.activeMin}m` : '0m' },
+      { id: 'burn', lbl: 'Burn', val: h.calories ? (h.calories >= 1000 ? (h.calories / 1000).toFixed(1) + 'k' : String(h.calories)) : '0' }
+    ];
+
+    let heroHtml = '', progressHtml = '', controlsHtml = '', chartHtml = '';
+
+    if (activeHealthTab === 'steps') {
+      const pct = Math.min(100, Math.round((d.steps / stepGoal) * 100));
+      let maxV = stepGoal;
+      const cols = weekDays.map((k, idx) => { const v = (S.days[k] && S.days[k].steps) || 0; maxV = Math.max(maxV, v); return { k, v, lab: WEEKDAYS[idx] }; });
+      heroHtml = `
+        <div><span class="steps-num">${d.steps.toLocaleString()}</span><span class="mute"> / ${stepGoal.toLocaleString()}</span></div>
+        <span class="badge">${pct >= 100 ? 'Goal reached!' : pct + '% · ' + distMi.toFixed(1) + ' mi (' + distKm.toFixed(1) + ' km)'}</span>`;
+      progressHtml = `<div class="progress-bar mint"><i style="width:${pct}%"></i></div>`;
+      controlsHtml = `
+        <div class="row" style="margin-bottom:8px">
+          <input type="number" id="stepsInput" min="0" step="100" value="${d.steps || ''}" placeholder="Enter steps" style="flex:1">
+          <button class="sm" data-act="add-steps" data-val="500">+500</button>
+          <button class="sm" data-act="add-steps" data-val="1000">+1k</button>
+          <button class="sm" data-act="add-steps" data-val="2500">+2.5k</button>
         </div>
-      `;
-    }).join('');
-
-    const fitbitConnected = !!(S.fitbit.accessToken && S.fitbit.tokenExpiresAt > Date.now());
+        <div class="row" style="justify-content:space-between">
+          <label class="mute" for="stepGoalInput" style="font-weight:700">Daily Step Goal</label>
+          <input type="number" id="stepGoalInput" min="500" step="500" value="${stepGoal}" style="width:120px;padding:5px 9px">
+        </div>`;
+      chartHtml = cols.map(c => {
+        const hPx = Math.max(5, Math.round((c.v / maxV) * 68));
+        const sv = c.v >= 1000 ? (c.v / 1000).toFixed(1) + 'k' : (c.v || '');
+        return `<div class="mini-col ${c.k === selectedDay ? 'selected' : ''}" data-act="select-day" data-day="${c.k}" title="${c.lab}: ${c.v.toLocaleString()} steps"><span>${sv}</span><b style="height:${hPx}px"></b><span>${c.lab}</span></div>`;
+      }).join('');
+    } else if (activeHealthTab === 'sleep') {
+      const sleepGoal = goals.sleepMin || 480;
+      const pct = Math.min(100, Math.round((h.sleepMin / sleepGoal) * 100));
+      const hrs = Math.floor(h.sleepMin / 60), mins = h.sleepMin % 60;
+      let maxV = Math.max(sleepGoal, 540);
+      const cols = weekDays.map((k, idx) => { const v = (S.days[k]?.health?.sleepMin) || 0; maxV = Math.max(maxV, v); return { k, v, lab: WEEKDAYS[idx] }; });
+      heroHtml = `
+        <div><span class="steps-num">${fmtSleepHM(h.sleepMin)}</span><span class="mute"> / ${(sleepGoal / 60).toFixed(1).replace(/\.0$/, '')}h</span></div>
+        <span class="badge">${h.sleepScore ? `Score ${h.sleepScore}` : (pct >= 100 ? 'Goal reached!' : pct + '% of goal')}</span>`;
+      progressHtml = `<div class="progress-bar"><i style="width:${pct}%"></i></div>`;
+      controlsHtml = `
+        <div class="row" style="margin-bottom:8px">
+          <input type="number" id="sleepHrsInput" min="0" max="24" value="${h.sleepMin ? hrs : ''}" placeholder="Hrs" style="width:74px">
+          <span class="mute" style="font-weight:700">h</span>
+          <input type="number" id="sleepMinsInput" min="0" max="59" step="5" value="${h.sleepMin ? mins : ''}" placeholder="Min" style="width:74px">
+          <span class="mute" style="font-weight:700">m</span>
+          <input type="number" id="sleepScoreInput" min="0" max="100" value="${h.sleepScore || ''}" placeholder="Score (0–100)" style="flex:1;min-width:95px">
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <label class="mute" for="sleepGoalInput" style="font-weight:700">Sleep Goal (hours)</label>
+          <input type="number" id="sleepGoalInput" min="4" max="12" step="0.5" value="${(sleepGoal / 60).toFixed(1).replace(/\.0$/, '')}" style="width:96px;padding:5px 9px">
+        </div>`;
+      chartHtml = cols.map(c => {
+        const hPx = Math.max(5, Math.round((c.v / maxV) * 68));
+        const sv = c.v ? (c.v / 60).toFixed(1) + 'h' : '';
+        return `<div class="mini-col study-bar ${c.k === selectedDay ? 'selected' : ''}" data-act="select-day" data-day="${c.k}" title="${c.lab}: ${fmtSleepHM(c.v)}"><span>${sv}</span><b style="height:${hPx}px"></b><span>${c.lab}</span></div>`;
+      }).join('');
+    } else if (activeHealthTab === 'heart') {
+      const rhrVals = weekDays.map(k => (S.days[k]?.health?.rhr) || 0).filter(v => v > 0);
+      const avgRhr = rhrVals.length ? Math.round(rhrVals.reduce((a, b) => a + b, 0) / rhrVals.length) : 0;
+      let maxV = Math.max(90, ...rhrVals);
+      const cols = weekDays.map((k, idx) => ({ k, v: (S.days[k]?.health?.rhr) || 0, lab: WEEKDAYS[idx] }));
+      heroHtml = `
+        <div><span class="steps-num">${h.rhr ? Math.round(h.rhr) : '—'}</span><span class="mute"> bpm resting</span></div>
+        <span class="badge">${avgRhr ? `7-day avg: ${avgRhr} bpm` : 'Resting Heart Rate'}</span>`;
+      progressHtml = '';
+      controlsHtml = `
+        <div class="row" style="margin-top:8px">
+          <label class="mute" for="rhrInput" style="font-weight:700">Resting HR (bpm)</label>
+          <input type="number" id="rhrInput" min="30" max="160" value="${h.rhr || ''}" placeholder="e.g., 62" style="width:110px;margin-left:auto">
+        </div>`;
+      chartHtml = cols.map(c => {
+        const hPx = c.v ? Math.max(10, Math.round((c.v / maxV) * 68)) : 5;
+        return `<div class="mini-col ${c.k === selectedDay ? 'selected' : ''}" data-act="select-day" data-day="${c.k}" title="${c.lab}: ${c.v || 'No data'} bpm"><span>${c.v ? Math.round(c.v) : ''}</span><b style="height:${hPx}px"></b><span>${c.lab}</span></div>`;
+      }).join('');
+    } else if (activeHealthTab === 'active') {
+      const activeGoal = goals.activeMin || 30;
+      const pct = Math.min(100, Math.round((h.activeMin / activeGoal) * 100));
+      let maxV = Math.max(activeGoal, 45);
+      const cols = weekDays.map((k, idx) => { const v = (S.days[k]?.health?.activeMin) || 0; maxV = Math.max(maxV, v); return { k, v, lab: WEEKDAYS[idx] }; });
+      const workoutsHtml = h.workouts.length
+        ? `<div class="workout-list">${h.workouts.map((w, idx) => `<div class="workout-row"><span><strong>${esc(w.name)}</strong>${w.min ? ` · ${w.min}m` : ''}${w.cal ? ` · ${w.cal} kcal` : ''}</span><button class="sm" style="padding:1px 6px;background:transparent;color:var(--mute)" data-act="del-workout" data-idx="${idx}" aria-label="Remove workout">×</button></div>`).join('')}</div>`
+        : '';
+      heroHtml = `
+        <div><span class="steps-num">${h.activeMin}</span><span class="mute"> / ${activeGoal} min</span></div>
+        <span class="badge">${pct >= 100 ? 'Goal reached!' : pct + '% · ' + h.workouts.length + ' workout' + (h.workouts.length === 1 ? '' : 's')}</span>`;
+      progressHtml = `<div class="progress-bar mint"><i style="width:${pct}%"></i></div>`;
+      controlsHtml = `
+        <div class="row" style="margin-bottom:8px">
+          <input type="number" id="activeMinInput" min="0" step="5" value="${h.activeMin || ''}" placeholder="Active mins" style="flex:1">
+          <button class="sm" data-act="add-active" data-val="15">+15m</button>
+          <button class="sm" data-act="add-active" data-val="30">+30m</button>
+          <button class="ghost sm" data-act="open-add-workout">+ Workout</button>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <label class="mute" for="activeGoalInput" style="font-weight:700">Active Min Goal</label>
+          <input type="number" id="activeGoalInput" min="10" step="5" value="${activeGoal}" style="width:100px;padding:5px 9px">
+        </div>
+        ${workoutsHtml}`;
+      chartHtml = cols.map(c => {
+        const hPx = Math.max(5, Math.round((c.v / maxV) * 68));
+        return `<div class="mini-col ${c.k === selectedDay ? 'selected' : ''}" data-act="select-day" data-day="${c.k}" title="${c.lab}: ${c.v} active min"><span>${c.v ? c.v + 'm' : ''}</span><b style="height:${hPx}px"></b><span>${c.lab}</span></div>`;
+      }).join('');
+    } else {
+      const calGoal = goals.calories || 2000;
+      const pct = Math.min(100, Math.round((h.calories / calGoal) * 100));
+      let maxV = calGoal;
+      const cols = weekDays.map((k, idx) => { const v = (S.days[k]?.health?.calories) || 0; maxV = Math.max(maxV, v); return { k, v, lab: WEEKDAYS[idx] }; });
+      heroHtml = `
+        <div><span class="steps-num">${h.calories.toLocaleString()}</span><span class="mute"> / ${calGoal.toLocaleString()} kcal</span></div>
+        <span class="badge">${distMi.toFixed(1)} mi (${distKm.toFixed(1)} km)</span>`;
+      progressHtml = `<div class="progress-bar"><i style="width:${pct}%"></i></div>`;
+      controlsHtml = `
+        <div class="row" style="margin-bottom:8px">
+          <input type="number" id="caloriesInput" min="0" step="50" value="${h.calories || ''}" placeholder="Calories (kcal)" style="flex:1">
+          <input type="number" id="distanceInput" min="0" step="0.1" value="${h.distanceMi ? h.distanceMi.toFixed(2).replace(/\.?0+$/, '') : ''}" placeholder="Miles" style="width:96px">
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <label class="mute" for="calGoalInput" style="font-weight:700">Daily Calorie Goal</label>
+          <input type="number" id="calGoalInput" min="500" step="100" value="${calGoal}" style="width:110px;padding:5px 9px">
+        </div>`;
+      chartHtml = cols.map(c => {
+        const hPx = Math.max(5, Math.round((c.v / maxV) * 68));
+        const sv = c.v >= 1000 ? (c.v / 1000).toFixed(1) + 'k' : (c.v || '');
+        return `<div class="mini-col study-bar ${c.k === selectedDay ? 'selected' : ''}" data-act="select-day" data-day="${c.k}" title="${c.lab}: ${c.v.toLocaleString()} kcal"><span>${sv}</span><b style="height:${hPx}px"></b><span>${c.lab}</span></div>`;
+      }).join('');
+    }
 
     document.getElementById('stepsCard').innerHTML = `
       <div class="card-head">
-        <h2 class="card-title">Daily Steps</h2>
-        <button class="ghost sm" data-act="open-fitbit">
-          ${fitbitConnected ? 'Fitbit Synced' : 'Fitbit Setup'}
-        </button>
+        <h2 class="card-title">Health</h2>
+        <button class="ghost sm" data-act="open-fitbit">Fitbit / Sync</button>
       </div>
-
-      <div class="steps-hero">
-        <div>
-          <span class="steps-num">${d.steps.toLocaleString()}</span>
-          <span class="mute"> / ${goal.toLocaleString()}</span>
-        </div>
-        <span class="badge">${pct >= 100 ? 'Goal reached!' : pct + '% · ~' + miles + ' mi (' + km + ' km)'}</span>
+      <div class="health-tabs">
+        ${tabs.map(tb => `<button class="health-tab ${activeHealthTab === tb.id ? 'active' : ''}" data-act="select-health-tab" data-tab="${tb.id}"><span class="ht-lbl">${tb.lbl}</span><span class="ht-val">${esc(tb.val)}</span></button>`).join('')}
       </div>
-
-      <div class="progress-bar mint"><i style="width:${pct}%"></i></div>
-
-      <div class="row" style="margin-bottom:8px">
-        <input type="number" id="stepsInput" min="0" step="100" value="${d.steps || ''}" placeholder="Enter steps" style="flex:1">
-        <button class="sm" data-act="add-steps" data-val="500">+500</button>
-        <button class="sm" data-act="add-steps" data-val="1000">+1k</button>
-        <button class="sm" data-act="add-steps" data-val="2500">+2.5k</button>
-      </div>
-      <div class="row" style="justify-content:space-between">
-        <label class="mute" for="stepGoalInput" style="font-weight:700">Daily Goal</label>
-        <input type="number" id="stepGoalInput" min="500" step="500" value="${goal}" style="width:120px;padding:5px 9px">
-      </div>
-
+      <div class="steps-hero">${heroHtml}</div>
+      ${progressHtml}
+      ${controlsHtml}
       <div class="mini-chart">${chartHtml}</div>
     `;
   }
@@ -4949,35 +5082,42 @@ textarea { resize: vertical; width: 100%; }
     `);
   }
 
-  // Modal: Fitbit / Google Health Connection (Apple Health Shortcut + CSV/JSON Import)
+  // Modal: Fitbit / Google Health Connection (Apple Health Shortcut + Bulk Takeout Import)
   function openFitbitModal() {
     const sbReady = !!(S.sync.mode === 'supabase' && S.sync.supabaseUrl && S.sync.supabaseKey);
     const stepsEndpoint = sbReady ? `${S.sync.supabaseUrl.replace(/\/$/, '')}/rest/v1/daily_nest_steps` : 'https://YOUR-PROJECT.supabase.co/rest/v1/daily_nest_steps';
     openModal(`
       <div class="modal-head">
-        <h3>Fitbit & Google Health Steps</h3>
+        <h3>Fitbit & Google Health</h3>
         <button class="icon-btn sm" data-act="close-modal">✕</button>
       </div>
       <div class="callout">
-        <strong>Best 2026 Setup for Fitbit + iPhone (Free!):</strong><br>
-        Since Google replaced the Fitbit app with the <strong>Google Health</strong> app and added built-in <strong>Apple Health</strong> sync (and retired the old Fitbit Web API in Oct 2026), your Fitbit steps can flow into Daily Nest automatically with zero paid bridges:
+        <strong>Two ways to sync Steps, Sleep, Heart Rate, Active Minutes, Workouts & Calories:</strong><br>
+        Use <strong>Bulk Takeout Import</strong> below to load all your past Fitbit/Google Health history in one click, and <strong>Option 2 (iPhone Shortcut)</strong> for daily hands-free automatic updates.
       </div>
       <div class="field">
-        <label>Option 1: Automatic Fitbit → Google Health → Apple Health → Daily Nest</label>
-        <ol class="mute" style="margin:4px 0 8px;padding-left:18px;font-size:12px;line-height:1.55">
-          <li>In the <strong>Google Health</strong> app on iPhone: tap <strong>Connections → Apps and services → Apple Health</strong> and allow <strong>Steps</strong>.</li>
-          <li>Set up free <strong>Auto Cloud (Supabase)</strong> in ☁️ Cloud Sync so Mac & iPhone share one database.</li>
-          <li>In the iPhone <strong>Shortcuts</strong> app, add a daily Automation (e.g., 12 PM & 9 PM): <em>Find Health Samples (Steps, Today) → Calculate Sum → POST JSON</em> to:<br><code style="word-break:break-all">${esc(stepsEndpoint)}</code></li>
-        </ol>
-        <div class="row">
-          <button class="primary sm" data-act="sync-tab" data-tab="supabase">⚡ Open Auto Cloud Setup</button>
-          ${sbReady ? '<button class="ghost sm" data-act="cloud-pull">🔄 Pull Synced Steps Now</button>' : ''}
+        <label>Option 1: Bulk Import Google Health / Fitbit Takeout (Multiple Files or Whole Folder)</label>
+        <div class="mute" style="font-size:12px;margin-bottom:6px">
+          Automatically parses & sums <code>steps-*.json</code>, <code>sleep-*.json</code>, <code>sleep_score.csv</code>, <code>resting_heart_rate-*.json</code>, <code>active_zone_minutes-*.json</code>, <code>calories-*.json</code>, <code>distance-*.json</code>, <code>exercise-*.json</code>, and CSVs.
+        </div>
+        <div class="row" style="margin-bottom:6px">
+          <button class="primary sm" type="button" data-act="pick-health-folder">Select Unzipped Takeout Folder</button>
+          <button class="ghost sm" type="button" data-act="pick-health-files">Choose .json / .csv Files</button>
+          <input type="file" id="fitbitFolderInput" webkitdirectory directory multiple class="hidden">
+          <input type="file" id="fitbitCsvFile" accept=".csv,.json" multiple class="hidden">
         </div>
       </div>
       <div class="field" style="border-top:2px dashed var(--line);padding-top:12px">
-        <label>Option 2: Import Google Health / Fitbit Export (CSV or JSON)</label>
-        <input type="file" id="fitbitCsvFile" accept=".csv,.json" style="font-size:12px">
-        <span class="mute" style="font-size:11.5px">Accepts Google Health / Fitbit Takeout JSON (<code>steps-*.json</code>) or CSV with <code>Date,Steps</code> columns.</span>
+        <label>Option 2: Automatic Daily Sync (Fitbit → Google Health → Apple Health → mcc)</label>
+        <ol class="mute" style="margin:4px 0 8px;padding-left:18px;font-size:12px;line-height:1.55">
+          <li>In the <strong>Google Health</strong> app on iPhone: <strong>Connections → Apps and services → Apple Health</strong> → allow Steps, Sleep, Heart Rate, Active Energy, and Workouts.</li>
+          <li>Optional (to auto-sync sleep/HR/calories too): run once in Supabase SQL Editor:<br><code>alter table daily_nest_steps add column if not exists metrics jsonb default '{}'::jsonb;</code></li>
+          <li>In iPhone <strong>Shortcuts</strong>, create a daily Automation posting JSON to:<br><code style="word-break:break-all">${esc(stepsEndpoint)}</code><br>Body: <code>{"sync_id":"...","day":"yyyy-MM-dd","steps":8420,"metrics":{"sleep_min":465,"rhr":61,"active_min":40,"calories":1950,"distance_mi":3.6}}</code></li>
+        </ol>
+        <div class="row">
+          <button class="ghost sm" data-act="sync-tab" data-tab="supabase">Auto Cloud Setup</button>
+          ${sbReady ? '<button class="primary sm" data-act="cloud-pull">Pull Synced Health Now</button>' : ''}
+        </div>
       </div>
     `);
   }
@@ -5217,17 +5357,33 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
 
         if (remote) S = mergeStates(S, remote);
 
-        // Also pull optional Fitbit/Apple Health step counts pushed via iPhone Shortcuts
+        // Also pull optional Fitbit/Apple Health step & health metrics pushed via iPhone Shortcuts
         try {
-          const sRes = await fetch(`${base}/rest/v1/daily_nest_steps?sync_id=eq.${id}&select=day,steps,updated_at`, { headers: hdrs });
+          let sRes = await fetch(`${base}/rest/v1/daily_nest_steps?sync_id=eq.${id}&select=day,steps,metrics,updated_at`, { headers: hdrs });
+          if (!sRes.ok) {
+            sRes = await fetch(`${base}/rest/v1/daily_nest_steps?sync_id=eq.${id}&select=day,steps,updated_at`, { headers: hdrs });
+          }
           if (sRes.ok) {
             const stepRows = await sRes.json();
             for (const row of (stepRows || [])) {
-              if (/^\d{4}-\d{2}-\d{2}$/.test(row.day) && typeof row.steps === 'number') {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(row.day)) {
                 const dd = ensureDay(row.day);
                 const rTs = row.updated_at ? Date.parse(row.updated_at) : 0;
-                if (row.steps > (dd.steps || 0) || rTs > (dd.updatedAt || 0)) {
+                let changed = false;
+                if (typeof row.steps === 'number' && (row.steps > (dd.steps || 0) || rTs > (dd.updatedAt || 0))) {
                   dd.steps = row.steps;
+                  changed = true;
+                }
+                if (row.metrics && typeof row.metrics === 'object') {
+                  const m = row.metrics;
+                  if (Number(m.sleep_min) > 0) { dd.health.sleepMin = Math.round(Number(m.sleep_min)); changed = true; }
+                  if (Number(m.sleep_score) > 0) { dd.health.sleepScore = Math.round(Number(m.sleep_score)); changed = true; }
+                  if (Number(m.rhr) > 0) { dd.health.rhr = Math.round(Number(m.rhr)); changed = true; }
+                  if (Number(m.active_min) > 0) { dd.health.activeMin = Math.round(Number(m.active_min)); changed = true; }
+                  if (Number(m.calories) > 0) { dd.health.calories = Math.round(Number(m.calories)); changed = true; }
+                  if (Number(m.distance_mi) > 0) { dd.health.distanceMi = Math.round(Number(m.distance_mi) * 100) / 100; changed = true; }
+                }
+                if (changed) {
                   dd.updatedAt = Math.max(dd.updatedAt || 0, rTs || Date.now());
                   mergedStepsCount++;
                 }
@@ -6104,7 +6260,10 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
 
-    // Steps Actions
+    // Health & Steps Actions
+    if (act === 'select-health-tab') { activeHealthTab = btn.dataset.tab || 'steps'; renderSteps(); return; }
+    if (act === 'pick-health-folder') { document.getElementById('fitbitFolderInput')?.click(); return; }
+    if (act === 'pick-health-files') { document.getElementById('fitbitCsvFile')?.click(); return; }
     if (act === 'add-steps') {
       const dd = ensureDay(selectedDay);
       dd.steps = Math.max(0, (dd.steps || 0) + Number(btn.dataset.val));
@@ -6112,6 +6271,54 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       saveState();
       renderSteps();
       renderWeek();
+      return;
+    }
+    if (act === 'add-active') {
+      const dd = ensureDay(selectedDay);
+      dd.health.activeMin = Math.max(0, (dd.health.activeMin || 0) + Number(btn.dataset.val));
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (act === 'open-add-workout') {
+      openModal(`
+        <div class="modal-head"><h3>Log Workout</h3><button class="icon-btn sm" data-act="close-modal">✕</button></div>
+        <div class="field"><label>Activity Name</label><input type="text" id="wkName" placeholder="e.g., Walk, Pilates, Run, Lifting"></div>
+        <div class="row" style="margin-bottom:14px">
+          <div class="field" style="flex:1;margin:0"><label>Duration (min)</label><input type="number" id="wkMin" min="1" step="5" value="30"></div>
+          <div class="field" style="flex:1;margin:0"><label>Calories (optional)</label><input type="number" id="wkCal" min="0" step="10" placeholder="e.g., 220"></div>
+        </div>
+        <div class="row" style="justify-content:flex-end"><button class="ghost" data-act="close-modal">Cancel</button><button class="primary" data-act="save-workout">Save Workout</button></div>
+      `);
+      setTimeout(() => document.getElementById('wkName')?.focus(), 40);
+      return;
+    }
+    if (act === 'save-workout') {
+      const name = (document.getElementById('wkName')?.value || '').trim();
+      if (!name) return showToast('Enter a workout name');
+      const min = Math.max(0, parseInt(document.getElementById('wkMin')?.value, 10) || 0);
+      const cal = Math.max(0, parseInt(document.getElementById('wkCal')?.value, 10) || 0);
+      const dd = ensureDay(selectedDay);
+      dd.health.workouts.push({ name, min, cal });
+      if (min) dd.health.activeMin = (dd.health.activeMin || 0) + min;
+      if (cal && !dd.health.calories) dd.health.calories = cal;
+      dd.updatedAt = Date.now();
+      saveState();
+      closeModal();
+      renderSteps();
+      showToast('Workout logged');
+      return;
+    }
+    if (act === 'del-workout') {
+      const dd = ensureDay(selectedDay);
+      const idx = Number(btn.dataset.idx);
+      if (idx >= 0 && idx < dd.health.workouts.length) {
+        dd.health.workouts.splice(idx, 1);
+        dd.updatedAt = Date.now();
+        saveState();
+        renderSteps();
+      }
       return;
     }
 
@@ -6328,9 +6535,79 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
     if (t.id === 'stepGoalInput') {
       S.stepGoal = Math.max(500, parseInt(t.value, 10) || 8000);
+      S.healthGoals.steps = S.stepGoal;
       saveState();
       renderSteps();
       renderWeek();
+      return;
+    }
+    if (t.id === 'sleepHrsInput' || t.id === 'sleepMinsInput') {
+      const dd = ensureDay(selectedDay);
+      const hrs = Math.max(0, parseInt(document.getElementById('sleepHrsInput')?.value, 10) || 0);
+      const mins = Math.max(0, Math.min(59, parseInt(document.getElementById('sleepMinsInput')?.value, 10) || 0));
+      dd.health.sleepMin = hrs * 60 + mins;
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (t.id === 'sleepScoreInput') {
+      const dd = ensureDay(selectedDay);
+      dd.health.sleepScore = Math.max(0, Math.min(100, parseInt(t.value, 10) || 0));
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (t.id === 'sleepGoalInput') {
+      const hrs = Math.max(4, Math.min(14, parseFloat(t.value) || 8));
+      S.healthGoals.sleepMin = Math.round(hrs * 60);
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (t.id === 'rhrInput') {
+      const dd = ensureDay(selectedDay);
+      dd.health.rhr = Math.max(0, Math.min(200, parseInt(t.value, 10) || 0));
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (t.id === 'activeMinInput') {
+      const dd = ensureDay(selectedDay);
+      dd.health.activeMin = Math.max(0, parseInt(t.value, 10) || 0);
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (t.id === 'activeGoalInput') {
+      S.healthGoals.activeMin = Math.max(5, parseInt(t.value, 10) || 30);
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (t.id === 'caloriesInput') {
+      const dd = ensureDay(selectedDay);
+      dd.health.calories = Math.max(0, parseInt(t.value, 10) || 0);
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (t.id === 'distanceInput') {
+      const dd = ensureDay(selectedDay);
+      dd.health.distanceMi = Math.max(0, Math.round((parseFloat(t.value) || 0) * 100) / 100);
+      dd.updatedAt = Date.now();
+      saveState();
+      renderSteps();
+      return;
+    }
+    if (t.id === 'calGoalInput') {
+      S.healthGoals.calories = Math.max(500, parseInt(t.value, 10) || 2000);
+      saveState();
+      renderSteps();
       return;
     }
     if (t.id === 'gtasksListSelect') {
@@ -6454,41 +6731,169 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
 
-    // Fitbit CSV / JSON Import
-    if (t.id === 'fitbitCsvFile' && t.files[0]) {
-      try {
-        const text = await t.files[0].text();
-        let count = 0;
-        if (t.files[0].name.endsWith('.json')) {
-          const arr = JSON.parse(text);
-          const list = Array.isArray(arr) ? arr : (arr['activities-steps'] || []);
-          for (const row of list) {
-            const k = (row.dateTime || '').slice(0, 10);
-            if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
-              const dd = ensureDay(k);
-              dd.steps = parseInt(row.value, 10) || 0;
-              dd.updatedAt = Date.now();
-              count++;
+    // Fitbit / Google Health Bulk CSV & JSON Takeout Import (Single, Multiple, or Full Folder)
+    if ((t.id === 'fitbitCsvFile' || t.id === 'fitbitFolderInput') && t.files && t.files.length) {
+      const parseHealthDateKey = raw => {
+        const s = String(raw || '').trim().replace(/"/g, '');
+        const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+        const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+        if (us) {
+          const yr = us[3].length === 2 ? (Number(us[3]) >= 70 ? '19' + us[3] : '20' + us[3]) : us[3];
+          return `${yr}-${pad2(us[1])}-${pad2(us[2])}`;
+        }
+        return '';
+      };
+      const files = Array.from(t.files).filter(f => /\.(json|csv)$/i.test(f.name));
+      if (!files.length) return showToast('No .json or .csv files found');
+      showToast(`Reading ${files.length} file${files.length === 1 ? '' : 's'}...`);
+
+      const sums = { steps: {}, calories: {}, distance: {}, active: {}, sleep: {} };
+      const counts = { steps: {}, calories: {}, distance: {}, active: {} };
+      const direct = { sleepScore: {}, rhr: {}, workouts: {} };
+      const seenMetrics = new Set();
+      const touchedDays = new Set();
+
+      const addSum = (bucket, day, val) => {
+        if (!day || !Number.isFinite(val) || val < 0) return;
+        sums[bucket][day] = (sums[bucket][day] || 0) + val;
+        if (counts[bucket]) counts[bucket][day] = (counts[bucket][day] || 0) + 1;
+        seenMetrics.add(bucket);
+        touchedDays.add(day);
+      };
+
+      for (const file of files) {
+        const lname = file.name.toLowerCase();
+        // Skip unrelated huge heart_rate raw second-by-second logs unless resting_heart_rate
+        if (/^heart_rate-\d/.test(lname) || file.size > 15 * 1024 * 1024) continue;
+        try {
+          const text = await file.text();
+          if (lname.endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            const list = Array.isArray(parsed)
+              ? parsed
+              : (parsed['activities-steps'] || parsed['activities-calories'] || parsed['activities-distance'] || parsed['sleep'] || parsed['activities'] || []);
+            if (!Array.isArray(list) || !list.length) continue;
+
+            if (lname.includes('resting_heart_rate') || (list[0]?.value && typeof list[0].value === 'object' && 'value' in list[0].value && 'date' in list[0].value)) {
+              for (const row of list) {
+                const k = parseHealthDateKey(row.dateTime || row.value?.date);
+                const v = Number(row.value?.value ?? row.value);
+                if (k && v > 25 && v < 200) { direct.rhr[k] = Math.round(v); seenMetrics.add('heart rate'); touchedDays.add(k); }
+              }
+            } else if (lname.includes('sleep') || 'dateOfSleep' in list[0] || 'minutesAsleep' in list[0]) {
+              for (const row of list) {
+                const k = parseHealthDateKey(row.dateOfSleep || row.endTime || row.startTime);
+                const mins = Number(row.minutesAsleep) || (row.duration ? Math.round(Number(row.duration) / 60000) : 0);
+                if (k && mins > 0) addSum('sleep', k, mins);
+              }
+            } else if (lname.includes('exercise') || 'activityName' in list[0]) {
+              for (const row of list) {
+                const k = parseHealthDateKey(row.startTime || row.originalStartTime || row.lastModified);
+                if (!k) continue;
+                const min = Math.round((Number(row.activeDuration || row.duration) || 0) / 60000);
+                const cal = Math.round(Number(row.calories) || 0);
+                const name = String(row.activityName || 'Workout').trim();
+                if (!direct.workouts[k]) direct.workouts[k] = [];
+                direct.workouts[k].push({ name, min, cal, key: `${row.startTime || ''}|${name}` });
+                seenMetrics.add('workouts');
+                touchedDays.add(k);
+              }
+            } else if (lname.includes('active_zone') || lname.includes('very_active') || lname.includes('moderately_active') || lname.includes('active_minutes')) {
+              for (const row of list) {
+                const k = parseHealthDateKey(row.dateTime);
+                const v = typeof row.value === 'object'
+                  ? Number(row.value.activeZoneMinutes || ((Number(row.value.fatBurnActiveZoneMinutes) || 0) + (Number(row.value.cardioActiveZoneMinutes) || 0) + (Number(row.value.peakActiveZoneMinutes) || 0)))
+                  : Number(row.value);
+                if (k && v > 0) addSum('active', k, v);
+              }
+            } else if (lname.includes('calories')) {
+              for (const row of list) {
+                const k = parseHealthDateKey(row.dateTime);
+                const v = Number(typeof row.value === 'object' ? row.value.value : row.value);
+                if (k && v > 0) addSum('calories', k, v);
+              }
+            } else if (lname.includes('distance')) {
+              for (const row of list) {
+                const k = parseHealthDateKey(row.dateTime);
+                const v = Number(typeof row.value === 'object' ? row.value.value : row.value);
+                if (k && v > 0) addSum('distance', k, v);
+              }
+            } else if (lname.includes('step') || !!parsed['activities-steps']) {
+              for (const row of list) {
+                const k = parseHealthDateKey(row.dateTime);
+                const v = Number(typeof row.value === 'object' ? row.value.value : row.value);
+                if (k && v >= 0) addSum('steps', k, v);
+              }
+            }
+          } else if (lname.endsWith('.csv')) {
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (!lines.length) continue;
+            const splitCsv = l => l.split(',').map(s => s.replace(/^"|"$/g, '').trim());
+            const hdr = splitCsv(lines[0]).map(h => h.toLowerCase());
+            const hasHeader = hdr.some(h => /date|time|step|sleep|score|cal|dist|active|heart|rhr|bpm/.test(h));
+            const startIdx = hasHeader ? 1 : 0;
+            const colIdx = rx => hdr.findIndex(h => rx.test(h));
+            const iDate = hasHeader ? Math.max(0, colIdx(/date|time|day/)) : 0;
+            const iSteps = hasHeader ? colIdx(/step/) : (lname.includes('step') ? 1 : -1);
+            const iSleepScore = hasHeader ? colIdx(/overall_score|sleep.?score/) : -1;
+            const iSleepMin = hasHeader ? colIdx(/minutes.?asleep|sleep.?min|sleep.?hrs|sleep/) : -1;
+            const iRhr = hasHeader ? colIdx(/resting|rhr|bpm|heart/) : -1;
+            const iActive = hasHeader ? colIdx(/active|zone|exercise/) : -1;
+            const iCal = hasHeader ? colIdx(/cal/) : -1;
+            const iDist = hasHeader ? colIdx(/dist|mile/) : -1;
+
+            for (let i = startIdx; i < lines.length; i++) {
+              const p = splitCsv(lines[i]);
+              const k = parseHealthDateKey(p[iDate]);
+              if (!k) continue;
+              const numAt = idx => (idx >= 0 && p[idx] !== undefined) ? parseFloat(p[idx].replace(/,/g, '')) : NaN;
+              if (iSteps >= 0) { const v = numAt(iSteps); if (v >= 0) addSum('steps', k, v); }
+              else if (!hasHeader && p[1]) { const v = numAt(1); if (v >= 0) addSum('steps', k, v); }
+              if (iSleepScore >= 0) { const v = numAt(iSleepScore); if (v > 0 && v <= 100) { direct.sleepScore[k] = Math.round(v); seenMetrics.add('sleep'); touchedDays.add(k); } }
+              if (iSleepMin >= 0 && iSleepMin !== iSleepScore) {
+                const v = numAt(iSleepMin);
+                if (v > 0) addSum('sleep', k, /hr|hour/.test(hdr[iSleepMin]) || v <= 20 ? Math.round(v * 60) : Math.round(v));
+              }
+              if (iRhr >= 0) { const v = numAt(iRhr); if (v > 25 && v < 200) { direct.rhr[k] = Math.round(v); seenMetrics.add('heart rate'); touchedDays.add(k); } }
+              if (iActive >= 0) { const v = numAt(iActive); if (v > 0) addSum('active', k, v); }
+              if (iCal >= 0) { const v = numAt(iCal); if (v > 0) addSum('calories', k, v); }
+              if (iDist >= 0) { const v = numAt(iDist); if (v > 0) addSum('distance', k, v); }
             }
           }
-        } else {
-          for (const line of text.split(/\r?\n/)) {
-            const parts = line.split(',').map(s => s.replace(/"/g, '').trim());
-            if (/^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
-              const dd = ensureDay(parts[0]);
-              dd.steps = parseInt(parts[1].replace(/,/g, ''), 10) || 0;
-              dd.updatedAt = Date.now();
-              count++;
-            }
+        } catch (_) {}
+      }
+
+      for (const k of touchedDays) {
+        const dd = ensureDay(k);
+        if (sums.steps[k] !== undefined) dd.steps = Math.round(sums.steps[k]);
+        if (sums.sleep[k] > 0) dd.health.sleepMin = Math.round(sums.sleep[k]);
+        if (direct.sleepScore[k] > 0) dd.health.sleepScore = direct.sleepScore[k];
+        if (direct.rhr[k] > 0) dd.health.rhr = direct.rhr[k];
+        if (sums.active[k] > 0) dd.health.activeMin = Math.round(sums.active[k]);
+        if (sums.calories[k] > 0) dd.health.calories = Math.round(sums.calories[k]);
+        if (sums.distance[k] > 0) {
+          // Fitbit Takeout distance-*.json stores centimeters (thousands per day); convert cm -> miles if > 300
+          const rawDist = sums.distance[k];
+          dd.health.distanceMi = Math.round((rawDist > 300 ? (rawDist / 160934.4) : rawDist) * 100) / 100;
+        }
+        if (direct.workouts[k] && direct.workouts[k].length) {
+          const existingKeys = new Set(dd.health.workouts.map(w => w.key || `${w.name}|${w.min}`));
+          for (const wk of direct.workouts[k]) {
+            if (!existingKeys.has(wk.key)) { dd.health.workouts.push(wk); existingKeys.add(wk.key); }
+          }
+          if (!dd.health.activeMin) {
+            dd.health.activeMin = dd.health.workouts.reduce((s, w) => s + (w.min || 0), 0);
           }
         }
-        saveState();
-        closeModal();
-        renderAll();
-        showToast(`Imported ${count} days of Fitbit steps! ⌚`);
-      } catch (err) {
-        showToast('Could not parse Fitbit file');
+        dd.updatedAt = Date.now();
       }
+      t.value = '';
+      if (!touchedDays.size) return showToast('No recognized Fitbit / Google Health files found');
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Imported ${touchedDays.size} day(s): ${Array.from(seenMetrics).join(', ')}`);
       return;
     }
   });
