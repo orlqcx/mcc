@@ -1700,6 +1700,78 @@ textarea { resize: vertical; width: 100%; }
   .gcal-ev-block { padding: 1px 3px; font-size: 9.5px; }
   .gcal-mo-cell { min-height: 58px; }
 }
+
+/* Live Weather Widget */
+.wx-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.wx-main { display: flex; align-items: center; gap: 12px; }
+.wx-icon-box {
+  width: 54px; height: 54px; border-radius: 16px; background: var(--bg-soft); border: 1.5px solid var(--line);
+  display: grid; place-items: center; flex-shrink: 0; color: var(--accent);
+}
+.wx-temp { font-size: 36px; font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.wx-cond { font-weight: 800; font-size: 14px; }
+.wx-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.wx-hourly { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.wx-hr-cell {
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 13px; padding: 7px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
+}
+.wx-hr-t { font-size: 10.5px; font-weight: 700; color: var(--mute); }
+.wx-hr-v { font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.wx-hr-r { font-size: 10px; font-weight: 700; color: var(--sky-deep); }
+.wx-daily { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding-top: 10px; border-top: 2px dashed var(--line); }
+.wx-day-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; }
+.wx-day-cell strong { font-size: 12px; font-variant-numeric: tabular-nums; }
+.wx-search-results { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+
+/* Upcoming Deadlines Radar */
+.dl-list { display: flex; flex-direction: column; gap: 7px; max-height: 310px; overflow-y: auto; }
+.dl-row {
+  display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 14px;
+  background: var(--card-elev); border: 1.5px solid var(--line); transition: border-color 0.15s ease;
+}
+.dl-row:hover { border-color: var(--accent); }
+.dl-row.done { opacity: 0.6; background: var(--bg-soft); }
+.dl-row.done .dl-title { text-decoration: line-through; }
+.dl-bar { width: 4px; align-self: stretch; border-radius: 4px; flex-shrink: 0; }
+.dl-info { flex: 1; min-width: 0; }
+.dl-title { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; font-size: 11.5px; color: var(--mute); }
+.dl-due-pill {
+  font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  background: var(--bg); border: 1px solid var(--line); color: var(--ink);
+}
+.dl-due-pill.urgent { background: #fde4e8; border-color: #f4b6c2; color: #b83853; }
+.dl-due-pill.soon { background: #fef3d6; border-color: #f3d796; color: #9a6814; }
+.dl-due-pill.calm { background: var(--accent-soft); border-color: transparent; color: var(--accent-deep); }
+:root[data-theme="dark"] .dl-due-pill.urgent { background: #4a232d; border-color: #6b3040; color: #ff9cb0; }
+:root[data-theme="dark"] .dl-due-pill.soon { background: #44371d; border-color: #66522b; color: #ffd98a; }
+:root[data-theme="dark"] .dl-due-pill.calm { color: var(--accent); }
+
+/* Quick Brain Dump / Sticky Notes */
+.scratch-box {
+  width: 100%; min-height: 96px; max-height: 220px; border-radius: 14px;
+  background: var(--bg); border: 2px solid var(--line); padding: 10px 12px;
+  font-size: 13.5px; line-height: 1.5; resize: vertical;
+}
+.sticky-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; max-height: 270px; overflow-y: auto; }
+@media (max-width: 520px) { .sticky-grid { grid-template-columns: 1fr; } }
+.sticky-note {
+  position: relative; border-radius: 14px; padding: 10px 11px 8px; border: 1.5px solid var(--line);
+  background: var(--bg-soft); display: flex; flex-direction: column; gap: 6px; min-height: 68px;
+}
+.sticky-note[data-tint="blush"] { background: #fdebf0; border-color: #f3cad6; }
+.sticky-note[data-tint="butter"] { background: #fef6dc; border-color: #f2de9d; }
+.sticky-note[data-tint="mint"] { background: #e8f7ef; border-color: #bfe4d1; }
+.sticky-note[data-tint="sky"] { background: #e8f2fd; border-color: #c2daf6; }
+.sticky-note[data-tint="lavender"] { background: #f1eafc; border-color: #d9c8f4; }
+:root[data-theme="dark"] .sticky-note[data-tint="blush"] { background: #3b2630; border-color: #543544; }
+:root[data-theme="dark"] .sticky-note[data-tint="butter"] { background: #38311f; border-color: #52472b; }
+:root[data-theme="dark"] .sticky-note[data-tint="mint"] { background: #21342c; border-color: #325043; }
+:root[data-theme="dark"] .sticky-note[data-tint="sky"] { background: #212e40; border-color: #324661; }
+:root[data-theme="dark"] .sticky-note[data-tint="lavender"] { background: #2e2640; border-color: #463a61; }
+.sticky-text { font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; flex: 1; }
+.sticky-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--mute); }
 </style>
 </head>
 <body>
@@ -1736,11 +1808,20 @@ textarea { resize: vertical; width: 100%; }
   <!-- Semester End & Break Countdowns Widget -->
   <section class="card" id="countdownCard"></section>
 
+  <!-- Live Local Weather + Upcoming Deadlines Radar -->
+  <div class="grid-even">
+    <section class="card" id="weatherCard"></section>
+    <section class="card" id="deadlinesCard"></section>
+  </div>
+
   <!-- Weekly Overview + Zoom-in Strip -->
   <section class="card" id="weekCard"></section>
 
-  <!-- Daily Focus Habits -->
-  <section class="card" id="habitsCard"></section>
+  <!-- Daily Focus Habits + Quick Brain Dump / Sticky Notes -->
+  <div class="grid-2">
+    <section class="card" id="habitsCard"></section>
+    <section class="card" id="notesCard"></section>
+  </div>
 </div>
 
 <!-- Universal Modal Container -->
@@ -2271,6 +2352,21 @@ textarea { resize: vertical; width: 100%; }
     if (Array.isArray(s.habits)) {
       s.habits.forEach(h => { if (h && h.type === 'water') h.type = 'check'; });
     }
+    if (!s.weather || typeof s.weather !== 'object') {
+      s.weather = { city: 'New York, NY', lat: 40.7128, lon: -74.006, unit: 'F' };
+    } else {
+      if (typeof s.weather.lat !== 'number') s.weather.lat = 40.7128;
+      if (typeof s.weather.lon !== 'number') s.weather.lon = -74.006;
+      if (!s.weather.city) s.weather.city = 'New York, NY';
+      if (s.weather.unit !== 'C') s.weather.unit = 'F';
+    }
+    if (!s.notes || typeof s.notes !== 'object') {
+      s.notes = { scratchpad: '', pins: [] };
+    } else {
+      if (typeof s.notes.scratchpad !== 'string') s.notes.scratchpad = '';
+      if (!Array.isArray(s.notes.pins)) s.notes.pins = [];
+    }
+    if (!Array.isArray(s.deadlines)) s.deadlines = [];
     return s;
   }
 
@@ -4490,12 +4586,374 @@ textarea { resize: vertical; width: 100%; }
     `;
   }
 
+  // ========= 1. LIVE LOCAL WEATHER (OPEN-METEO, FREE & NO API KEY) =========
+  const WX_CACHE_KEY = 'mcc.weather.cache.v1';
+  let wxState = (() => {
+    try {
+      const c = JSON.parse(localStorage.getItem(WX_CACHE_KEY) || 'null');
+      if (c && c.data) return { data: c.data, lat: c.lat, lon: c.lon, fetchedAt: c.fetchedAt || 0, loading: false, error: '' };
+    } catch (_) {}
+    return { data: null, lat: null, lon: null, fetchedAt: 0, loading: false, error: '' };
+  })();
+  let deadlineFilter = 'upcoming'; // 'upcoming' | 'all' | 'done'
+  let scratchSaveTimer = null;
+
+  function wxInfo(code, isDay = 1) {
+    const c = Number(code) || 0;
+    const svg = (paths) => `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+    const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+    const moon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    const cloud = '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>';
+    const rain = '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2M12 19v2M16 19v2"/>';
+    const snow = '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19h.01M12 21h.01M16 19h.01"/>';
+    const storm = '<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/>';
+    if (c === 0) return { label: isDay ? 'Clear' : 'Clear Night', icon: svg(isDay ? sun : moon) };
+    if (c === 1) return { label: isDay ? 'Mostly Clear' : 'Mostly Clear', icon: svg(isDay ? sun : moon) };
+    if (c === 2) return { label: 'Partly Cloudy', icon: svg(cloud) };
+    if (c === 3) return { label: 'Overcast', icon: svg(cloud) };
+    if (c === 45 || c === 48) return { label: 'Foggy', icon: svg(cloud) };
+    if (c >= 51 && c <= 57) return { label: 'Drizzle', icon: svg(rain) };
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return { label: 'Rain', icon: svg(rain) };
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { label: 'Snow', icon: svg(snow) };
+    if (c >= 95) return { label: 'Thunderstorm', icon: svg(storm) };
+    return { label: 'Cloudy', icon: svg(cloud) };
+  }
+
+  function fmtWxTemp(fVal) {
+    if (fVal === null || fVal === undefined || isNaN(fVal)) return '—';
+    const n = S.weather.unit === 'C' ? Math.round((fVal - 32) * 5 / 9) : Math.round(fVal);
+    return `${n}°`;
+  }
+
+  async function fetchWeather(force = false) {
+    const w = S.weather || { city: 'New York, NY', lat: 40.7128, lon: -74.006, unit: 'F' };
+    const sameCoords = wxState.lat === w.lat && wxState.lon === w.lon;
+    if (!force && wxState.data && sameCoords && (Date.now() - wxState.fetchedAt < 20 * 60 * 1000)) return;
+    wxState.loading = true;
+    wxState.error = '';
+    renderWeather();
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(w.lat)}&longitude=${encodeURIComponent(w.lon)}&current=temperature_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=5`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      wxState = { data, lat: w.lat, lon: w.lon, fetchedAt: Date.now(), loading: false, error: '' };
+      try { localStorage.setItem(WX_CACHE_KEY, JSON.stringify({ data, lat: w.lat, lon: w.lon, fetchedAt: wxState.fetchedAt })); } catch (_) {}
+    } catch (err) {
+      wxState.loading = false;
+      wxState.error = err.message || 'Could not load weather';
+    }
+    renderWeather();
+  }
+
+  function renderWeather() {
+    const el = document.getElementById('weatherCard');
+    if (!el) return;
+    const w = S.weather || { city: 'New York, NY', lat: 40.7128, lon: -74.006, unit: 'F' };
+    const d = wxState.data;
+    let body = '';
+    if (!d || !d.current) {
+      body = `<div class="mute" style="padding:18px 0;text-align:center">${wxState.loading ? 'Loading live weather...' : (wxState.error ? 'Weather unavailable: ' + esc(wxState.error) : 'Tap Sync to load live weather.')}</div>`;
+    } else {
+      const cur = d.current;
+      const info = wxInfo(cur.weather_code, cur.is_day);
+      const hi = d.daily?.temperature_2m_max?.[0];
+      const lo = d.daily?.temperature_2m_min?.[0];
+      const rainMax = d.daily?.precipitation_probability_max?.[0] ?? 0;
+      const sunsetRaw = d.daily?.sunset?.[0] || '';
+      const sunsetStr = sunsetRaw && sunsetRaw.includes('T')
+        ? (() => { const [hh, mm] = sunsetRaw.split('T')[1].split(':').map(Number); return `${hh % 12 || 12}:${pad2(mm)} ${hh >= 12 ? 'PM' : 'AM'}`; })()
+        : '';
+      const feelsF = Number(cur.apparent_temperature);
+      const cue = rainMax >= 45 ? 'Bring an umbrella' : (feelsF <= 36 ? 'Bundle up' : (feelsF <= 55 ? 'Light jacket weather' : (feelsF >= 82 ? 'Stay cool' : 'Comfortable outside')));
+
+      // Next 6 hours starting from current local hour
+      const times = d.hourly?.time || [];
+      const curIso = cur.time || '';
+      let startIdx = times.findIndex(t => t >= curIso);
+      if (startIdx < 0) startIdx = 0;
+      const hrCells = [];
+      for (let i = 0; i < 6; i++) {
+        const idx = startIdx + i;
+        if (idx >= times.length) break;
+        const hh = Number((times[idx].split('T')[1] || '00').slice(0, 2));
+        const lbl = i === 0 ? 'Now' : (hh === 0 ? '12a' : hh < 12 ? `${hh}a` : hh === 12 ? '12p' : `${hh - 12}p`);
+        const tVal = d.hourly.temperature_2m[idx];
+        const pop = d.hourly.precipitation_probability?.[idx] || 0;
+        hrCells.push(`<div class="wx-hr-cell"><span class="wx-hr-t">${lbl}</span><span class="wx-hr-v">${fmtWxTemp(tVal)}</span><span class="wx-hr-r">${pop >= 15 ? pop + '%' : '·'}</span></div>`);
+      }
+
+      const dayTimes = d.daily?.time || [];
+      const dayCells = dayTimes.slice(0, 5).map((dk, i) => {
+        const lbl = i === 0 ? 'Today' : parseKey(dk).toLocaleDateString('en-US', { weekday: 'short' });
+        return `<div class="wx-day-cell"><span class="mute">${esc(lbl)}</span><strong>${fmtWxTemp(d.daily.temperature_2m_max[i])}</strong><span class="mute">${fmtWxTemp(d.daily.temperature_2m_min[i])}</span></div>`;
+      }).join('');
+
+      body = `
+        <div class="wx-hero">
+          <div class="wx-main">
+            <div class="wx-icon-box">${info.icon}</div>
+            <div>
+              <div class="wx-temp">${fmtWxTemp(cur.temperature_2m)}</div>
+              <div class="wx-cond">${esc(info.label)}</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;font-size:13px">Feels ${fmtWxTemp(cur.apparent_temperature)}</div>
+            <div class="mute" style="font-size:12px">H: ${fmtWxTemp(hi)} · L: ${fmtWxTemp(lo)}</div>
+          </div>
+        </div>
+        <div class="wx-pills">
+          <span class="badge">${esc(cue)}</span>
+          <span class="tag-pill">${rainMax}% rain</span>
+          <span class="tag-pill">${Math.round(cur.wind_speed_10m || 0)} mph wind</span>
+          ${sunsetStr ? `<span class="tag-pill">Sunset ${esc(sunsetStr)}</span>` : ''}
+        </div>
+        <div class="wx-hourly">${hrCells.join('')}</div>
+        <div class="wx-daily">${dayCells}</div>
+      `;
+    }
+
+    el.innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">Weather <span class="badge">${esc(w.city)}</span></h2>
+        <div class="row" style="gap:5px">
+          <button class="ghost sm" data-act="toggle-wx-unit" style="padding:4px 8px">°${w.unit}</button>
+          <button class="ghost sm" data-act="open-wx-modal" style="padding:4px 9px">City</button>
+          <button class="ghost sm" data-act="refresh-wx" style="padding:4px 8px" title="Refresh weather">${wxState.loading ? '…' : '↻'}</button>
+        </div>
+      </div>
+      ${body}
+    `;
+  }
+
+  function openWeatherModal() {
+    openModal(`
+      <div class="modal-head">
+        <h3>Weather Location</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="callout">Current location: <strong>${esc(S.weather.city)}</strong>. Search any city or use your device's location.</div>
+      <div class="field">
+        <label>Search City</label>
+        <div class="row">
+          <input type="text" id="wxCitySearch" placeholder="e.g., Boston, Toronto, Ann Arbor, New York" style="flex:1">
+          <button class="primary sm" data-act="search-wx-city">Search</button>
+        </div>
+        <div id="wxSearchResults" class="wx-search-results"></div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <button class="ghost sm" data-act="detect-wx-loc">Use Current Location</button>
+        <button class="ghost sm" data-act="close-modal">Close</button>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('wxCitySearch')?.focus(), 40);
+  }
+
+  // ========= 2. UPCOMING DEADLINES / EXAMS RADAR =========
+  function renderDeadlines() {
+    const el = document.getElementById('deadlinesCard');
+    if (!el) return;
+    const all = Array.isArray(S.deadlines) ? S.deadlines : [];
+    const activeCount = all.filter(x => !x.done).length;
+    const doneCount = all.length - activeCount;
+
+    let list = all.filter(x => deadlineFilter === 'all' ? true : (deadlineFilter === 'done' ? x.done : !x.done));
+    list = [...list].sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99'));
+    });
+
+    const rowsHtml = list.length ? list.map(item => {
+      const diff = daysUntilDateKey(item.dueDate);
+      let dueTxt = 'No date', pillCls = 'calm';
+      if (diff !== null) {
+        if (diff < 0) { dueTxt = `Overdue ${Math.abs(diff)}d`; pillCls = 'urgent'; }
+        else if (diff === 0) { dueTxt = 'Today'; pillCls = 'urgent'; }
+        else if (diff === 1) { dueTxt = 'Tomorrow'; pillCls = 'soon'; }
+        else if (diff <= 3) { dueTxt = `in ${diff}d`; pillCls = 'soon'; }
+        else { dueTxt = `in ${diff}d`; pillCls = 'calm'; }
+      }
+      const niceDate = item.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(item.dueDate)
+        ? parseKey(item.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        : '';
+      return `
+        <div class="dl-row ${item.done ? 'done' : ''}">
+          <button class="task-chk ${item.done ? 'checked' : ''}" data-act="toggle-deadline" data-id="${esc(item.id)}" aria-label="Toggle deadline">${item.done ? '✓' : ''}</button>
+          <span class="dl-bar" style="background:${esc(item.color || 'var(--accent)')}"></span>
+          <div class="dl-info">
+            <div class="dl-title">${esc(item.title)}</div>
+            <div class="dl-meta">
+              ${item.course ? `<span class="tag-pill">${esc(item.course)}</span>` : ''}
+              ${item.kind ? `<span class="tag-pill">${esc(item.kind)}</span>` : ''}
+              ${niceDate ? `<span>${esc(niceDate)}${item.dueTime ? ' · ' + esc(item.dueTime) : ''}</span>` : ''}
+            </div>
+          </div>
+          ${!item.done ? `<span class="dl-due-pill ${pillCls}">${esc(dueTxt)}</span>` : ''}
+          <button class="icon-btn sm" style="padding:4px 7px" data-act="edit-deadline" data-id="${esc(item.id)}" title="Edit deadline">✎</button>
+          <button class="sm" style="padding:2px 6px;background:transparent;color:var(--mute)" data-act="del-deadline" data-id="${esc(item.id)}" aria-label="Delete deadline">×</button>
+        </div>
+      `;
+    }).join('') : `<div class="mute" style="text-align:center;padding:24px 8px">${deadlineFilter === 'done' ? 'No completed deadlines yet.' : 'No upcoming deadlines — click + Add for exams, papers, or projects.'}</div>`;
+
+    el.innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">Deadlines <span class="badge">${activeCount} upcoming</span></h2>
+        <button class="primary sm" data-act="open-deadline-modal">+ Add</button>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="mode-tabs">
+          <button class="${deadlineFilter === 'upcoming' ? 'active' : ''}" data-act="dl-filter" data-val="upcoming">Upcoming</button>
+          <button class="${deadlineFilter === 'all' ? 'active' : ''}" data-act="dl-filter" data-val="all">All</button>
+          <button class="${deadlineFilter === 'done' ? 'active' : ''}" data-act="dl-filter" data-val="done">Done (${doneCount})</button>
+        </div>
+        ${doneCount ? '<button class="ghost sm" data-act="clear-done-deadlines" style="font-size:11.5px;padding:4px 8px">Clear done</button>' : ''}
+      </div>
+      <div class="dl-list">${rowsHtml}</div>
+    `;
+  }
+
+  let draftDeadline = null;
+  function openDeadlineModal(id = null) {
+    const existing = id ? (S.deadlines || []).find(x => x.id === id) : null;
+    draftDeadline = existing ? structuredClone(existing) : {
+      id: 'dl-' + Date.now(),
+      title: '',
+      course: '',
+      kind: 'Assignment',
+      dueDate: addDays(todayKey, 3),
+      dueTime: '',
+      color: PALETTE_COLORS[(S.deadlines || []).length % PALETTE_COLORS.length],
+      done: false
+    };
+    const d = draftDeadline;
+    openModal(`
+      <div class="modal-head">
+        <h3>${existing ? 'Edit Deadline' : 'Add Deadline'}</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>Title</label>
+        <input type="text" id="dlTitle" value="${esc(d.title)}" placeholder="e.g., FYS Final Paper, Calc Midterm">
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field" style="flex:1;margin:0">
+          <label>Class / Tag (optional)</label>
+          <input type="text" id="dlCourse" value="${esc(d.course || '')}" placeholder="e.g., FYS, MATH 240">
+        </div>
+        <div class="field" style="flex:1;margin:0">
+          <label>Type</label>
+          <select id="dlKind">
+            ${['Assignment','Exam','Paper','Project','Quiz','Other'].map(k => `<option value="${k}" ${d.kind === k ? 'selected' : ''}>${k}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field" style="flex:1;margin:0">
+          <label>Due Date</label>
+          <input type="date" id="dlDate" value="${esc(d.dueDate || '')}" style="font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:7px 10px">
+        </div>
+        <div class="field" style="flex:1;margin:0">
+          <label>Due Time (optional)</label>
+          <input type="text" id="dlTime" value="${esc(d.dueTime || '')}" placeholder="e.g., 11:59 PM">
+        </div>
+      </div>
+      <div class="field">
+        <label>Color Accent</label>
+        <div class="swatch-row">
+          ${PALETTE_COLORS.map(c => `<button type="button" class="swatch ${d.color === c ? 'active' : ''}" style="background:${c}" data-act="dl-pick-color" data-val="${c}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="ghost" data-act="close-modal">Cancel</button>
+        <button class="primary" data-act="save-deadline">Save Deadline</button>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('dlTitle')?.focus(), 40);
+  }
+
+  // ========= 3. QUICK BRAIN DUMP / STICKY NOTES =========
+  const STICKY_TINTS = [
+    { id: 'blush', color: '#f3cad6', label: 'Blush' },
+    { id: 'butter', color: '#f2de9d', label: 'Butter' },
+    { id: 'mint', color: '#bfe4d1', label: 'Mint' },
+    { id: 'sky', color: '#c2daf6', label: 'Sky' },
+    { id: 'lavender', color: '#d9c8f4', label: 'Lavender' }
+  ];
+
+  function renderNotes() {
+    const el = document.getElementById('notesCard');
+    if (!el) return;
+    const notes = S.notes || { scratchpad: '', pins: [] };
+    const pinsHtml = notes.pins.length
+      ? `<div class="sticky-grid">${notes.pins.map(p => `
+          <div class="sticky-note" data-tint="${esc(p.tint || 'butter')}">
+            <div class="sticky-text">${esc(p.text)}</div>
+            <div class="sticky-foot">
+              <span>${p.ts ? new Date(p.ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</span>
+              <div class="row" style="gap:4px">
+                <button class="sm" style="padding:1px 6px;background:transparent;color:var(--mute)" data-act="edit-sticky" data-id="${esc(p.id)}" title="Edit note">✎</button>
+                <button class="sm" style="padding:1px 6px;background:transparent;color:var(--mute)" data-act="del-sticky" data-id="${esc(p.id)}" aria-label="Delete note">×</button>
+              </div>
+            </div>
+          </div>`).join('')}</div>`
+      : `<div class="mute" style="text-align:center;padding:10px 4px;font-size:12px">Type anything above, or pin sticky notes below — syncs across Mac & iPhone.</div>`;
+
+    el.innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">Brain Dump ${notes.pins.length ? `<span class="badge">${notes.pins.length}</span>` : ''}</h2>
+        <div class="row" style="gap:5px">
+          <span class="mute" id="scratchStatus" style="font-size:11.5px"></span>
+          <button class="ghost sm" data-act="pin-from-scratch">Pin Note</button>
+          <button class="primary sm" data-act="open-sticky-modal">+ Sticky</button>
+        </div>
+      </div>
+      <textarea id="scratchpadInput" class="scratch-box" placeholder="Quick scratchpad — random thoughts, links, reminders, lecture notes...">${esc(notes.scratchpad || '')}</textarea>
+      ${pinsHtml}
+    `;
+  }
+
+  let draftSticky = null;
+  function openStickyModal(id = null, initialText = '') {
+    const existing = id ? (S.notes.pins || []).find(p => p.id === id) : null;
+    draftSticky = existing ? structuredClone(existing) : {
+      id: 'st-' + Date.now(),
+      text: initialText,
+      tint: STICKY_TINTS[(S.notes.pins || []).length % STICKY_TINTS.length].id,
+      ts: Date.now()
+    };
+    openModal(`
+      <div class="modal-head">
+        <h3>${existing ? 'Edit Sticky Note' : 'New Sticky Note'}</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>Note</label>
+        <textarea id="stickyTextInput" rows="4" placeholder="Write a sticky note...">${esc(draftSticky.text || '')}</textarea>
+      </div>
+      <div class="field">
+        <label>Paper Tint</label>
+        <div class="swatch-row">
+          ${STICKY_TINTS.map(t => `<button type="button" class="swatch ${draftSticky.tint === t.id ? 'active' : ''}" style="background:${t.color}" title="${t.label}" data-act="sticky-pick-tint" data-val="${t.id}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        <button class="ghost" data-act="close-modal">Cancel</button>
+        <button class="primary" data-act="save-sticky">Save Note</button>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('stickyTextInput')?.focus(), 40);
+  }
+
   function renderAll() {
     renderHeader();
     renderGCal();
     renderCountdowns();
+    renderWeather();
+    renderDeadlines();
     renderWeek();
     renderHabits();
+    renderNotes();
   }
 
   // ========= MODALS =========
@@ -5518,6 +5976,160 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (act === 'open-class-editor') { openClassEditor(btn.dataset.cid || null); return; }
     if (act === 'open-drinks-modal') { openDrinksModal(null); return; }
 
+    // Weather Actions
+    if (act === 'toggle-wx-unit') {
+      S.weather.unit = S.weather.unit === 'C' ? 'F' : 'C';
+      saveState();
+      renderWeather();
+      return;
+    }
+    if (act === 'open-wx-modal') { openWeatherModal(); return; }
+    if (act === 'refresh-wx') { fetchWeather(true); return; }
+    if (act === 'search-wx-city') {
+      const q = (document.getElementById('wxCitySearch')?.value || '').trim();
+      const box = document.getElementById('wxSearchResults');
+      if (!q || !box) return showToast('Enter a city name');
+      box.innerHTML = '<div class="mute" style="font-size:12px">Searching...</div>';
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`);
+        const data = await res.json();
+        const list = (data && data.results) || [];
+        if (!list.length) { box.innerHTML = '<div class="mute" style="font-size:12px">No matching cities found.</div>'; return; }
+        box.innerHTML = list.map(r => {
+          const label = [r.name, r.admin1, r.country_code].filter(Boolean).join(', ');
+          return `<button type="button" class="ghost sm" style="justify-content:flex-start;text-align:left" data-act="pick-wx-city" data-lat="${r.latitude}" data-lon="${r.longitude}" data-name="${esc(label)}">${esc(label)}</button>`;
+        }).join('');
+      } catch (_) {
+        box.innerHTML = '<div class="mute" style="font-size:12px">Search failed — check connection.</div>';
+      }
+      return;
+    }
+    if (act === 'pick-wx-city') {
+      S.weather.city = btn.dataset.name || 'Custom City';
+      S.weather.lat = Number(btn.dataset.lat);
+      S.weather.lon = Number(btn.dataset.lon);
+      saveState();
+      closeModal();
+      fetchWeather(true);
+      showToast(`Weather set to ${S.weather.city}`);
+      return;
+    }
+    if (act === 'detect-wx-loc') {
+      if (!navigator.geolocation) return showToast('Geolocation not supported in this browser');
+      showToast('Detecting location...');
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lat = Math.round(pos.coords.latitude * 10000) / 10000;
+        const lon = Math.round(pos.coords.longitude * 10000) / 10000;
+        let city = 'Current Location';
+        try {
+          const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+          if (r.ok) {
+            const j = await r.json();
+            const nm = [j.city || j.locality, j.principalSubdivisionCode ? j.principalSubdivisionCode.split('-').pop() : j.principalSubdivision].filter(Boolean).join(', ');
+            if (nm) city = nm;
+          }
+        } catch (_) {}
+        S.weather.city = city;
+        S.weather.lat = lat;
+        S.weather.lon = lon;
+        saveState();
+        closeModal();
+        fetchWeather(true);
+        showToast(`Weather set to ${city}`);
+      }, () => showToast('Location permission denied — search a city instead'));
+      return;
+    }
+
+    // Deadlines Actions
+    if (act === 'open-deadline-modal') { openDeadlineModal(null); return; }
+    if (act === 'edit-deadline') { openDeadlineModal(btn.dataset.id); return; }
+    if (act === 'dl-filter') { deadlineFilter = btn.dataset.val || 'upcoming'; renderDeadlines(); return; }
+    if (act === 'dl-pick-color' && draftDeadline) {
+      draftDeadline.color = btn.dataset.val;
+      modalBox.querySelectorAll('[data-act="dl-pick-color"]').forEach(el => el.classList.toggle('active', el.dataset.val === draftDeadline.color));
+      return;
+    }
+    if (act === 'save-deadline' && draftDeadline) {
+      const title = (document.getElementById('dlTitle')?.value || '').trim();
+      if (!title) return showToast('Enter a title');
+      draftDeadline.title = title;
+      draftDeadline.course = (document.getElementById('dlCourse')?.value || '').trim();
+      draftDeadline.kind = document.getElementById('dlKind')?.value || 'Assignment';
+      draftDeadline.dueDate = (document.getElementById('dlDate')?.value || '').trim();
+      draftDeadline.dueTime = (document.getElementById('dlTime')?.value || '').trim();
+      if (!Array.isArray(S.deadlines)) S.deadlines = [];
+      const idx = S.deadlines.findIndex(x => x.id === draftDeadline.id);
+      if (idx >= 0) S.deadlines[idx] = draftDeadline;
+      else S.deadlines.push(draftDeadline);
+      saveState();
+      closeModal();
+      renderDeadlines();
+      showToast('Deadline saved');
+      return;
+    }
+    if (act === 'toggle-deadline') {
+      const item = (S.deadlines || []).find(x => x.id === btn.dataset.id);
+      if (item) { item.done = !item.done; saveState(); renderDeadlines(); }
+      return;
+    }
+    if (act === 'del-deadline') {
+      S.deadlines = (S.deadlines || []).filter(x => x.id !== btn.dataset.id);
+      saveState();
+      renderDeadlines();
+      return;
+    }
+    if (act === 'clear-done-deadlines') {
+      S.deadlines = (S.deadlines || []).filter(x => !x.done);
+      saveState();
+      renderDeadlines();
+      showToast('Cleared completed deadlines');
+      return;
+    }
+
+    // Brain Dump / Sticky Notes Actions
+    if (act === 'pin-from-scratch') {
+      const txt = (document.getElementById('scratchpadInput')?.value || S.notes.scratchpad || '').trim();
+      if (!txt) { openStickyModal(null); return; }
+      S.notes.pins.unshift({
+        id: 'st-' + Date.now(),
+        text: txt,
+        tint: STICKY_TINTS[S.notes.pins.length % STICKY_TINTS.length].id,
+        ts: Date.now()
+      });
+      S.notes.scratchpad = '';
+      saveState();
+      renderNotes();
+      showToast('Pinned to sticky notes');
+      return;
+    }
+    if (act === 'open-sticky-modal') { openStickyModal(null); return; }
+    if (act === 'edit-sticky') { openStickyModal(btn.dataset.id); return; }
+    if (act === 'sticky-pick-tint' && draftSticky) {
+      draftSticky.tint = btn.dataset.val;
+      modalBox.querySelectorAll('[data-act="sticky-pick-tint"]').forEach(el => el.classList.toggle('active', el.dataset.val === draftSticky.tint));
+      return;
+    }
+    if (act === 'save-sticky' && draftSticky) {
+      const txt = (document.getElementById('stickyTextInput')?.value || '').trim();
+      if (!txt) return showToast('Write a note first');
+      draftSticky.text = txt;
+      draftSticky.ts = Date.now();
+      const idx = S.notes.pins.findIndex(x => x.id === draftSticky.id);
+      if (idx >= 0) S.notes.pins[idx] = draftSticky;
+      else S.notes.pins.unshift(draftSticky);
+      saveState();
+      closeModal();
+      renderNotes();
+      showToast('Sticky note saved');
+      return;
+    }
+    if (act === 'del-sticky') {
+      S.notes.pins = (S.notes.pins || []).filter(x => x.id !== btn.dataset.id);
+      saveState();
+      renderNotes();
+      return;
+    }
+
     // Week & Day Zoom Navigation
     if (act === 'select-day') {
       if (e.target.closest('a')) return;
@@ -6444,6 +7056,17 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
   // Input & Change listeners
   document.addEventListener('input', e => {
     const t = e.target;
+    if (t.id === 'scratchpadInput') {
+      S.notes.scratchpad = t.value;
+      const st = document.getElementById('scratchStatus');
+      if (st) st.textContent = 'Saving...';
+      clearTimeout(scratchSaveTimer);
+      scratchSaveTimer = setTimeout(() => {
+        saveState();
+        const st2 = document.getElementById('scratchStatus');
+        if (st2) st2.textContent = 'Saved';
+      }, 450);
+    }
     if (t.id === 'waterSlider') {
       customPourMl = Number(t.value);
       const btn = document.getElementById('customPourBtn');
@@ -6875,6 +7498,9 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (e.key === 'Enter' && e.target && e.target.id === 'newTaskInput') {
       document.querySelector('[data-act="add-task"]')?.click();
     }
+    if (e.key === 'Enter' && e.target && e.target.id === 'wxCitySearch') {
+      document.querySelector('[data-act="search-wx-city"]')?.click();
+    }
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.dataset && e.target.dataset.act === 'open-gcal-event') {
       e.preventDefault();
       openEventDetailModal(e.target.dataset.evId);
@@ -6918,8 +7544,9 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
   }, 1000);
 
-  // Auto-pull cloud sync, Google Tasks & Google Calendar on load / tab focus if configured
+  // Auto-pull cloud sync, Weather, Google Tasks & Google Calendar on load / tab focus if configured
   window.addEventListener('focus', () => {
+    fetchWeather(false);
     if (S.sync.mode !== 'local') cloudPull(true);
     if (isGTasksConnected()) gtasksSyncAll(true);
     if (isGCalApiConnected()) gcalApiSync(true);
@@ -6939,6 +7566,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
 
   // Init
   renderAll();
+  fetchWeather(false);
   handleFitbitCallback();
   if (S.sync.mode !== 'local') cloudPull(true);
   if (isGTasksConnected()) gtasksSyncAll(true);
