@@ -2503,8 +2503,8 @@ textarea { resize: vertical; width: 100%; }
     return Math.max(0, Math.floor((Date.now() - S.runningTimer.startedAt) / 1000));
   }
 
-  function saveState(triggerCloud = true) {
-    S.updatedAt = Date.now();
+  function saveState(triggerCloud = true, bumpTimestamp = triggerCloud) {
+    if (bumpTimestamp) S.updatedAt = Date.now();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
     } catch (e) {
@@ -2512,14 +2512,15 @@ textarea { resize: vertical; width: 100%; }
     }
     if (triggerCloud && S.sync.mode !== 'local') {
       clearTimeout(syncDebounceTimer);
-      syncDebounceTimer = setTimeout(() => cloudPush(true), 1500);
+      syncDebounceTimer = setTimeout(() => cloudPush(true), 1200);
     }
   }
 
-  // Smart timestamp-based merge for iCloud Drive / Cloud Sync
+  // Smart per-section timestamp merge for iCloud Drive / Cloud Sync
   function mergeStates(local, remote) {
-    if (!remote || remote.version !== 2) return local;
-    const base = (remote.updatedAt || 0) > (local.updatedAt || 0) ? structuredClone(remote) : structuredClone(local);
+    if (!remote || remote.version !== 2) return normalizeState(local);
+    const lTs = local.updatedAt || 0, rTs = remote.updatedAt || 0;
+    const base = rTs >= lTs ? structuredClone(remote) : structuredClone(local);
     const allDays = new Set([...Object.keys(local.days || {}), ...Object.keys(remote.days || {})]);
     base.days = {};
     for (const k of allDays) {
@@ -2529,7 +2530,26 @@ textarea { resize: vertical; width: 100%; }
       if (!rd) { base.days[k] = structuredClone(ld); continue; }
       base.days[k] = (rd.updatedAt || 0) >= (ld.updatedAt || 0) ? structuredClone(rd) : structuredClone(ld);
     }
-    base.updatedAt = Date.now();
+    // Per-section timestamp merge so a minor touch on one device never wipes newer Tasks/Deadlines/Notes from another
+    const pickSection = (key, tsKey) => {
+      const lt = local[tsKey] || (local[key] ? lTs : 0);
+      const rt = remote[tsKey] || (remote[key] ? rTs : 0);
+      if (remote[key] !== undefined && rt >= lt) {
+        base[key] = structuredClone(remote[key]);
+        base[tsKey] = rt;
+      } else if (local[key] !== undefined) {
+        base[key] = structuredClone(local[key]);
+        base[tsKey] = lt;
+      }
+    };
+    pickSection('tasks', 'tasksUpdatedAt');
+    pickSection('deadlines', 'deadlinesUpdatedAt');
+    pickSection('notes', 'notesUpdatedAt');
+    const lMir = local.gtasksMirror && local.gtasksMirror.syncedAt ? local.gtasksMirror : null;
+    const rMir = remote.gtasksMirror && remote.gtasksMirror.syncedAt ? remote.gtasksMirror : null;
+    if (rMir && (!lMir || rMir.syncedAt >= lMir.syncedAt)) base.gtasksMirror = structuredClone(rMir);
+    else if (lMir) base.gtasksMirror = structuredClone(lMir);
+    base.updatedAt = Math.max(lTs, rTs);
     return normalizeState(base);
   }
 
@@ -2883,17 +2903,56 @@ textarea { resize: vertical; width: 100%; }
   const GCAL_LINKED_KEY = 'mcc.gcal.linked.v1';
 
   function loadGTasksCache() {
+    let best = { lists: [], items: [], savedAt: 0, loading: false, error: '' };
     try {
       const c = JSON.parse(localStorage.getItem(GTASKS_CACHE_KEY) || 'null');
-      if (c && Array.isArray(c.items)) return { lists: Array.isArray(c.lists) ? c.lists : [], items: c.items, loading: false, error: '' };
+      if (c && Array.isArray(c.items)) {
+        best = { lists: Array.isArray(c.lists) ? c.lists : [], items: c.items, savedAt: c.savedAt || 0, loading: false, error: '' };
+      }
     } catch (_) {}
-    return { lists: [], items: [], loading: false, error: '' };
+    if (S.gtasksMirror && Array.isArray(S.gtasksMirror.items) && (S.gtasksMirror.syncedAt || 0) >= best.savedAt) {
+      best = {
+        lists: Array.isArray(S.gtasksMirror.lists) ? S.gtasksMirror.lists : best.lists,
+        items: structuredClone(S.gtasksMirror.items),
+        savedAt: S.gtasksMirror.syncedAt || 0,
+        loading: false,
+        error: ''
+      };
+    }
+    return best;
   }
-  function saveGTasksCache() {
+  function saveGTasksCache(mirrorToCloud = false) {
+    const now = Date.now();
+    gtasksState.savedAt = now;
     try {
-      localStorage.setItem(GTASKS_CACHE_KEY, JSON.stringify({ lists: gtasksState.lists, items: gtasksState.items, savedAt: Date.now() }));
+      localStorage.setItem(GTASKS_CACHE_KEY, JSON.stringify({ lists: gtasksState.lists, items: gtasksState.items, savedAt: now }));
     } catch (_) {}
+    if (mirrorToCloud) {
+      S.gtasksMirror = {
+        lists: structuredClone(gtasksState.lists),
+        items: structuredClone(gtasksState.items),
+        listId: S.gcal.tasksListId || '@default',
+        syncedAt: now
+      };
+      saveState(true, true);
+    }
   }
+  function applyGTasksMirrorFromState() {
+    const mir = S.gtasksMirror;
+    if (!mir || !Array.isArray(mir.items)) return false;
+    if ((mir.syncedAt || 0) > (gtasksState.savedAt || 0)) {
+      gtasksState.items = structuredClone(mir.items);
+      if (Array.isArray(mir.lists) && mir.lists.length) gtasksState.lists = structuredClone(mir.lists);
+      if (mir.listId && !S.gcal.tasksListId) S.gcal.tasksListId = mir.listId;
+      gtasksState.savedAt = mir.syncedAt;
+      try {
+        localStorage.setItem(GTASKS_CACHE_KEY, JSON.stringify({ lists: gtasksState.lists, items: gtasksState.items, savedAt: mir.syncedAt }));
+      } catch (_) {}
+      return true;
+    }
+    return false;
+  }
+  const isMobileTouch = () => (typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '')));
   function loadGCalCache() {
     try {
       const c = JSON.parse(localStorage.getItem(GCAL_CACHE_KEY) || 'null');
@@ -2969,17 +3028,18 @@ textarea { resize: vertical; width: 100%; }
   function requestGTasksToken(promptMode = '', quiet = false) {
     const cid = (S.gcal.tasksClientId || '').trim();
     if (!cid || !window.google || !google.accounts || !google.accounts.oauth2) return Promise.resolve(null);
-    if (gtasksRefreshPromise) return gtasksRefreshPromise;
+    // Never let a quiet background attempt block an explicit user tap (critical for iOS Safari popup gesture!)
+    if (quiet && gtasksRefreshPromise) return gtasksRefreshPromise;
     const hintEmail = (S.gcal.tasksAccount || S.gcal.accountEmail || 'orlqcx@gmail.com').trim();
-    gtasksRefreshPromise = new Promise(resolve => {
+    const p = new Promise(resolve => {
       let settled = false;
       const done = val => {
         if (settled) return;
         settled = true;
-        gtasksRefreshPromise = null;
+        if (gtasksRefreshPromise === p) gtasksRefreshPromise = null;
         resolve(val);
       };
-      const timer = setTimeout(() => done(null), quiet ? 7000 : 60000);
+      const timer = setTimeout(() => done(null), quiet ? 6000 : 60000);
       try {
         gtasksTokenClient = google.accounts.oauth2.initTokenClient({
           client_id: cid,
@@ -3000,8 +3060,11 @@ textarea { resize: vertical; width: 100%; }
               done(null);
             }
           },
-          error_callback: () => {
+          error_callback: err => {
             clearTimeout(timer);
+            if (!quiet && err && err.type === 'popup_failed_to_open') {
+              showToast('Popup blocked — allow popups in Safari Settings or open in Safari');
+            }
             done(null);
           }
         });
@@ -3011,7 +3074,8 @@ textarea { resize: vertical; width: 100%; }
         done(null);
       }
     });
-    return gtasksRefreshPromise;
+    if (quiet) gtasksRefreshPromise = p;
+    return p;
   }
 
   async function connectGTasks(forceConsent = false) {
@@ -3038,6 +3102,7 @@ textarea { resize: vertical; width: 100%; }
   }
 
   async function trySilentGTasksRefresh() {
+    if (isMobileTouch()) return false; // iOS/mobile browsers block non-user-tap popups
     if (isGTasksConnected() && (hasGCalScope() || localStorage.getItem(GCAL_LINKED_KEY) !== '1')) return true;
     if (!S.gcal.tasksClientId) return false;
     if (localStorage.getItem(GTASKS_LINKED_KEY) !== '1' && localStorage.getItem(GCAL_LINKED_KEY) !== '1') return false;
@@ -3054,11 +3119,12 @@ textarea { resize: vertical; width: 100%; }
 
   async function gcalApiFetch(path, allowRetry = true) {
     let tok = getGTasksToken();
-    if ((!tok || !hasGCalScope()) && allowRetry && S.gcal.tasksClientId && localStorage.getItem(GCAL_LINKED_KEY) === '1') {
+    if ((!tok || !hasGCalScope()) && allowRetry && !isMobileTouch() && S.gcal.tasksClientId && localStorage.getItem(GCAL_LINKED_KEY) === '1') {
       tok = await requestGTasksToken('', true);
     }
     if (!tok || !hasGCalScope()) throw new Error('NEED_CAL_CONSENT');
     const res = await fetch('https://www.googleapis.com/calendar/v3' + path, {
+      cache: 'no-store',
       headers: { 'Authorization': 'Bearer ' + tok }
     });
     if (res.status === 401) {
@@ -3628,11 +3694,12 @@ textarea { resize: vertical; width: 100%; }
 
   async function gtasksFetch(path, opts = {}, allowRetry = true) {
     let tok = getGTasksToken();
-    if (!tok && allowRetry && S.gcal.tasksClientId) {
+    if (!tok && allowRetry && !isMobileTouch() && S.gcal.tasksClientId) {
       tok = await requestGTasksToken('', true);
     }
     if (!tok) throw new Error('AUTH_EXPIRED');
     const res = await fetch('https://tasks.googleapis.com/tasks/v1' + path, {
+      cache: 'no-store',
       ...opts,
       headers: {
         'Authorization': 'Bearer ' + tok,
@@ -3642,7 +3709,7 @@ textarea { resize: vertical; width: 100%; }
     });
     if (res.status === 401) {
       clearGTasksToken(false);
-      if (allowRetry) {
+      if (allowRetry && !isMobileTouch()) {
         const refreshed = await requestGTasksToken('', true);
         if (refreshed) return gtasksFetch(path, opts, false);
       }
@@ -3683,7 +3750,7 @@ textarea { resize: vertical; width: 100%; }
           notes: it.notes || ''
         }));
       gtasksState.error = '';
-      saveGTasksCache();
+      saveGTasksCache(true);
       if (!silent) showToast(`Synced ${gtasksState.items.length} Google Tasks`);
     } catch (err) {
       if (err.message === 'AUTH_EXPIRED') {
@@ -3712,7 +3779,7 @@ textarea { resize: vertical; width: 100%; }
         const idx = gtasksState.items.findIndex(x => x.id === tempId);
         if (idx >= 0) gtasksState.items[idx].id = created.id;
       }
-      saveGTasksCache();
+      saveGTasksCache(true);
       renderGCal();
     } catch (err) {
       gtasksState.items = gtasksState.items.filter(x => x.id !== tempId);
@@ -3733,7 +3800,7 @@ textarea { resize: vertical; width: 100%; }
         method: 'PATCH',
         body: JSON.stringify(item.done ? { status: 'completed' } : { status: 'needsAction', completed: null })
       });
-      saveGTasksCache();
+      saveGTasksCache(true);
     } catch (err) {
       item.done = prev;
       renderGCal();
@@ -3748,7 +3815,7 @@ textarea { resize: vertical; width: 100%; }
     try {
       const listId = encodeURIComponent(S.gcal.tasksListId || '@default');
       await gtasksFetch(`/lists/${listId}/tasks/${encodeURIComponent(taskId)}`, { method: 'DELETE' });
-      saveGTasksCache();
+      saveGTasksCache(true);
     } catch (err) {
       gtasksState.items = prev;
       renderGCal();
@@ -3763,7 +3830,7 @@ textarea { resize: vertical; width: 100%; }
     try {
       const listId = encodeURIComponent(S.gcal.tasksListId || '@default');
       await gtasksFetch(`/lists/${listId}/clear`, { method: 'POST' });
-      saveGTasksCache();
+      saveGTasksCache(true);
       showToast('Cleared completed Google Tasks');
     } catch (err) {
       gtasksState.items = prev;
@@ -3948,7 +4015,7 @@ textarea { resize: vertical; width: 100%; }
           <div class="tasks-head">
             <h3>Tasks ${openTasks.length ? `<span class="badge">${openTasks.length}</span>` : ''}</h3>
             <div class="row" style="gap:4px">
-              ${gConnected ? `<button class="ghost sm" data-act="refresh-gtasks" style="padding:3px 6px;font-size:11.5px" title="Refresh from Google Tasks">${gtasksState.loading ? '…' : '↻'}</button>` : ''}
+              <button class="ghost sm" data-act="refresh-gtasks" style="padding:3px 6px;font-size:11.5px" title="Refresh tasks">${gtasksState.loading ? '…' : '↻'}</button>
               <a href="${esc(gtasksUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none" title="Open Google Tasks">
                 <button class="ghost sm" type="button" style="padding:3px 7px;font-size:11.5px">↗</button>
               </a>
@@ -5729,7 +5796,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
           throw new Error(`HTTP ${res.status}${errTxt ? ' — ' + errTxt.slice(0, 90) : ''}`);
         }
         S.sync.lastSyncedAt = Date.now();
-        saveState(false);
+        saveState(false, false);
         renderHeader();
         if (!silent) setSyncStatus('✅ Synced to cloud! ☁️');
         return true;
@@ -5750,7 +5817,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
         const data = await res.json();
         if (data.id) S.sync.gistId = data.id;
         S.sync.lastSyncedAt = Date.now();
-        saveState(false);
+        saveState(false, false);
         renderHeader();
         if (!silent) setSyncStatus('✅ Synced to private Gist! ☁️');
         return true;
@@ -5777,7 +5844,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
         const base = cleanSupabaseUrl(S.sync.supabaseUrl);
         const id = encodeURIComponent(S.sync.syncId || 'my-daily-nest');
         const hdrs = sbHeaders(S.sync.supabaseKey);
-        const res = await fetch(`${base}/rest/v1/daily_nest_sync?id=eq.${id}&select=payload`, { headers: hdrs });
+        const res = await fetch(`${base}/rest/v1/daily_nest_sync?id=eq.${id}&select=payload`, { cache: 'no-store', headers: hdrs });
         if (!res.ok) {
           const errTxt = await res.text().catch(() => '');
           throw new Error(`HTTP ${res.status}${errTxt ? ' — ' + errTxt.slice(0, 90) : ''}`);
@@ -5785,7 +5852,10 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
         const rows = await res.json();
         if (rows && rows[0] && rows[0].payload) remote = rows[0].payload;
 
-        if (remote) S = mergeStates(S, remote);
+        if (remote) {
+          S = mergeStates(S, remote);
+          applyGTasksMirrorFromState();
+        }
 
         // Also pull optional Fitbit/Apple Health step & health metrics pushed via iPhone Shortcuts
         try {
@@ -5827,13 +5897,17 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
           return false;
         }
         const res = await fetch(`https://api.github.com/gists/${S.sync.gistId}`, {
+          cache: 'no-store',
           headers: { 'Authorization': 'Bearer ' + S.sync.gistToken }
         });
         if (!res.ok) throw new Error('Gist pull failed (HTTP ' + res.status + ')');
         const data = await res.json();
         const raw = data.files && data.files['daily_nest.json'] && data.files['daily_nest.json'].content;
         if (raw) remote = JSON.parse(raw);
-        if (remote) S = mergeStates(S, remote);
+        if (remote) {
+          S = mergeStates(S, remote);
+          applyGTasksMirrorFromState();
+        }
       } else {
         if (!silent) setSyncStatus('Enter your cloud sync settings first.', true);
         return false;
@@ -5841,7 +5915,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
 
       if (remote || mergedStepsCount > 0) {
         S.sync.lastSyncedAt = Date.now();
-        saveState(false);
+        saveState(false, false);
         renderAll();
         if (!silent) setSyncStatus(mergedStepsCount ? `✅ Synced cloud & ${mergedStepsCount} day(s) of steps! ✨` : '✅ Pulled & merged cloud data! ✨');
         return true;
@@ -6061,6 +6135,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       const idx = S.deadlines.findIndex(x => x.id === draftDeadline.id);
       if (idx >= 0) S.deadlines[idx] = draftDeadline;
       else S.deadlines.push(draftDeadline);
+      S.deadlinesUpdatedAt = Date.now();
       saveState();
       closeModal();
       renderDeadlines();
@@ -6069,17 +6144,19 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
     if (act === 'toggle-deadline') {
       const item = (S.deadlines || []).find(x => x.id === btn.dataset.id);
-      if (item) { item.done = !item.done; saveState(); renderDeadlines(); }
+      if (item) { item.done = !item.done; S.deadlinesUpdatedAt = Date.now(); saveState(); renderDeadlines(); }
       return;
     }
     if (act === 'del-deadline') {
       S.deadlines = (S.deadlines || []).filter(x => x.id !== btn.dataset.id);
+      S.deadlinesUpdatedAt = Date.now();
       saveState();
       renderDeadlines();
       return;
     }
     if (act === 'clear-done-deadlines') {
       S.deadlines = (S.deadlines || []).filter(x => !x.done);
+      S.deadlinesUpdatedAt = Date.now();
       saveState();
       renderDeadlines();
       showToast('Cleared completed deadlines');
@@ -6097,6 +6174,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
         ts: Date.now()
       });
       S.notes.scratchpad = '';
+      S.notesUpdatedAt = Date.now();
       saveState();
       renderNotes();
       showToast('Pinned to sticky notes');
@@ -6117,6 +6195,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       const idx = S.notes.pins.findIndex(x => x.id === draftSticky.id);
       if (idx >= 0) S.notes.pins[idx] = draftSticky;
       else S.notes.pins.unshift(draftSticky);
+      S.notesUpdatedAt = Date.now();
       saveState();
       closeModal();
       renderNotes();
@@ -6125,6 +6204,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
     if (act === 'del-sticky') {
       S.notes.pins = (S.notes.pins || []).filter(x => x.id !== btn.dataset.id);
+      S.notesUpdatedAt = Date.now();
       saveState();
       renderNotes();
       return;
@@ -6282,7 +6362,14 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
     if (act === 'refresh-gtasks') {
-      gtasksSyncAll(false);
+      if (isGTasksConnected()) {
+        gtasksSyncAll(false);
+      } else if (S.sync.mode !== 'local') {
+        const ok = await cloudPull(true);
+        showToast(ok ? 'Refreshed tasks from cloud' : 'Tap Reconnect to sync directly with Google');
+      } else if (S.gcal.tasksClientId) {
+        connectGTasks(false);
+      }
       return;
     }
     if (act === 'add-task') {
@@ -6297,6 +6384,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       }
       if (!Array.isArray(S.tasks)) S.tasks = [];
       S.tasks.unshift({ id: 'tk-' + Date.now(), text: txt, done: false, createdAt: Date.now() });
+      S.tasksUpdatedAt = Date.now();
       saveState();
       renderGCal();
       setTimeout(() => document.getElementById('newTaskInput')?.focus(), 20);
@@ -6306,12 +6394,13 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       if (isGTasksConnected() || hasCachedGTasks()) { gtasksToggle(btn.dataset.id); return; }
       if (!Array.isArray(S.tasks)) S.tasks = [];
       const tk = S.tasks.find(t => t.id === btn.dataset.id);
-      if (tk) { tk.done = !tk.done; saveState(); renderGCal(); }
+      if (tk) { tk.done = !tk.done; S.tasksUpdatedAt = Date.now(); saveState(); renderGCal(); }
       return;
     }
     if (act === 'del-task') {
       if (isGTasksConnected() || hasCachedGTasks()) { gtasksDelete(btn.dataset.id); return; }
       S.tasks = (S.tasks || []).filter(t => t.id !== btn.dataset.id);
+      S.tasksUpdatedAt = Date.now();
       saveState();
       renderGCal();
       return;
@@ -6319,6 +6408,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (act === 'clear-done-tasks') {
       if (isGTasksConnected() || hasCachedGTasks()) { gtasksClearDone(); return; }
       S.tasks = (S.tasks || []).filter(t => !t.done);
+      S.tasksUpdatedAt = Date.now();
       saveState();
       renderGCal();
       return;
@@ -7058,6 +7148,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     const t = e.target;
     if (t.id === 'scratchpadInput') {
       S.notes.scratchpad = t.value;
+      S.notesUpdatedAt = Date.now();
       const st = document.getElementById('scratchStatus');
       if (st) st.textContent = 'Saving...';
       clearTimeout(scratchSaveTimer);
@@ -7544,13 +7635,22 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
   }, 1000);
 
-  // Auto-pull cloud sync, Weather, Google Tasks & Google Calendar on load / tab focus if configured
-  window.addEventListener('focus', () => {
+  // Auto-pull cloud sync, Weather, Google Tasks & Google Calendar on load / tab focus / iOS resume
+  let lastResumeSyncAt = 0;
+  function syncOnResume() {
+    const now = Date.now();
+    if (now - lastResumeSyncAt < 3000) return;
+    lastResumeSyncAt = now;
     fetchWeather(false);
     if (S.sync.mode !== 'local') cloudPull(true);
     if (isGTasksConnected()) gtasksSyncAll(true);
     if (isGCalApiConnected()) gcalApiSync(true);
-    else if (S.gcal.tasksClientId) trySilentGTasksRefresh();
+    else if (S.gcal.tasksClientId && !isMobileTouch()) trySilentGTasksRefresh();
+  }
+  window.addEventListener('focus', syncOnResume);
+  window.addEventListener('pageshow', syncOnResume);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncOnResume();
   });
 
   // Register Service Worker if hosted over HTTP(S) and auto-refresh on updates
