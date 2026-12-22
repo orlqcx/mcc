@@ -1748,30 +1748,116 @@ textarea { resize: vertical; width: 100%; }
 :root[data-theme="dark"] .dl-due-pill.soon { background: #44371d; border-color: #66522b; color: #ffd98a; }
 :root[data-theme="dark"] .dl-due-pill.calm { color: var(--accent); }
 
-/* Quick Brain Dump / Sticky Notes */
-.scratch-box {
-  width: 100%; min-height: 96px; max-height: 220px; border-radius: 14px;
-  background: var(--bg); border: 2px solid var(--line); padding: 10px 12px;
-  font-size: 13.5px; line-height: 1.5; resize: vertical;
+/* Open Apple Notes + Notion-style Brain Dump */
+.bd-quick-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.bd-quick-row input { flex: 1; }
+.bd-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex-wrap: wrap; margin-bottom: 10px;
 }
-.sticky-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; max-height: 270px; overflow-y: auto; }
-@media (max-width: 520px) { .sticky-grid { grid-template-columns: 1fr; } }
-.sticky-note {
-  position: relative; border-radius: 14px; padding: 10px 11px 8px; border: 1.5px solid var(--line);
-  background: var(--bg-soft); display: flex; flex-direction: column; gap: 6px; min-height: 68px;
+.bd-search { flex: 1; min-width: 160px; padding: 6px 11px !important; font-size: 13px !important; }
+.bd-tag-bar { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.bd-tag-pill {
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--bg); border: 1.5px solid var(--line); color: var(--mute);
 }
-.sticky-note[data-tint="blush"] { background: #fdebf0; border-color: #f3cad6; }
-.sticky-note[data-tint="butter"] { background: #fef6dc; border-color: #f2de9d; }
-.sticky-note[data-tint="mint"] { background: #e8f7ef; border-color: #bfe4d1; }
-.sticky-note[data-tint="sky"] { background: #e8f2fd; border-color: #c2daf6; }
-.sticky-note[data-tint="lavender"] { background: #f1eafc; border-color: #d9c8f4; }
-:root[data-theme="dark"] .sticky-note[data-tint="blush"] { background: #3b2630; border-color: #543544; }
-:root[data-theme="dark"] .sticky-note[data-tint="butter"] { background: #38311f; border-color: #52472b; }
-:root[data-theme="dark"] .sticky-note[data-tint="mint"] { background: #21342c; border-color: #325043; }
-:root[data-theme="dark"] .sticky-note[data-tint="sky"] { background: #212e40; border-color: #324661; }
-:root[data-theme="dark"] .sticky-note[data-tint="lavender"] { background: #2e2640; border-color: #463a61; }
-.sticky-text { font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; flex: 1; }
-.sticky-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--mute); }
+.bd-tag-pill:hover { border-color: var(--accent); color: var(--ink); }
+.bd-tag-pill.active { background: var(--accent); border-color: var(--accent-deep); color: #fff; }
+.bd-workspace {
+  display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start;
+}
+.bd-sidebar {
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px;
+  padding: 8px; max-height: 540px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+}
+.bd-tree-row {
+  display: flex; align-items: center; gap: 5px; padding: 7px 8px; border-radius: 11px;
+  cursor: pointer; border: 1.5px solid transparent; transition: background 0.12s ease, border-color 0.12s ease;
+  min-width: 0;
+}
+.bd-tree-row:hover { background: var(--card); border-color: var(--line); }
+.bd-tree-row.active { background: var(--accent-soft); border-color: var(--accent); }
+.bd-twisty {
+  width: 20px; height: 20px; padding: 0; border-radius: 6px; background: transparent;
+  border: 0; color: var(--mute); font-size: 11px; flex-shrink: 0;
+}
+.bd-twisty:hover { background: var(--bg-soft); color: var(--ink); }
+.bd-twisty-spacer { width: 20px; flex-shrink: 0; }
+.bd-tree-main { flex: 1; min-width: 0; }
+.bd-tree-title {
+  font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 5px;
+}
+.bd-tree-sub { font-size: 11px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.bd-tree-count { font-size: 10.5px; font-weight: 800; color: var(--mute); padding: 1px 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); flex-shrink: 0; }
+.bd-tint-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.12); }
+
+.bd-editor {
+  background: var(--card-elev); border: 1.5px solid var(--line); border-radius: 18px;
+  padding: 16px 18px; min-height: 360px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.bd-editor[data-tint="blush"] { background: #fff5f8; border-color: #f3cad6; }
+.bd-editor[data-tint="butter"] { background: #fffbef; border-color: #f2de9d; }
+.bd-editor[data-tint="mint"] { background: #f3fbf7; border-color: #bfe4d1; }
+.bd-editor[data-tint="sky"] { background: #f3f8fe; border-color: #c2daf6; }
+.bd-editor[data-tint="lavender"] { background: #f9f5fe; border-color: #d9c8f4; }
+:root[data-theme="dark"] .bd-editor[data-tint="blush"] { background: #33222b; border-color: #543544; }
+:root[data-theme="dark"] .bd-editor[data-tint="butter"] { background: #312b1d; border-color: #52472b; }
+:root[data-theme="dark"] .bd-editor[data-tint="mint"] { background: #1e2e27; border-color: #325043; }
+:root[data-theme="dark"] .bd-editor[data-tint="sky"] { background: #1e2938; border-color: #324661; }
+:root[data-theme="dark"] .bd-editor[data-tint="lavender"] { background: #282138; border-color: #463a61; }
+
+.bd-crumbs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 12px; color: var(--mute); }
+.bd-crumb-btn { padding: 2px 6px; font-size: 12px; font-weight: 700; background: transparent; color: var(--mute); border-radius: 7px; }
+.bd-crumb-btn:hover { background: var(--bg-soft); color: var(--ink); }
+.bd-title-input {
+  width: 100%; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  padding: 2px 0 !important; font-size: 22px !important; font-weight: 900; letter-spacing: -0.02em; color: var(--ink);
+}
+.bd-meta-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1.5px dashed var(--line); }
+.bd-page-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.bd-tag-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-deep); font-size: 11.5px; font-weight: 800;
+}
+:root[data-theme="dark"] .bd-tag-chip { color: var(--accent); }
+.bd-tag-chip button { padding: 0 2px; background: transparent; color: inherit; font-size: 12px; border: 0; }
+.bd-tag-add-input { width: 92px; padding: 3px 8px !important; font-size: 12px !important; border-radius: 999px !important; }
+.bd-body-input {
+  width: 100%; min-height: 150px; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  padding: 0 !important; font-size: 14px; line-height: 1.6; resize: vertical; color: var(--ink);
+}
+.bd-section { padding-top: 10px; border-top: 1.5px dashed var(--line); display: flex; flex-direction: column; gap: 7px; }
+.bd-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bd-section-lbl { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mute); }
+.bd-subpage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 7px; }
+.bd-subpage-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 11px; border-radius: 13px; background: var(--card); border: 1.5px solid var(--line);
+  text-align: left; color: var(--ink); width: 100%;
+}
+.bd-subpage-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+.bd-chk-row { display: flex; align-items: center; gap: 8px; }
+.bd-chk-row input[type="text"] { flex: 1; padding: 5px 9px; font-size: 13px; background: var(--card); }
+.bd-chk-row.done input[type="text"] { text-decoration: line-through; opacity: 0.6; }
+.bd-toggle-block {
+  border: 1.5px solid var(--line); border-radius: 13px; background: var(--card); overflow: hidden;
+}
+.bd-toggle-head { display: flex; align-items: center; gap: 6px; padding: 6px 9px; background: var(--bg); }
+.bd-toggle-head input { flex: 1; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-weight: 800; font-size: 13px !important; }
+.bd-toggle-body { padding: 8px 11px; border-top: 1px solid var(--line); }
+.bd-toggle-body textarea { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; font-size: 13px; min-height: 54px; }
+.bd-editor-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding-top: 10px; border-top: 1.5px dashed var(--line); margin-top: auto;
+}
+.bd-mobile-back { display: none; }
+@media (max-width: 780px) {
+  .bd-workspace { grid-template-columns: 1fr; }
+  .bd-workspace.mobile-editing .bd-sidebar { display: none; }
+  .bd-workspace:not(.mobile-editing) .bd-editor { display: none; }
+  .bd-mobile-back { display: inline-flex; }
+}
 </style>
 </head>
 <body>
@@ -1817,11 +1903,11 @@ textarea { resize: vertical; width: 100%; }
   <!-- Weekly Overview + Zoom-in Strip -->
   <section class="card" id="weekCard"></section>
 
-  <!-- Daily Focus Habits + Quick Brain Dump / Sticky Notes -->
-  <div class="grid-2">
-    <section class="card" id="habitsCard"></section>
-    <section class="card" id="notesCard"></section>
-  </div>
+  <!-- Daily Focus Habits -->
+  <section class="card" id="habitsCard"></section>
+
+  <!-- Open Brain Dump (Apple Notes + Notion-style Nested Pages) -->
+  <section class="card" id="notesCard"></section>
 </div>
 
 <!-- Universal Modal Container -->
@@ -2361,10 +2447,62 @@ textarea { resize: vertical; width: 100%; }
       if (s.weather.unit !== 'C') s.weather.unit = 'F';
     }
     if (!s.notes || typeof s.notes !== 'object') {
-      s.notes = { scratchpad: '', pins: [] };
+      s.notes = { pages: [], migratedV2: true };
     } else {
-      if (typeof s.notes.scratchpad !== 'string') s.notes.scratchpad = '';
-      if (!Array.isArray(s.notes.pins)) s.notes.pins = [];
+      if (!Array.isArray(s.notes.pages)) s.notes.pages = [];
+      if (!s.notes.migratedV2) {
+        const now = Date.now();
+        if (typeof s.notes.scratchpad === 'string' && s.notes.scratchpad.trim()) {
+          s.notes.pages.push({
+            id: 'pg-scratch-' + now,
+            title: 'Quick Scratchpad',
+            body: s.notes.scratchpad.trim(),
+            tags: ['scratchpad'],
+            tint: 'none',
+            pinned: true,
+            parentId: null,
+            checklist: [],
+            toggles: [],
+            createdAt: now,
+            updatedAt: now
+          });
+        }
+        if (Array.isArray(s.notes.pins)) {
+          s.notes.pins.forEach((p, idx) => {
+            if (!p || !String(p.text || '').trim()) return;
+            const lines = String(p.text).trim().split(/\r?\n/);
+            const first = lines[0].slice(0, 48);
+            const rest = lines.length > 1 ? lines.slice(1).join('\n') : (lines[0].length > 48 ? lines[0] : '');
+            s.notes.pages.push({
+              id: p.id ? 'pg-' + p.id : 'pg-pin-' + now + '-' + idx,
+              title: first || 'Untitled',
+              body: rest,
+              tags: [],
+              tint: p.tint || 'butter',
+              pinned: false,
+              parentId: null,
+              checklist: [],
+              toggles: [],
+              createdAt: p.ts || now,
+              updatedAt: p.ts || now
+            });
+          });
+        }
+        s.notes.migratedV2 = true;
+      }
+      s.notes.pages = s.notes.pages.map((pg, i) => ({
+        id: pg.id || ('pg-' + Date.now() + '-' + i),
+        title: typeof pg.title === 'string' ? pg.title : 'Untitled',
+        body: typeof pg.body === 'string' ? pg.body : '',
+        tags: Array.isArray(pg.tags) ? pg.tags.map(t => String(t).replace(/^#/, '').trim().toLowerCase()).filter(Boolean) : [],
+        tint: pg.tint || 'none',
+        pinned: !!pg.pinned,
+        parentId: pg.parentId || null,
+        checklist: Array.isArray(pg.checklist) ? pg.checklist : [],
+        toggles: Array.isArray(pg.toggles) ? pg.toggles : [],
+        createdAt: pg.createdAt || Date.now(),
+        updatedAt: pg.updatedAt || pg.createdAt || Date.now()
+      }));
     }
     if (!Array.isArray(s.deadlines)) s.deadlines = [];
     return s;
@@ -4939,77 +5077,331 @@ textarea { resize: vertical; width: 100%; }
     setTimeout(() => document.getElementById('dlTitle')?.focus(), 40);
   }
 
-  // ========= 3. QUICK BRAIN DUMP / STICKY NOTES =========
-  const STICKY_TINTS = [
+  // ========= 3. OPEN BRAIN DUMP (APPLE NOTES TAGS & SORT + NOTION NESTED PAGES) =========
+  const NOTE_TINTS = [
+    { id: 'none', color: 'var(--card)', label: 'Clean' },
     { id: 'blush', color: '#f3cad6', label: 'Blush' },
     { id: 'butter', color: '#f2de9d', label: 'Butter' },
     { id: 'mint', color: '#bfe4d1', label: 'Mint' },
     { id: 'sky', color: '#c2daf6', label: 'Sky' },
     { id: 'lavender', color: '#d9c8f4', label: 'Lavender' }
   ];
+  let bdSelectedId = null;
+  let bdActiveTag = '';
+  let bdSearchQuery = '';
+  let bdSortBy = 'updated'; // 'updated' | 'created' | 'title' | 'tag'
+  let bdCollapsed = {}; // { [pageId]: true }
+  let bdMobileEditing = false;
+  let bdSaveTimer = null;
+
+  const getNotePages = () => (S.notes && Array.isArray(S.notes.pages)) ? S.notes.pages : [];
+  const getNoteById = id => getNotePages().find(p => p.id === id) || null;
+  const getNoteChildren = parentId => getNotePages().filter(p => (p.parentId || null) === (parentId || null));
+  function getNoteAncestors(pageId) {
+    const chain = [];
+    const seen = new Set();
+    let cur = getNoteById(pageId);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      chain.unshift(cur);
+      cur = cur.parentId ? getNoteById(cur.parentId) : null;
+    }
+    return chain;
+  }
+  function getNoteDescendantIds(pageId) {
+    const out = new Set();
+    const stack = [pageId];
+    while (stack.length) {
+      const id = stack.pop();
+      for (const ch of getNoteChildren(id)) {
+        if (!out.has(ch.id)) { out.add(ch.id); stack.push(ch.id); }
+      }
+    }
+    return out;
+  }
+  function sortNoteList(list) {
+    return [...list].sort((a, b) => {
+      if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+      if (bdSortBy === 'title') return (a.title || 'Untitled').localeCompare(b.title || 'Untitled');
+      if (bdSortBy === 'created') return (b.createdAt || 0) - (a.createdAt || 0);
+      if (bdSortBy === 'tag') {
+        const ta = (a.tags && a.tags[0]) || 'zzz';
+        const tb = (b.tags && b.tags[0]) || 'zzz';
+        if (ta !== tb) return ta.localeCompare(tb);
+      }
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+  }
+  function createNotePage({ title = 'Untitled', body = '', tags = [], parentId = null, tint = 'none' } = {}) {
+    if (!S.notes || !Array.isArray(S.notes.pages)) S.notes = { pages: [], migratedV2: true };
+    const now = Date.now();
+    const cleanTags = [...new Set(tags.map(t => String(t).replace(/^#/, '').trim().toLowerCase()).filter(Boolean))];
+    const pg = {
+      id: 'pg-' + now + '-' + Math.floor(Math.random() * 1000),
+      title: title || 'Untitled',
+      body,
+      tags: cleanTags,
+      tint,
+      pinned: false,
+      parentId: parentId || null,
+      checklist: [],
+      toggles: [],
+      createdAt: now,
+      updatedAt: now
+    };
+    S.notes.pages.unshift(pg);
+    if (parentId) bdCollapsed[parentId] = false;
+    bdSelectedId = pg.id;
+    bdMobileEditing = true;
+    S.notesUpdatedAt = now;
+    saveState();
+    return pg;
+  }
+  function scheduleNoteSave() {
+    S.notesUpdatedAt = Date.now();
+    const st = document.getElementById('bdSaveStatus');
+    if (st) st.textContent = 'Saving...';
+    clearTimeout(bdSaveTimer);
+    bdSaveTimer = setTimeout(() => {
+      saveState();
+      const st2 = document.getElementById('bdSaveStatus');
+      if (st2) st2.textContent = 'Saved';
+    }, 450);
+  }
 
   function renderNotes() {
     const el = document.getElementById('notesCard');
     if (!el) return;
-    const notes = S.notes || { scratchpad: '', pins: [] };
-    const pinsHtml = notes.pins.length
-      ? `<div class="sticky-grid">${notes.pins.map(p => `
-          <div class="sticky-note" data-tint="${esc(p.tint || 'butter')}">
-            <div class="sticky-text">${esc(p.text)}</div>
-            <div class="sticky-foot">
-              <span>${p.ts ? new Date(p.ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</span>
-              <div class="row" style="gap:4px">
-                <button class="sm" style="padding:1px 6px;background:transparent;color:var(--mute)" data-act="edit-sticky" data-id="${esc(p.id)}" title="Edit note">✎</button>
-                <button class="sm" style="padding:1px 6px;background:transparent;color:var(--mute)" data-act="del-sticky" data-id="${esc(p.id)}" aria-label="Delete note">×</button>
-              </div>
+    const pages = getNotePages();
+    if (!bdSelectedId || !getNoteById(bdSelectedId)) {
+      const roots = sortNoteList(getNoteChildren(null));
+      bdSelectedId = roots[0] ? roots[0].id : (pages[0] ? pages[0].id : null);
+    }
+
+    // Collect tag counts (Apple Notes style)
+    const tagCounts = new Map();
+    for (const p of pages) {
+      for (const tg of (p.tags || [])) tagCounts.set(tg, (tagCounts.get(tg) || 0) + 1);
+    }
+    const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    if (bdActiveTag && !tagCounts.has(bdActiveTag)) bdActiveTag = '';
+
+    const tintDotColor = tint => {
+      const found = NOTE_TINTS.find(t => t.id === tint);
+      return found && found.id !== 'none' ? found.color : 'var(--line)';
+    };
+
+    // Build Sidebar (nested tree when unfiltered; flat matched list with breadcrumb paths when filtering/searching)
+    const q = bdSearchQuery.trim().toLowerCase();
+    const isFiltering = !!(bdActiveTag || q);
+    let sidebarHtml = '';
+
+    if (isFiltering) {
+      const matched = sortNoteList(pages.filter(p => {
+        if (bdActiveTag && !(p.tags || []).includes(bdActiveTag)) return false;
+        if (q) {
+          const hay = [
+            p.title, p.body, ...(p.tags || []),
+            ...(p.checklist || []).map(c => c.text),
+            ...(p.toggles || []).map(t => t.title + ' ' + t.body)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }));
+      sidebarHtml = matched.length ? matched.map(p => {
+        const pathNames = getNoteAncestors(p.id).slice(0, -1).map(a => a.title || 'Untitled');
+        const subMeta = [pathNames.length ? 'in ' + pathNames.join(' / ') : '', (p.tags || []).map(t => '#' + t).join(' ')].filter(Boolean).join(' · ');
+        const childCount = getNoteChildren(p.id).length;
+        return `
+          <div class="bd-tree-row ${p.id === bdSelectedId ? 'active' : ''}" data-act="bd-select" data-id="${esc(p.id)}">
+            <span class="bd-tint-dot" style="background:${tintDotColor(p.tint)}"></span>
+            <div class="bd-tree-main">
+              <div class="bd-tree-title">${p.pinned ? '<span style="color:var(--accent)">★</span>' : ''}<span data-bd-sidebar-title="${esc(p.id)}">${esc(p.title || 'Untitled')}</span></div>
+              ${subMeta ? `<div class="bd-tree-sub">${esc(subMeta)}</div>` : ''}
             </div>
-          </div>`).join('')}</div>`
-      : `<div class="mute" style="text-align:center;padding:10px 4px;font-size:12px">Type anything above, or pin sticky notes below — syncs across Mac & iPhone.</div>`;
+            ${childCount ? `<span class="bd-tree-count">${childCount}</span>` : ''}
+          </div>`;
+      }).join('') : `<div class="mute" style="text-align:center;padding:18px 8px;font-size:12px">No notes match this filter.</div>`;
+    } else {
+      const renderTreeBranch = (parentId, depth = 0) => {
+        const kids = sortNoteList(getNoteChildren(parentId));
+        return kids.map(p => {
+          const subKids = getNoteChildren(p.id);
+          const hasKids = subKids.length > 0;
+          const isCollapsed = !!bdCollapsed[p.id];
+          const indent = Math.min(depth, 5) * 14;
+          const tagsStr = (p.tags || []).slice(0, 3).map(t => '#' + t).join(' ');
+          return `
+            <div class="bd-tree-row ${p.id === bdSelectedId ? 'active' : ''}" style="padding-left:${8 + indent}px" data-act="bd-select" data-id="${esc(p.id)}">
+              ${hasKids
+                ? `<button type="button" class="bd-twisty" data-act="bd-toggle-branch" data-id="${esc(p.id)}" aria-label="Toggle sub-pages">${isCollapsed ? '▸' : '▾'}</button>`
+                : `<span class="bd-twisty-spacer"></span>`}
+              <span class="bd-tint-dot" style="background:${tintDotColor(p.tint)}"></span>
+              <div class="bd-tree-main">
+                <div class="bd-tree-title">${p.pinned ? '<span style="color:var(--accent)">★</span>' : ''}<span data-bd-sidebar-title="${esc(p.id)}">${esc(p.title || 'Untitled')}</span></div>
+                ${tagsStr ? `<div class="bd-tree-sub">${esc(tagsStr)}</div>` : ''}
+              </div>
+              ${hasKids ? `<span class="bd-tree-count" title="${subKids.length} sub-page${subKids.length === 1 ? '' : 's'}">${subKids.length}</span>` : ''}
+            </div>
+            ${hasKids && !isCollapsed ? renderTreeBranch(p.id, depth + 1) : ''}`;
+        }).join('');
+      };
+      sidebarHtml = pages.length
+        ? renderTreeBranch(null, 0)
+        : `<div class="mute" style="text-align:center;padding:24px 10px;font-size:12.5px">No pages yet.<br>Quick-dump above or tap <strong>+ New Page</strong>!</div>`;
+    }
+
+    // Build Spacious Right-Side Notion-style Page Editor
+    const cur = bdSelectedId ? getNoteById(bdSelectedId) : null;
+    let editorHtml = '';
+    if (!cur) {
+      editorHtml = `
+        <div class="bd-editor" style="align-items:center;justify-content:center;text-align:center">
+          <div style="font-weight:800;font-size:16px">Your open Brain Dump</div>
+          <div class="mute" style="max-width:340px;font-size:13px">Create a page, tag it like Apple Notes, and nest sub-pages, checklists, or toggles inside it like Notion.</div>
+          <button class="primary sm" data-act="bd-new-page">+ Create First Page</button>
+        </div>`;
+    } else {
+      const crumbs = getNoteAncestors(cur.id);
+      const subPages = sortNoteList(getNoteChildren(cur.id));
+      const descendants = getNoteDescendantIds(cur.id);
+      const moveTargets = pages.filter(p => p.id !== cur.id && !descendants.has(p.id));
+      const updatedStr = cur.updatedAt ? new Date(cur.updatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+
+      const checklistHtml = (cur.checklist || []).map(c => `
+        <div class="bd-chk-row ${c.done ? 'done' : ''}">
+          <button type="button" class="task-chk ${c.done ? 'checked' : ''}" data-act="bd-toggle-chk" data-cid="${esc(c.id)}" aria-label="Toggle item">${c.done ? '✓' : ''}</button>
+          <input type="text" class="bd-chk-input" data-cid="${esc(c.id)}" value="${esc(c.text)}" placeholder="To-do item...">
+          <button type="button" class="sm" style="padding:2px 6px;background:transparent;color:var(--mute)" data-act="bd-del-chk" data-cid="${esc(c.id)}" aria-label="Remove item">×</button>
+        </div>`).join('');
+
+      const togglesHtml = (cur.toggles || []).map(tg => `
+        <div class="bd-toggle-block">
+          <div class="bd-toggle-head">
+            <button type="button" class="bd-twisty" data-act="bd-flip-toggle" data-tid="${esc(tg.id)}" aria-label="Expand toggle">${tg.open ? '▾' : '▸'}</button>
+            <input type="text" class="bd-toggle-title-input" data-tid="${esc(tg.id)}" value="${esc(tg.title)}" placeholder="Toggle heading...">
+            <button type="button" class="sm" style="padding:2px 6px;background:transparent;color:var(--mute)" data-act="bd-del-toggle" data-tid="${esc(tg.id)}" aria-label="Remove toggle">×</button>
+          </div>
+          ${tg.open ? `<div class="bd-toggle-body"><textarea class="bd-toggle-body-input" data-tid="${esc(tg.id)}" placeholder="Hidden details inside this toggle...">${esc(tg.body || '')}</textarea></div>` : ''}
+        </div>`).join('');
+
+      const subPagesHtml = subPages.length ? `
+        <div class="bd-subpage-grid">
+          ${subPages.map(sp => {
+            const grandKids = getNoteChildren(sp.id).length;
+            return `<button type="button" class="bd-subpage-card" data-act="bd-select" data-id="${esc(sp.id)}">
+              <div style="min-width:0;flex:1">
+                <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sp.title || 'Untitled')}</div>
+                <div class="mute" style="font-size:11px">${grandKids ? `${grandKids} nested inside` : ((sp.tags || []).slice(0, 2).map(t => '#' + t).join(' ') || 'Open sub-page')}</div>
+              </div>
+              <span class="mute">→</span>
+            </button>`;
+          }).join('')}
+        </div>` : `<div class="mute" style="font-size:12px">No sub-pages yet — click <strong>+ Sub-page</strong> to nest a page inside this one.</div>`;
+
+      editorHtml = `
+        <div class="bd-editor" data-tint="${esc(cur.tint || 'none')}">
+          <div class="row" style="justify-content:space-between;gap:6px">
+            <div class="bd-crumbs">
+              <button type="button" class="ghost sm bd-mobile-back" data-act="bd-mobile-list" style="padding:3px 8px;font-size:11.5px">← Pages</button>
+              <button type="button" class="bd-crumb-btn" data-act="bd-mobile-list">Brain Dump</button>
+              ${crumbs.map((c, idx) => `<span>/</span><button type="button" class="bd-crumb-btn" style="${idx === crumbs.length - 1 ? 'color:var(--ink)' : ''}" data-act="bd-select" data-id="${esc(c.id)}">${esc(c.title || 'Untitled')}</button>`).join('')}
+            </div>
+            <div class="row" style="gap:5px">
+              <span class="mute" id="bdSaveStatus" style="font-size:11px"></span>
+              <button type="button" class="sm ${cur.pinned ? 'primary' : 'ghost'}" data-act="bd-toggle-pin" title="Pin to top">${cur.pinned ? 'Pinned' : 'Pin'}</button>
+              <button type="button" class="sm danger" data-act="bd-delete-page" title="Delete page">Delete</button>
+            </div>
+          </div>
+
+          <input type="text" id="bdTitleInput" class="bd-title-input" value="${esc(cur.title || '')}" placeholder="Untitled page...">
+
+          <div class="bd-meta-bar">
+            <div class="bd-page-tags">
+              ${(cur.tags || []).map(tg => `<span class="bd-tag-chip">#${esc(tg)}<button type="button" data-act="bd-rm-tag" data-tag="${esc(tg)}" aria-label="Remove tag">×</button></span>`).join('')}
+              <input type="text" id="bdNewTagInput" class="bd-tag-add-input" placeholder="+ tag" aria-label="Add tag">
+            </div>
+            <div class="swatch-row" style="gap:5px">
+              ${NOTE_TINTS.map(t => `<button type="button" class="swatch ${cur.tint === t.id ? 'active' : ''}" style="width:20px;height:20px;background:${t.color};border-color:${cur.tint === t.id ? 'var(--ink)' : 'var(--line)'}" title="${t.label}" data-act="bd-set-tint" data-val="${t.id}"></button>`).join('')}
+            </div>
+          </div>
+
+          <textarea id="bdBodyInput" class="bd-body-input" placeholder="Write anything freely — thoughts, outlines, links, lists...">${esc(cur.body || '')}</textarea>
+
+          <div class="bd-section">
+            <div class="bd-section-head">
+              <span class="bd-section-lbl">Inside this page (${subPages.length})</span>
+              <button type="button" class="ghost sm" data-act="bd-new-subpage" style="padding:3px 9px;font-size:12px">+ Sub-page</button>
+            </div>
+            ${subPagesHtml}
+          </div>
+
+          <div class="bd-section">
+            <div class="bd-section-head">
+              <span class="bd-section-lbl">Checklist ${(cur.checklist || []).length ? `(${(cur.checklist || []).filter(c => c.done).length}/${(cur.checklist || []).length})` : ''}</span>
+              <button type="button" class="ghost sm" data-act="bd-add-chk" style="padding:3px 9px;font-size:12px">+ Check item</button>
+            </div>
+            ${checklistHtml || '<div class="mute" style="font-size:12px">Add checkable sub-items right inside this note.</div>'}
+          </div>
+
+          <div class="bd-section">
+            <div class="bd-section-head">
+              <span class="bd-section-lbl">Collapsible Toggles ${(cur.toggles || []).length ? `(${(cur.toggles || []).length})` : ''}</span>
+              <button type="button" class="ghost sm" data-act="bd-add-toggle" style="padding:3px 9px;font-size:12px">+ Toggle block</button>
+            </div>
+            ${togglesHtml || '<div class="mute" style="font-size:12px">Tuck extra details or study notes into collapsible blocks.</div>'}
+          </div>
+
+          <div class="bd-editor-foot">
+            <div class="row" style="gap:6px">
+              <label class="mute" for="bdMoveParent" style="font-size:11.5px;font-weight:700">Nest inside:</label>
+              <select id="bdMoveParent" style="padding:4px 8px;font-size:12px">
+                <option value="" ${!cur.parentId ? 'selected' : ''}>Top level (Brain Dump)</option>
+                ${moveTargets.map(mt => `<option value="${esc(mt.id)}" ${cur.parentId === mt.id ? 'selected' : ''}>${esc(getNoteAncestors(mt.id).map(a => a.title || 'Untitled').join(' / '))}</option>`).join('')}
+              </select>
+            </div>
+            <span class="mute" style="font-size:11.5px">${updatedStr ? 'Updated ' + esc(updatedStr) : ''}</span>
+          </div>
+        </div>
+      `;
+    }
 
     el.innerHTML = `
       <div class="card-head">
-        <h2 class="card-title">Brain Dump ${notes.pins.length ? `<span class="badge">${notes.pins.length}</span>` : ''}</h2>
-        <div class="row" style="gap:5px">
-          <span class="mute" id="scratchStatus" style="font-size:11.5px"></span>
-          <button class="ghost sm" data-act="pin-from-scratch">Pin Note</button>
-          <button class="primary sm" data-act="open-sticky-modal">+ Sticky</button>
+        <h2 class="card-title">Brain Dump <span class="badge">${pages.length} ${pages.length === 1 ? 'page' : 'pages'}</span></h2>
+        <div class="row" style="gap:6px">
+          <select id="bdSortSelect" aria-label="Sort notes" style="padding:5px 9px;font-size:12.5px">
+            <option value="updated" ${bdSortBy === 'updated' ? 'selected' : ''}>Sort: Recent</option>
+            <option value="created" ${bdSortBy === 'created' ? 'selected' : ''}>Sort: Newest</option>
+            <option value="title" ${bdSortBy === 'title' ? 'selected' : ''}>Sort: A–Z</option>
+            <option value="tag" ${bdSortBy === 'tag' ? 'selected' : ''}>Sort: By Tag</option>
+          </select>
+          <button class="primary sm" data-act="bd-new-page">+ New Page</button>
         </div>
       </div>
-      <textarea id="scratchpadInput" class="scratch-box" placeholder="Quick scratchpad — random thoughts, links, reminders, lecture notes...">${esc(notes.scratchpad || '')}</textarea>
-      ${pinsHtml}
-    `;
-  }
 
-  let draftSticky = null;
-  function openStickyModal(id = null, initialText = '') {
-    const existing = id ? (S.notes.pins || []).find(p => p.id === id) : null;
-    draftSticky = existing ? structuredClone(existing) : {
-      id: 'st-' + Date.now(),
-      text: initialText,
-      tint: STICKY_TINTS[(S.notes.pins || []).length % STICKY_TINTS.length].id,
-      ts: Date.now()
-    };
-    openModal(`
-      <div class="modal-head">
-        <h3>${existing ? 'Edit Sticky Note' : 'New Sticky Note'}</h3>
-        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      <div class="bd-quick-row">
+        <input type="text" id="bdQuickInput" placeholder="Quick dump a thought... (add #tags like #school #ideas)" aria-label="Quick dump a thought">
+        <button class="primary sm" data-act="bd-quick-dump">+ Dump</button>
       </div>
-      <div class="field">
-        <label>Note</label>
-        <textarea id="stickyTextInput" rows="4" placeholder="Write a sticky note...">${esc(draftSticky.text || '')}</textarea>
+
+      <div class="bd-toolbar">
+        <input type="text" id="bdSearchInput" class="bd-search" value="${esc(bdSearchQuery)}" placeholder="Search pages, sub-pages, or #tags..." aria-label="Search brain dump">
+        ${isFiltering ? '<button class="ghost sm" data-act="bd-clear-filters">Clear Filter</button>' : ''}
       </div>
-      <div class="field">
-        <label>Paper Tint</label>
-        <div class="swatch-row">
-          ${STICKY_TINTS.map(t => `<button type="button" class="swatch ${draftSticky.tint === t.id ? 'active' : ''}" style="background:${t.color}" title="${t.label}" data-act="sticky-pick-tint" data-val="${t.id}"></button>`).join('')}
-        </div>
+
+      ${allTags.length ? `
+        <div class="bd-tag-bar">
+          <button type="button" class="bd-tag-pill ${!bdActiveTag ? 'active' : ''}" data-act="bd-filter-tag" data-tag="">All (${pages.length})</button>
+          ${allTags.map(([tg, cnt]) => `<button type="button" class="bd-tag-pill ${bdActiveTag === tg ? 'active' : ''}" data-act="bd-filter-tag" data-tag="${esc(tg)}">#${esc(tg)} (${cnt})</button>`).join('')}
+        </div>` : ''}
+
+      <div class="bd-workspace ${bdMobileEditing ? 'mobile-editing' : ''}">
+        <div class="bd-sidebar">${sidebarHtml}</div>
+        ${editorHtml}
       </div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px">
-        <button class="ghost" data-act="close-modal">Cancel</button>
-        <button class="primary" data-act="save-sticky">Save Note</button>
-      </div>
-    `);
-    setTimeout(() => document.getElementById('stickyTextInput')?.focus(), 40);
+    `;
   }
 
   function renderAll() {
@@ -6163,50 +6555,135 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
 
-    // Brain Dump / Sticky Notes Actions
-    if (act === 'pin-from-scratch') {
-      const txt = (document.getElementById('scratchpadInput')?.value || S.notes.scratchpad || '').trim();
-      if (!txt) { openStickyModal(null); return; }
-      S.notes.pins.unshift({
-        id: 'st-' + Date.now(),
-        text: txt,
-        tint: STICKY_TINTS[S.notes.pins.length % STICKY_TINTS.length].id,
-        ts: Date.now()
-      });
-      S.notes.scratchpad = '';
+    // Open Brain Dump (Apple Notes + Notion Nested Pages) Actions
+    if (act === 'bd-quick-dump') {
+      const inp = document.getElementById('bdQuickInput');
+      const raw = (inp?.value || '').trim();
+      if (!raw) return showToast('Type a quick thought first');
+      const tags = [];
+      const cleaned = raw.replace(/(^|\s)#([a-zA-Z0-9_-]+)/g, (_, sp, tg) => { tags.push(tg.toLowerCase()); return sp; }).replace(/\s{2,}/g, ' ').trim();
+      if (bdActiveTag && !tags.includes(bdActiveTag)) tags.push(bdActiveTag);
+      createNotePage({ title: cleaned || raw, body: '', tags });
+      renderNotes();
+      showToast('Dumped to Brain Dump');
+      return;
+    }
+    if (act === 'bd-new-page') {
+      createNotePage({ title: '', body: '', tags: bdActiveTag ? [bdActiveTag] : [] });
+      renderNotes();
+      setTimeout(() => document.getElementById('bdTitleInput')?.focus(), 30);
+      return;
+    }
+    if (act === 'bd-new-subpage') {
+      const parent = getNoteById(bdSelectedId);
+      if (!parent) return;
+      createNotePage({ title: '', body: '', tags: [...(parent.tags || [])], parentId: parent.id, tint: parent.tint || 'none' });
+      renderNotes();
+      setTimeout(() => document.getElementById('bdTitleInput')?.focus(), 30);
+      return;
+    }
+    if (act === 'bd-select') {
+      bdSelectedId = btn.dataset.id;
+      bdMobileEditing = true;
+      renderNotes();
+      return;
+    }
+    if (act === 'bd-mobile-list') {
+      bdMobileEditing = false;
+      renderNotes();
+      return;
+    }
+    if (act === 'bd-toggle-branch') {
+      const id = btn.dataset.id;
+      bdCollapsed[id] = !bdCollapsed[id];
+      renderNotes();
+      return;
+    }
+    if (act === 'bd-filter-tag') {
+      bdActiveTag = btn.dataset.tag || '';
+      bdMobileEditing = false;
+      renderNotes();
+      return;
+    }
+    if (act === 'bd-clear-filters') {
+      bdActiveTag = '';
+      bdSearchQuery = '';
+      renderNotes();
+      return;
+    }
+    if (act === 'bd-toggle-pin') {
+      const pg = getNoteById(bdSelectedId);
+      if (pg) { pg.pinned = !pg.pinned; pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
+      return;
+    }
+    if (act === 'bd-set-tint') {
+      const pg = getNoteById(bdSelectedId);
+      if (pg) { pg.tint = btn.dataset.val || 'none'; pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
+      return;
+    }
+    if (act === 'bd-rm-tag') {
+      const pg = getNoteById(bdSelectedId);
+      if (pg) {
+        pg.tags = (pg.tags || []).filter(t => t !== btn.dataset.tag);
+        pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes();
+      }
+      return;
+    }
+    if (act === 'bd-delete-page') {
+      const pg = getNoteById(bdSelectedId);
+      if (!pg) return;
+      const desc = getNoteDescendantIds(pg.id);
+      desc.add(pg.id);
+      const fallbackParent = pg.parentId || null;
+      S.notes.pages = S.notes.pages.filter(p => !desc.has(p.id));
+      bdSelectedId = fallbackParent || (S.notes.pages[0] ? S.notes.pages[0].id : null);
+      if (!bdSelectedId) bdMobileEditing = false;
       S.notesUpdatedAt = Date.now();
       saveState();
       renderNotes();
-      showToast('Pinned to sticky notes');
+      showToast(desc.size > 1 ? `Deleted page and ${desc.size - 1} sub-page(s)` : 'Page deleted');
       return;
     }
-    if (act === 'open-sticky-modal') { openStickyModal(null); return; }
-    if (act === 'edit-sticky') { openStickyModal(btn.dataset.id); return; }
-    if (act === 'sticky-pick-tint' && draftSticky) {
-      draftSticky.tint = btn.dataset.val;
-      modalBox.querySelectorAll('[data-act="sticky-pick-tint"]').forEach(el => el.classList.toggle('active', el.dataset.val === draftSticky.tint));
+    if (act === 'bd-add-chk') {
+      const pg = getNoteById(bdSelectedId);
+      if (!pg) return;
+      if (!Array.isArray(pg.checklist)) pg.checklist = [];
+      const cid = 'ck-' + Date.now();
+      pg.checklist.push({ id: cid, text: '', done: false });
+      pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes();
+      setTimeout(() => document.querySelector(`.bd-chk-input[data-cid="${cid}"]`)?.focus(), 30);
       return;
     }
-    if (act === 'save-sticky' && draftSticky) {
-      const txt = (document.getElementById('stickyTextInput')?.value || '').trim();
-      if (!txt) return showToast('Write a note first');
-      draftSticky.text = txt;
-      draftSticky.ts = Date.now();
-      const idx = S.notes.pins.findIndex(x => x.id === draftSticky.id);
-      if (idx >= 0) S.notes.pins[idx] = draftSticky;
-      else S.notes.pins.unshift(draftSticky);
-      S.notesUpdatedAt = Date.now();
-      saveState();
-      closeModal();
-      renderNotes();
-      showToast('Sticky note saved');
+    if (act === 'bd-toggle-chk') {
+      const pg = getNoteById(bdSelectedId);
+      const item = pg && (pg.checklist || []).find(c => c.id === btn.dataset.cid);
+      if (item) { item.done = !item.done; pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
       return;
     }
-    if (act === 'del-sticky') {
-      S.notes.pins = (S.notes.pins || []).filter(x => x.id !== btn.dataset.id);
-      S.notesUpdatedAt = Date.now();
-      saveState();
-      renderNotes();
+    if (act === 'bd-del-chk') {
+      const pg = getNoteById(bdSelectedId);
+      if (pg) { pg.checklist = (pg.checklist || []).filter(c => c.id !== btn.dataset.cid); pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
+      return;
+    }
+    if (act === 'bd-add-toggle') {
+      const pg = getNoteById(bdSelectedId);
+      if (!pg) return;
+      if (!Array.isArray(pg.toggles)) pg.toggles = [];
+      const tid = 'tg-' + Date.now();
+      pg.toggles.push({ id: tid, title: '', body: '', open: true });
+      pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes();
+      setTimeout(() => document.querySelector(`.bd-toggle-title-input[data-tid="${tid}"]`)?.focus(), 30);
+      return;
+    }
+    if (act === 'bd-flip-toggle') {
+      const pg = getNoteById(bdSelectedId);
+      const tg = pg && (pg.toggles || []).find(t => t.id === btn.dataset.tid);
+      if (tg) { tg.open = !tg.open; S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
+      return;
+    }
+    if (act === 'bd-del-toggle') {
+      const pg = getNoteById(bdSelectedId);
+      if (pg) { pg.toggles = (pg.toggles || []).filter(t => t.id !== btn.dataset.tid); pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
       return;
     }
 
@@ -7146,17 +7623,47 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
   // Input & Change listeners
   document.addEventListener('input', e => {
     const t = e.target;
-    if (t.id === 'scratchpadInput') {
-      S.notes.scratchpad = t.value;
-      S.notesUpdatedAt = Date.now();
-      const st = document.getElementById('scratchStatus');
-      if (st) st.textContent = 'Saving...';
-      clearTimeout(scratchSaveTimer);
-      scratchSaveTimer = setTimeout(() => {
-        saveState();
-        const st2 = document.getElementById('scratchStatus');
-        if (st2) st2.textContent = 'Saved';
-      }, 450);
+    if (t.id === 'bdTitleInput') {
+      const pg = getNoteById(bdSelectedId);
+      if (pg) {
+        pg.title = t.value;
+        pg.updatedAt = Date.now();
+        const sideSpan = document.querySelector(`[data-bd-sidebar-title="${CSS.escape(pg.id)}"]`);
+        if (sideSpan) sideSpan.textContent = pg.title || 'Untitled';
+        scheduleNoteSave();
+      }
+      return;
+    }
+    if (t.id === 'bdBodyInput') {
+      const pg = getNoteById(bdSelectedId);
+      if (pg) { pg.body = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
+      return;
+    }
+    if (t.classList && t.classList.contains('bd-chk-input')) {
+      const pg = getNoteById(bdSelectedId);
+      const item = pg && (pg.checklist || []).find(c => c.id === t.dataset.cid);
+      if (item) { item.text = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
+      return;
+    }
+    if (t.classList && t.classList.contains('bd-toggle-title-input')) {
+      const pg = getNoteById(bdSelectedId);
+      const tg = pg && (pg.toggles || []).find(x => x.id === t.dataset.tid);
+      if (tg) { tg.title = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
+      return;
+    }
+    if (t.classList && t.classList.contains('bd-toggle-body-input')) {
+      const pg = getNoteById(bdSelectedId);
+      const tg = pg && (pg.toggles || []).find(x => x.id === t.dataset.tid);
+      if (tg) { tg.body = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
+      return;
+    }
+    if (t.id === 'bdSearchInput') {
+      const pos = t.selectionStart;
+      bdSearchQuery = t.value;
+      renderNotes();
+      const inp = document.getElementById('bdSearchInput');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+      return;
     }
     if (t.id === 'waterSlider') {
       customPourMl = Number(t.value);
@@ -7171,6 +7678,43 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
 
   document.addEventListener('change', async e => {
     const t = e.target;
+    if (t.id === 'bdSortSelect') {
+      bdSortBy = t.value || 'updated';
+      renderNotes();
+      return;
+    }
+    if (t.id === 'bdNewTagInput') {
+      const raw = t.value.replace(/^#/, '').replace(/,/g, '').trim().toLowerCase();
+      const pg = getNoteById(bdSelectedId);
+      if (pg && raw) {
+        if (!Array.isArray(pg.tags)) pg.tags = [];
+        if (!pg.tags.includes(raw)) {
+          pg.tags.push(raw);
+          pg.updatedAt = Date.now();
+          S.notesUpdatedAt = Date.now();
+          saveState();
+        }
+        renderNotes();
+      }
+      return;
+    }
+    if (t.id === 'bdMoveParent') {
+      const pg = getNoteById(bdSelectedId);
+      if (pg) {
+        const nextParent = t.value || null;
+        const desc = getNoteDescendantIds(pg.id);
+        if (nextParent !== pg.id && !desc.has(nextParent)) {
+          pg.parentId = nextParent;
+          if (nextParent) bdCollapsed[nextParent] = false;
+          pg.updatedAt = Date.now();
+          S.notesUpdatedAt = Date.now();
+          saveState();
+          renderNotes();
+          showToast(nextParent ? 'Moved inside page' : 'Moved to top level');
+        }
+      }
+      return;
+    }
     if (t.id === 'toggleAutoTheme') {
       S.profile.autoTheme = !!t.checked;
       S.profile.manualThemePeriod = '';
@@ -7591,6 +8135,26 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
     if (e.key === 'Enter' && e.target && e.target.id === 'wxCitySearch') {
       document.querySelector('[data-act="search-wx-city"]')?.click();
+    }
+    if (e.key === 'Enter' && e.target && e.target.id === 'bdQuickInput') {
+      e.preventDefault();
+      document.querySelector('[data-act="bd-quick-dump"]')?.click();
+    }
+    if ((e.key === 'Enter' || e.key === ',') && e.target && e.target.id === 'bdNewTagInput') {
+      e.preventDefault();
+      const raw = e.target.value.replace(/^#/, '').replace(/,/g, '').trim().toLowerCase();
+      const pg = getNoteById(bdSelectedId);
+      if (pg && raw) {
+        if (!Array.isArray(pg.tags)) pg.tags = [];
+        if (!pg.tags.includes(raw)) {
+          pg.tags.push(raw);
+          pg.updatedAt = Date.now();
+          S.notesUpdatedAt = Date.now();
+          saveState();
+        }
+        renderNotes();
+        setTimeout(() => document.getElementById('bdNewTagInput')?.focus(), 20);
+      }
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.dataset && e.target.dataset.act === 'open-gcal-event') {
       e.preventDefault();
