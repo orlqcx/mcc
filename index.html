@@ -2140,6 +2140,23 @@ textarea { resize: vertical; width: 100%; }
 :root[data-theme="dark"] .hl-date-pill { color: var(--accent); }
 .hl-text { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.45; word-break: break-word; }
 
+/* Cozy Soft Lowercase Aesthetic (UI chrome lowercase; user-typed notes/inputs/URLs keep exact casing) */
+body,
+h1, h2, h3, button, select, label, .badge, .mute, .toast,
+.cal-leaf-top, .cd-unit, .gcal-wh-wd, .gcal-ag-day-head, .gcal-mo-dow,
+.ev-detail-lbl, .bd-section-lbl, .hl-month-lbl, .sh-item-tag, .dl-due-pill,
+.hl-date-pill, .sh-link-pill, .bd-tag-pill, .sh-tag-pill, .bd-tag-chip {
+  text-transform: lowercase !important;
+}
+::placeholder { text-transform: lowercase; }
+input, textarea, code,
+.bd-blk-input, .bd-title-input, .bd-blk-toggle-title, .bd-blk-toggle-body,
+.bd-tree-title, .bd-subpage-card, .task-txt, .spot-txt,
+.sh-item-title, .sh-item-note, .sh-layer-name, .hl-text, .dl-title,
+.gcal-ev-block, .gcal-ag-title, .gcal-mo-ev, .ev-detail-val {
+  text-transform: none !important;
+}
+
 </style>
 </head>
 <body>
@@ -5885,10 +5902,10 @@ textarea { resize: vertical; width: 100%; }
       <div class="mute" style="font-size:12.5px;margin-bottom:10px">
         Start a new page pre-filled with headings, inline checklists, and toggles — or click <strong>Save Template</strong> on any page to save your own layout.
       </div>
-      <div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--mute);margin-bottom:6px">Starter Templates</div>
+      <div style="font-weight:800;font-size:12px;text-transform:lowercase;letter-spacing:0.03em;color:var(--mute);margin-bottom:6px">starter templates</div>
       <div class="bd-tpl-grid">${BD_BUILTIN_TEMPLATES.map(t => renderTplCard(t, false)).join('')}</div>
       ${customList.length ? `
-        <div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--mute);margin:10px 0 6px">Your Saved Templates (${customList.length})</div>
+        <div style="font-weight:800;font-size:12px;text-transform:lowercase;letter-spacing:0.03em;color:var(--mute);margin:10px 0 6px">your saved templates (${customList.length})</div>
         <div class="bd-tpl-grid">${customList.map(t => renderTplCard(t, true)).join('')}</div>
       ` : ''}
       <div class="row" style="justify-content:flex-end;margin-top:8px">
@@ -6618,7 +6635,7 @@ textarea { resize: vertical; width: 100%; }
     const randomHtml = randomMem ? `
       <div class="hl-random-banner">
         <div style="min-width:0;flex:1">
-          <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.04em;color:var(--accent-deep)">Remember this · ${esc(parseKey(randomMem.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}</div>
+          <div style="font-size:11px;font-weight:900;text-transform:lowercase;letter-spacing:0.03em;color:var(--accent-deep)">remember this · ${esc(parseKey(randomMem.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}</div>
           <div style="font-weight:800;font-size:14px;margin-top:2px">${esc(randomMem.text)}</div>
         </div>
         <div class="row" style="gap:5px">
