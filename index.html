@@ -1866,10 +1866,15 @@ textarea { resize: vertical; width: 100%; }
 .bd-block-bar .bd-ins-btn {
   padding: 4px 9px; font-size: 12px; font-weight: 800; border-radius: 9px;
   background: var(--card); border: 1.5px solid var(--line); color: var(--ink);
+  display: inline-flex; align-items: center; gap: 5px;
 }
 .bd-block-bar .bd-ins-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
-.bd-shortcut-hint { font-size: 11px; color: var(--mute); font-weight: 600; }
-@media (max-width: 640px) { .bd-shortcut-hint { display: none; } }
+.bd-kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+  background: var(--bg-soft); border: 1px solid var(--line); color: var(--accent-deep);
+}
+:root[data-theme="dark"] .bd-kbd { color: var(--accent); }
 
 .bd-blocks {
   display: flex; flex-direction: column; gap: 5px; min-height: 175px; cursor: text; padding: 2px 0 14px;
@@ -5627,14 +5632,13 @@ textarea { resize: vertical; width: 100%; }
 
           <div class="bd-block-bar">
             <div class="row" style="gap:5px">
-              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="todo" title="Insert inline checkbox">☐ Checklist</button>
-              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="bullet" title="Insert bullet line">• Bullet</button>
-              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="heading" title="Insert section heading">H Heading</button>
-              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="toggle" title="Insert collapsible toggle">▸ Toggle</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="todo" title="Insert inline checkbox (or type [] then space)"><span class="bd-kbd">[]</span> Checklist</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="bullet" title="Insert bullet line (or type - then space)"><span class="bd-kbd">-</span> Bullet</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="heading" title="Insert section heading (or type # then space)"><span class="bd-kbd">#</span> Heading</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="toggle" title="Insert collapsible toggle (or type > then space)"><span class="bd-kbd">&gt;</span> Toggle</button>
               <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="text" title="Insert text line">+ Text</button>
               <button type="button" class="bd-ins-btn" data-act="bd-new-subpage" title="Nest a new sub-page inside this note">+ Sub-page</button>
             </div>
-            <span class="bd-shortcut-hint">Shortcuts: [] · - · # · &gt;</span>
           </div>
 
           <div class="bd-blocks" id="bdBlocksCanvas" data-act="bd-canvas-click">
@@ -8027,7 +8031,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       // Live Notion / Apple Notes markdown shortcuts inside plain text lines
       if (blk.type === 'text') {
         const todoM = val.match(/^\[(x|X| )?\] (.*)$/);
-        const bulM = val.match(/^[-*] (.*)$/);
+        const bulM = val.match(/^- (.*)$/);
         const headM = val.match(/^#{1,3} (.*)$/);
         const togM = val.match(/^> (.*)$/);
         if (todoM) {
