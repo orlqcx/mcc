@@ -5807,111 +5807,216 @@ input, textarea, code,
   const BD_BUILTIN_TEMPLATES = [
     {
       id: 'tpl-class',
-      name: 'Class Notes',
-      desc: 'Takeaways, collapsible lecture details & review checklist',
+      name: 'class notes',
+      desc: 'takeaways, collapsible lecture details & review checklist',
       tags: ['class'],
       tint: 'sky',
       blocks: [
-        { type: 'heading', text: 'Key Takeaways' },
+        { type: 'heading', text: 'key takeaways' },
         { type: 'bullet', text: '' },
-        { type: 'toggle', title: 'Lecture Details & Examples', body: '', open: true },
-        { type: 'heading', text: 'To Review' },
-        { type: 'todo', text: 'Review notes before next class', done: false }
+        { type: 'toggle', title: 'lecture details & examples', body: '', open: true },
+        { type: 'heading', text: 'to review' },
+        { type: 'todo', text: 'review notes before next class', done: false }
       ]
     },
     {
       id: 'tpl-weekly',
-      name: 'Weekly Reset',
-      desc: 'Top priorities, school & life checklists, next week notes',
+      name: 'weekly reset',
+      desc: 'top priorities, school & life checklists, next week notes',
       tags: ['weekly'],
       tint: 'blush',
       blocks: [
-        { type: 'heading', text: 'Top Priorities' },
+        { type: 'heading', text: 'top priorities' },
         { type: 'todo', text: '', done: false },
-        { type: 'heading', text: 'School & Deadlines' },
+        { type: 'heading', text: 'school & deadlines' },
         { type: 'todo', text: '', done: false },
-        { type: 'heading', text: 'Life & Self-Care' },
+        { type: 'heading', text: 'life & self-care' },
         { type: 'todo', text: '', done: false },
-        { type: 'heading', text: 'Notes for Next Week' },
+        { type: 'heading', text: 'notes for next week' },
         { type: 'text', text: '' }
       ]
     },
     {
       id: 'tpl-packing',
-      name: 'Packing List',
-      desc: 'Organized inline checklists for clothes, toiletries & tech',
+      name: 'packing list',
+      desc: 'organized inline checklists for clothes, toiletries & tech',
       tags: ['packing'],
       tint: 'mint',
       blocks: [
-        { type: 'heading', text: 'Clothes' },
+        { type: 'heading', text: 'clothes' },
         { type: 'todo', text: '', done: false },
-        { type: 'heading', text: 'Toiletries' },
+        { type: 'heading', text: 'toiletries' },
         { type: 'todo', text: '', done: false },
-        { type: 'heading', text: 'Tech & Chargers' },
-        { type: 'todo', text: 'Phone charger', done: false },
-        { type: 'heading', text: 'Essentials' },
-        { type: 'todo', text: 'Wallet & keys', done: false }
+        { type: 'heading', text: 'tech & chargers' },
+        { type: 'todo', text: 'phone charger', done: false },
+        { type: 'heading', text: 'essentials' },
+        { type: 'todo', text: 'wallet & keys', done: false }
       ]
     },
     {
       id: 'tpl-essay',
-      name: 'Essay / Project Outline',
-      desc: 'Thesis, sources, collapsible draft toggle & final checks',
+      name: 'essay / project outline',
+      desc: 'thesis, sources, collapsible draft toggle & final checks',
       tags: ['essay'],
       tint: 'lavender',
       blocks: [
-        { type: 'heading', text: 'Thesis / Main Idea' },
+        { type: 'heading', text: 'thesis / main idea' },
         { type: 'text', text: '' },
-        { type: 'heading', text: 'Sources & Quotes' },
+        { type: 'heading', text: 'sources & quotes' },
         { type: 'bullet', text: '' },
-        { type: 'toggle', title: 'Rough Draft Notes', body: '', open: true },
-        { type: 'heading', text: 'Final Checks' },
-        { type: 'todo', text: 'Proofread & double-check citations', done: false }
+        { type: 'toggle', title: 'rough draft notes', body: '', open: true },
+        { type: 'heading', text: 'final checks' },
+        { type: 'todo', text: 'proofread & double-check citations', done: false }
       ]
     }
   ];
 
+  let draftTemplate = null;
+
+  function ensureNoteTemplates() {
+    if (!S.notes || typeof S.notes !== 'object') S.notes = { pages: [], templates: [], migratedV2: true };
+    if (!Array.isArray(S.notes.templates)) {
+      const legacyCustom = Array.isArray(S.notes.customTemplates) ? S.notes.customTemplates : [];
+      S.notes.templates = [
+        ...structuredClone(BD_BUILTIN_TEMPLATES),
+        ...structuredClone(legacyCustom)
+      ];
+    }
+    return S.notes.templates;
+  }
+
+  function blocksToTemplateText(blocks) {
+    return (blocks || []).map(b => {
+      if (b.type === 'heading') return `# ${b.text || ''}`;
+      if (b.type === 'todo') return `[] ${b.text || ''}`;
+      if (b.type === 'bullet') return `- ${b.text || ''}`;
+      if (b.type === 'toggle') return `> ${b.title || ''}`;
+      return b.text || '';
+    }).join('\n');
+  }
+
+  function templateTextToBlocks(rawText) {
+    const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    for (const raw of lines) {
+      const todoM = raw.match(/^\s*\[(x|X| )?\]\s?(.*)$/);
+      const headM = raw.match(/^\s*#{1,3}\s+(.*)$/);
+      const bulM = raw.match(/^\s*-\s+(.*)$/);
+      const togM = raw.match(/^\s*>\s?(.*)$/);
+      if (todoM) out.push({ type: 'todo', text: todoM[2] || '', done: false });
+      else if (headM) out.push({ type: 'heading', text: headM[1] || '' });
+      else if (bulM) out.push({ type: 'bullet', text: bulM[1] || '' });
+      else if (togM) out.push({ type: 'toggle', title: togM[1] || '', body: '', open: true });
+      else if (raw.trim() || out.length) out.push({ type: 'text', text: raw });
+    }
+    return out.length ? out : [{ type: 'text', text: '' }];
+  }
+
   function openTemplatesModal() {
-    const customList = (S.notes && Array.isArray(S.notes.customTemplates)) ? S.notes.customTemplates : [];
-    const renderTplCard = (tpl, isCustom) => {
+    const list = ensureNoteTemplates();
+    const renderTplCard = tpl => {
       const previewLines = (tpl.blocks || []).slice(0, 4).map(b => {
-        if (b.type === 'heading') return `# ${b.text || 'Heading'}`;
-        if (b.type === 'todo') return `[] ${b.text || 'Checklist item'}`;
-        if (b.type === 'bullet') return `- ${b.text || 'Bullet'}`;
-        if (b.type === 'toggle') return `> ${b.title || 'Toggle'}`;
-        return b.text || 'Text...';
+        if (b.type === 'heading') return `# ${b.text || 'heading'}`;
+        if (b.type === 'todo') return `[] ${b.text || 'checklist'}`;
+        if (b.type === 'bullet') return `- ${b.text || 'bullet'}`;
+        if (b.type === 'toggle') return `> ${b.title || 'toggle'}`;
+        return b.text || 'text...';
       }).join(' · ');
       return `
         <div class="bd-tpl-card">
           <div class="row" style="justify-content:space-between;gap:6px">
-            <strong style="font-size:13.5px">${esc(tpl.name)}</strong>
-            ${isCustom ? `<button type="button" class="task-del" data-act="bd-del-tpl" data-id="${esc(tpl.id)}" title="Delete template">×</button>` : ''}
+            <strong style="font-size:13.5px;text-transform:lowercase">${esc(tpl.name)}</strong>
+            <button type="button" class="task-del" data-act="bd-del-tpl" data-id="${esc(tpl.id)}" title="delete template">×</button>
           </div>
-          <div class="bd-tpl-preview">${esc(tpl.desc || previewLines || 'Custom layout')}</div>
-          <div class="row" style="justify-content:space-between;margin-top:auto;padding-top:4px">
+          <div class="bd-tpl-preview" style="text-transform:lowercase">${esc(tpl.desc || previewLines || 'custom layout')}</div>
+          <div class="row" style="justify-content:space-between;margin-top:auto;padding-top:4px;gap:5px">
             <span class="mute" style="font-size:11px">${(tpl.tags || []).map(t => '#' + t).join(' ') || `${(tpl.blocks || []).length} blocks`}</span>
-            <button type="button" class="primary sm" data-act="bd-use-tpl" data-id="${esc(tpl.id)}" data-custom="${isCustom ? '1' : '0'}" style="padding:3px 9px;font-size:11.5px">Use</button>
+            <div class="row" style="gap:5px">
+              <button type="button" class="ghost sm" data-act="bd-edit-tpl" data-id="${esc(tpl.id)}" style="padding:3px 8px;font-size:11.5px">edit</button>
+              <button type="button" class="primary sm" data-act="bd-use-tpl" data-id="${esc(tpl.id)}" style="padding:3px 9px;font-size:11.5px">use</button>
+            </div>
           </div>
         </div>`;
     };
     openModal(`
       <div class="modal-head">
-        <h3>Brain Dump Templates</h3>
-        <button class="icon-btn sm" data-act="close-modal">✕</button>
+        <h3>brain dump templates</h3>
+        <div class="row" style="gap:6px">
+          <button class="primary sm" data-act="bd-new-tpl">+ new template</button>
+          <button class="icon-btn sm" data-act="close-modal">✕</button>
+        </div>
       </div>
       <div class="mute" style="font-size:12.5px;margin-bottom:10px">
-        Start a new page pre-filled with headings, inline checklists, and toggles — or click <strong>Save Template</strong> on any page to save your own layout.
+        click <strong>use</strong> to start a page from a template, <strong>edit</strong> to customize any existing one, or <strong>+ new template</strong> to build your own.
       </div>
-      <div style="font-weight:800;font-size:12px;text-transform:lowercase;letter-spacing:0.03em;color:var(--mute);margin-bottom:6px">starter templates</div>
-      <div class="bd-tpl-grid">${BD_BUILTIN_TEMPLATES.map(t => renderTplCard(t, false)).join('')}</div>
-      ${customList.length ? `
-        <div style="font-weight:800;font-size:12px;text-transform:lowercase;letter-spacing:0.03em;color:var(--mute);margin:10px 0 6px">your saved templates (${customList.length})</div>
-        <div class="bd-tpl-grid">${customList.map(t => renderTplCard(t, true)).join('')}</div>
-      ` : ''}
-      <div class="row" style="justify-content:flex-end;margin-top:8px">
-        <button class="ghost sm" data-act="close-modal">Close</button>
+      ${list.length
+        ? `<div class="bd-tpl-grid">${list.map(renderTplCard).join('')}</div>`
+        : `<div class="mute" style="text-align:center;padding:18px 8px;font-size:12.5px">no templates yet — tap <strong>+ new template</strong> or <strong>restore starters</strong>.</div>`}
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <button class="ghost sm" data-act="bd-restore-tpls">restore starters</button>
+        <button class="ghost sm" data-act="close-modal">close</button>
       </div>
     `);
+  }
+
+  function openTemplateEditorModal(tplId = null) {
+    const list = ensureNoteTemplates();
+    const existing = tplId ? list.find(t => t.id === tplId) : null;
+    draftTemplate = existing
+      ? structuredClone(existing)
+      : {
+          id: 'ctpl-' + Date.now(),
+          name: '',
+          desc: '',
+          tags: [],
+          tint: 'none',
+          blocks: [
+            { type: 'heading', text: 'section' },
+            { type: 'todo', text: '', done: false }
+          ],
+          isNew: true
+        };
+    const bodyText = blocksToTemplateText(draftTemplate.blocks);
+    openModal(`
+      <div class="modal-head">
+        <h3>${existing ? 'edit template' : 'new template'}</h3>
+        <button class="icon-btn sm" data-act="bd-open-templates">✕</button>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <div class="field" style="flex:1.4;margin:0">
+          <label>template name</label>
+          <input type="text" id="tplNameInput" value="${esc(draftTemplate.name)}" placeholder="e.g., sunday reset, lecture notes">
+        </div>
+        <div class="field" style="flex:1;margin:0">
+          <label>tags (optional)</label>
+          <input type="text" id="tplTagsInput" value="${esc((draftTemplate.tags || []).map(t => '#' + t).join(' '))}" placeholder="#school #weekly">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>page tint</label>
+        <div class="swatch-row" style="gap:6px">
+          ${NOTE_TINTS.map(t => `<button type="button" class="swatch ${draftTemplate.tint === t.id ? 'active' : ''}" style="background:${t.color};border-color:${draftTemplate.tint === t.id ? 'var(--ink)' : 'var(--line)'}" title="${t.label}" data-act="bd-tpl-pick-tint" data-val="${t.id}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>layout lines (one block per line)</label>
+        <div class="row" style="gap:5px;margin-bottom:6px">
+          <button type="button" class="ghost sm" data-act="bd-tpl-ins" data-prefix="[] " style="padding:3px 8px;font-size:11.5px"><span class="bd-kbd">[]</span> checklist</button>
+          <button type="button" class="ghost sm" data-act="bd-tpl-ins" data-prefix="- " style="padding:3px 8px;font-size:11.5px"><span class="bd-kbd">-</span> bullet</button>
+          <button type="button" class="ghost sm" data-act="bd-tpl-ins" data-prefix="# " style="padding:3px 8px;font-size:11.5px"><span class="bd-kbd">#</span> heading</button>
+          <button type="button" class="ghost sm" data-act="bd-tpl-ins" data-prefix="> " style="padding:3px 8px;font-size:11.5px"><span class="bd-kbd">&gt;</span> toggle</button>
+        </div>
+        <textarea id="tplBodyInput" rows="8" placeholder="# heading&#10;[] checklist item&#10;- bullet&#10;> collapsible toggle">${esc(bodyText)}</textarea>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:12px">
+        ${existing ? `<button class="danger sm" data-act="bd-del-tpl" data-id="${esc(existing.id)}">delete</button>` : '<span></span>'}
+        <div class="row">
+          <button class="ghost sm" data-act="bd-open-templates">back</button>
+          <button class="primary sm" data-act="bd-save-tpl-editor">save template</button>
+        </div>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('tplNameInput')?.focus(), 30);
   }
 
   function renderNotes() {
@@ -8083,19 +8188,70 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
 
     // Brain Dump Templates Actions
     if (act === 'bd-open-templates') { openTemplatesModal(); return; }
+    if (act === 'bd-new-tpl') { openTemplateEditorModal(null); return; }
+    if (act === 'bd-edit-tpl') { openTemplateEditorModal(btn.dataset.id); return; }
+    if (act === 'bd-tpl-pick-tint' && draftTemplate) {
+      draftTemplate.tint = btn.dataset.val || 'none';
+      document.querySelectorAll('[data-act="bd-tpl-pick-tint"]').forEach(sw => {
+        const active = sw.dataset.val === draftTemplate.tint;
+        sw.classList.toggle('active', active);
+        sw.style.borderColor = active ? 'var(--ink)' : 'var(--line)';
+      });
+      return;
+    }
+    if (act === 'bd-tpl-ins') {
+      const ta = document.getElementById('tplBodyInput');
+      if (ta) {
+        const pref = btn.dataset.prefix || '';
+        const val = ta.value;
+        const needsNl = val.length > 0 && !val.endsWith('\n');
+        ta.value = val + (needsNl ? '\n' : '') + pref;
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }
+      return;
+    }
+    if (act === 'bd-save-tpl-editor' && draftTemplate) {
+      const name = (document.getElementById('tplNameInput')?.value || '').trim().toLowerCase();
+      if (!name) return showToast('enter a template name first');
+      const rawTags = (document.getElementById('tplTagsInput')?.value || '');
+      const tags = [...new Set(rawTags.split(/[\s,]+/).map(t => t.replace(/^#/, '').trim().toLowerCase()).filter(Boolean))];
+      const blocks = templateTextToBlocks(document.getElementById('tplBodyInput')?.value || '');
+      const list = ensureNoteTemplates();
+      const idx = list.findIndex(t => t.id === draftTemplate.id);
+      const saved = { id: draftTemplate.id, name, desc: '', tags, tint: draftTemplate.tint || 'none', blocks };
+      if (idx >= 0) list[idx] = saved;
+      else list.unshift(saved);
+      S.notesUpdatedAt = Date.now();
+      saveState();
+      openTemplatesModal();
+      showToast(`saved "${name}"`);
+      return;
+    }
+    if (act === 'bd-restore-tpls') {
+      const list = ensureNoteTemplates();
+      const existingIds = new Set(list.map(t => t.id));
+      let added = 0;
+      for (const st of BD_BUILTIN_TEMPLATES) {
+        if (!existingIds.has(st.id)) { list.push(structuredClone(st)); added++; }
+      }
+      if (added) { S.notesUpdatedAt = Date.now(); saveState(); }
+      openTemplatesModal();
+      showToast(added ? `restored ${added} starter template${added === 1 ? '' : 's'}` : 'all starter templates are already here');
+      return;
+    }
     if (act === 'bd-use-tpl') {
-      const isCustom = btn.dataset.custom === '1';
-      const pool = isCustom ? ((S.notes && S.notes.customTemplates) || []) : BD_BUILTIN_TEMPLATES;
-      const tpl = pool.find(t => t.id === btn.dataset.id);
+      const list = ensureNoteTemplates();
+      const tpl = list.find(t => t.id === btn.dataset.id);
       if (!tpl) return;
       const blocks = (tpl.blocks || []).map(b => {
         const id = makeNoteBlockId();
-        if (b.type === 'toggle') return { id, type: 'toggle', title: b.title || '', body: b.body || '', open: b.open !== false };
-        if (b.type === 'todo') return { id, type: 'todo', text: b.text || '', done: false };
-        return { id, type: b.type || 'text', text: b.text || '' };
+        if (b.type === 'toggle') return { id, type: 'toggle', title: (b.title || '').toLowerCase(), body: b.body || '', open: b.open !== false };
+        if (b.type === 'todo') return { id, type: 'todo', text: (b.text || '').toLowerCase(), done: false };
+        return { id, type: b.type || 'text', text: (b.text || '').toLowerCase() };
       });
       createNotePage({
-        title: tpl.name,
+        title: (tpl.name || 'untitled').toLowerCase(),
         blocks,
         tags: [...(tpl.tags || []), ...(bdActiveTag && !(tpl.tags || []).includes(bdActiveTag) ? [bdActiveTag] : [])],
         tint: tpl.tint || 'none'
@@ -8103,40 +8259,39 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       closeModal();
       renderNotes();
       setTimeout(() => { const elT = document.getElementById('bdTitleInput'); if (elT) { elT.focus(); elT.select(); } }, 30);
-      showToast(`Created page from "${tpl.name}"`);
+      showToast(`created page from "${tpl.name.toLowerCase()}"`);
       return;
     }
     if (act === 'bd-save-as-tpl') {
       const pg = getNoteById(bdSelectedId);
       if (!pg) return;
-      if (!S.notes) S.notes = { pages: [], customTemplates: [], migratedV2: true };
-      if (!Array.isArray(S.notes.customTemplates)) S.notes.customTemplates = [];
-      const tplName = (pg.title || '').trim() || 'Custom Template';
+      const list = ensureNoteTemplates();
+      const tplName = ((pg.title || '').trim() || 'custom template').toLowerCase();
       const blocks = ensurePageBlocks(pg).map(b => {
         if (b.type === 'toggle') return { type: 'toggle', title: b.title || '', body: b.body || '', open: b.open !== false };
         if (b.type === 'todo') return { type: 'todo', text: b.text || '', done: false };
         return { type: b.type || 'text', text: b.text || '' };
       });
-      S.notes.customTemplates.unshift({
+      list.unshift({
         id: 'ctpl-' + Date.now(),
         name: tplName,
+        desc: '',
         tags: [...(pg.tags || [])],
         tint: pg.tint || 'none',
         blocks
       });
       S.notesUpdatedAt = Date.now();
       saveState();
-      showToast(`Saved "${tplName}" to Templates`);
+      showToast(`saved "${tplName}" to templates`);
       return;
     }
     if (act === 'bd-del-tpl') {
-      if (S.notes && Array.isArray(S.notes.customTemplates)) {
-        S.notes.customTemplates = S.notes.customTemplates.filter(t => t.id !== btn.dataset.id);
-        S.notesUpdatedAt = Date.now();
-        saveState();
-        openTemplatesModal();
-        showToast('Template removed');
-      }
+      const list = ensureNoteTemplates();
+      S.notes.templates = list.filter(t => t.id !== btn.dataset.id);
+      S.notesUpdatedAt = Date.now();
+      saveState();
+      openTemplatesModal();
+      showToast('template removed');
       return;
     }
 
