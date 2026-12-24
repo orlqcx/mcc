@@ -36,7 +36,7 @@
   --water-top: #79c7ff;
   --water-mid: #4eaef7;
   --water-bot: #3794e0;
-  --radius: 22px;
+  --radius: 24px;
   --radius-sm: 14px;
   color-scheme: light;
 }
@@ -183,7 +183,9 @@ html {
 }
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--line) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
   color: var(--ink);
   font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.45;
@@ -237,8 +239,8 @@ body {
   background: var(--card);
   border: 2px solid var(--line);
   border-radius: var(--radius);
-  padding: 14px 18px;
-  box-shadow: 0 5px 0 var(--line);
+  padding: 15px 20px;
+  box-shadow: 0 5px 0 var(--line), 0 12px 26px -14px var(--shadow);
 }
 .brand {
   display: flex;
@@ -280,6 +282,39 @@ body {
   color: var(--mute);
   font-size: 13px;
 }
+.mantra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1.5px dashed var(--pink);
+  color: var(--accent-deep);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 100%;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.mantra-pill:hover { transform: translateY(-1px); border-color: var(--accent); background: var(--pink-soft); }
+.mantra-pill.empty { background: var(--bg-soft); border-color: var(--line); color: var(--mute); }
+:root[data-theme="dark"] .mantra-pill { color: var(--accent); border-color: var(--line); }
+.mantra-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.mantra-input {
+  margin-top: 5px;
+  padding: 4px 11px !important;
+  font-size: 12.5px !important;
+  border-radius: 999px !important;
+  width: min(320px, 100%);
+}
+@keyframes checkPop {
+  0% { transform: scale(0.85); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.task-chk.checked { animation: checkPop 0.24s cubic-bezier(.34,1.56,.64,1); }
 
 /* Sticker shelf in header */
 .sticker-shelf {
@@ -396,10 +431,11 @@ textarea { resize: vertical; width: 100%; }
 .card {
   background: var(--card);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 18px 20px;
   border: 2px solid var(--line);
-  box-shadow: 0 6px 0 var(--line);
+  box-shadow: 0 6px 0 var(--line), 0 14px 28px -16px var(--shadow);
   min-width: 0;
+  transition: border-color 0.18s ease;
 }
 .card-head {
   display: flex;
@@ -1823,10 +1859,58 @@ textarea { resize: vertical; width: 100%; }
 :root[data-theme="dark"] .bd-tag-chip { color: var(--accent); }
 .bd-tag-chip button { padding: 0 2px; background: transparent; color: inherit; font-size: 12px; border: 0; }
 .bd-tag-add-input { width: 92px; padding: 3px 8px !important; font-size: 12px !important; border-radius: 999px !important; }
-.bd-body-input {
-  width: 100%; min-height: 150px; border: 0 !important; background: transparent !important; box-shadow: none !important;
-  padding: 0 !important; font-size: 14px; line-height: 1.6; resize: vertical; color: var(--ink);
+.bd-block-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  padding: 6px 8px; border-radius: 13px; background: var(--bg); border: 1.5px solid var(--line);
 }
+.bd-block-bar .bd-ins-btn {
+  padding: 4px 9px; font-size: 12px; font-weight: 800; border-radius: 9px;
+  background: var(--card); border: 1.5px solid var(--line); color: var(--ink);
+}
+.bd-block-bar .bd-ins-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.bd-shortcut-hint { font-size: 11px; color: var(--mute); font-weight: 600; }
+@media (max-width: 640px) { .bd-shortcut-hint { display: none; } }
+
+.bd-blocks {
+  display: flex; flex-direction: column; gap: 5px; min-height: 175px; cursor: text; padding: 2px 0 14px;
+}
+.bd-blk {
+  display: flex; align-items: flex-start; gap: 8px; padding: 2px 4px; border-radius: 10px;
+  transition: background 0.12s ease; position: relative;
+}
+.bd-blk:hover, .bd-blk:focus-within { background: rgba(128, 128, 128, 0.045); }
+.bd-blk .task-chk { margin-top: 3px; }
+.bd-blk-bullet {
+  width: 20px; text-align: center; font-weight: 900; font-size: 16px; line-height: 1.45;
+  color: var(--accent); flex-shrink: 0; user-select: none;
+}
+.bd-blk-input {
+  flex: 1; width: 100%; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  padding: 2px 0 !important; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+  resize: none; overflow: hidden; min-height: 25px; border-radius: 0 !important;
+}
+.bd-blk-input:focus { border: 0 !important; box-shadow: none !important; }
+.bd-blk-input::placeholder { color: var(--mute); opacity: 0.65; }
+.bd-blk.is-heading .bd-blk-input {
+  font-size: 17px; font-weight: 900; letter-spacing: -0.015em; margin-top: 6px;
+}
+.bd-blk.is-done .bd-blk-input { text-decoration: line-through; opacity: 0.55; }
+.bd-blk-acts {
+  display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; margin-top: 1px;
+  opacity: 0; transition: opacity 0.14s ease;
+}
+.bd-blk:hover .bd-blk-acts, .bd-blk:focus-within .bd-blk-acts { opacity: 1; }
+@media (hover: none) { .bd-blk-acts { opacity: 0.9; } }
+.bd-blk-act-btn {
+  padding: 2px 6px; font-size: 11px; font-weight: 800; border-radius: 7px;
+  background: var(--card); border: 1px solid var(--line); color: var(--mute);
+}
+.bd-blk-act-btn:hover { border-color: var(--accent); color: var(--accent-deep); background: var(--accent-soft); }
+.bd-blk-del-btn {
+  padding: 2px 5px; font-size: 13px; line-height: 1; background: transparent; border: 0; color: var(--mute);
+}
+.bd-blk-del-btn:hover { color: #c4445d; background: transparent; }
+
 .bd-section { padding-top: 10px; border-top: 1.5px dashed var(--line); display: flex; flex-direction: column; gap: 7px; }
 .bd-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .bd-section-lbl { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mute); }
@@ -1837,16 +1921,13 @@ textarea { resize: vertical; width: 100%; }
   text-align: left; color: var(--ink); width: 100%;
 }
 .bd-subpage-card:hover { border-color: var(--accent); background: var(--accent-soft); }
-.bd-chk-row { display: flex; align-items: center; gap: 8px; }
-.bd-chk-row input[type="text"] { flex: 1; padding: 5px 9px; font-size: 13px; background: var(--card); }
-.bd-chk-row.done input[type="text"] { text-decoration: line-through; opacity: 0.6; }
 .bd-toggle-block {
-  border: 1.5px solid var(--line); border-radius: 13px; background: var(--card); overflow: hidden;
+  border: 1.5px solid var(--line); border-radius: 13px; background: var(--card); overflow: hidden; margin: 3px 0;
 }
 .bd-toggle-head { display: flex; align-items: center; gap: 6px; padding: 6px 9px; background: var(--bg); }
-.bd-toggle-head input { flex: 1; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-weight: 800; font-size: 13px !important; }
+.bd-toggle-head input { flex: 1; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-weight: 800; font-size: 13.5px !important; }
 .bd-toggle-body { padding: 8px 11px; border-top: 1px solid var(--line); }
-.bd-toggle-body textarea { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; font-size: 13px; min-height: 54px; }
+.bd-toggle-body textarea { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; font-size: 13.5px; min-height: 44px; resize: none; overflow: hidden; }
 .bd-editor-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   padding-top: 10px; border-top: 1.5px dashed var(--line); margin-top: auto;
@@ -1878,6 +1959,7 @@ textarea { resize: vertical; width: 100%; }
       <div class="brand-text">
         <h1 id="nestTitle">mcc</h1>
         <p id="nestSubtitle"></p>
+        <div id="mantraSlot"></div>
       </div>
     </div>
     <div class="sticker-shelf" id="stickerShelf"></div>
@@ -1888,11 +1970,11 @@ textarea { resize: vertical; width: 100%; }
     </div>
   </header>
 
-  <!-- Google Calendar Mini Widget -->
+  <!-- Google Calendar + Tasks Split Widget -->
   <section class="card" id="gcalCard"></section>
 
-  <!-- Semester End & Break Countdowns Widget -->
-  <section class="card" id="countdownCard"></section>
+  <!-- Open Brain Dump (Apple Notes + Notion-style Inline Blocks & Nested Pages) -->
+  <section class="card" id="notesCard"></section>
 
   <!-- Live Local Weather + Upcoming Deadlines Radar -->
   <div class="grid-even">
@@ -1900,14 +1982,8 @@ textarea { resize: vertical; width: 100%; }
     <section class="card" id="deadlinesCard"></section>
   </div>
 
-  <!-- Weekly Overview + Zoom-in Strip -->
-  <section class="card" id="weekCard"></section>
-
-  <!-- Daily Focus Habits -->
-  <section class="card" id="habitsCard"></section>
-
-  <!-- Open Brain Dump (Apple Notes + Notion-style Nested Pages) -->
-  <section class="card" id="notesCard"></section>
+  <!-- Semester End & Break Countdowns Widget -->
+  <section class="card" id="countdownCard"></section>
 </div>
 
 <!-- Universal Modal Container -->
@@ -2419,8 +2495,10 @@ textarea { resize: vertical; width: 100%; }
     if (typeof s.profile.hideEmojis !== 'boolean') s.profile.hideEmojis = false;
     if (typeof s.profile.autoTheme !== 'boolean') s.profile.autoTheme = true;
     if (typeof s.profile.manualThemePeriod !== 'string') s.profile.manualThemePeriod = '';
+    if (typeof s.profile.dailyMantra !== 'string') s.profile.dailyMantra = '';
     if (!Array.isArray(s.profile.stickers)) s.profile.stickers = [];
     if (!s.gcal) s.gcal = {};
+    if (s.gcal.tasksMode !== 'cloud') s.gcal.tasksMode = 'google';
     if (s.gcal.tasksAccount === 'olrqcx@gmail.com') s.gcal.tasksAccount = 'orlqcx@gmail.com';
     if (typeof s.gcal.accountEmail !== 'string') s.gcal.accountEmail = s.gcal.tasksAccount || 'orlqcx@gmail.com';
     if (!s.gcal.quickNotes) s.gcal.quickNotes = {};
@@ -2490,19 +2568,58 @@ textarea { resize: vertical; width: 100%; }
         }
         s.notes.migratedV2 = true;
       }
-      s.notes.pages = s.notes.pages.map((pg, i) => ({
-        id: pg.id || ('pg-' + Date.now() + '-' + i),
-        title: typeof pg.title === 'string' ? pg.title : 'Untitled',
-        body: typeof pg.body === 'string' ? pg.body : '',
-        tags: Array.isArray(pg.tags) ? pg.tags.map(t => String(t).replace(/^#/, '').trim().toLowerCase()).filter(Boolean) : [],
-        tint: pg.tint || 'none',
-        pinned: !!pg.pinned,
-        parentId: pg.parentId || null,
-        checklist: Array.isArray(pg.checklist) ? pg.checklist : [],
-        toggles: Array.isArray(pg.toggles) ? pg.toggles : [],
-        createdAt: pg.createdAt || Date.now(),
-        updatedAt: pg.updatedAt || pg.createdAt || Date.now()
-      }));
+      s.notes.pages = s.notes.pages.map((pg, i) => {
+        const cleanPg = {
+          id: pg.id || ('pg-' + Date.now() + '-' + i),
+          title: typeof pg.title === 'string' ? pg.title : 'Untitled',
+          body: typeof pg.body === 'string' ? pg.body : '',
+          tags: Array.isArray(pg.tags) ? pg.tags.map(t => String(t).replace(/^#/, '').trim().toLowerCase()).filter(Boolean) : [],
+          tint: pg.tint || 'none',
+          pinned: !!pg.pinned,
+          parentId: pg.parentId || null,
+          checklist: Array.isArray(pg.checklist) ? pg.checklist : [],
+          toggles: Array.isArray(pg.toggles) ? pg.toggles : [],
+          blocks: Array.isArray(pg.blocks) ? pg.blocks : null,
+          createdAt: pg.createdAt || Date.now(),
+          updatedAt: pg.updatedAt || pg.createdAt || Date.now()
+        };
+        if (!cleanPg.blocks || !cleanPg.blocks.length) {
+          const blks = [];
+          const mkId = idx => 'blk-' + (cleanPg.createdAt || Date.now()) + '-' + i + '-' + idx + '-' + Math.floor(Math.random() * 999);
+          if (cleanPg.body && cleanPg.body.trim()) {
+            const lines = cleanPg.body.replace(/\r\n/g, '\n').split('\n');
+            lines.forEach((rawLine, li) => {
+              const todoM = rawLine.match(/^\s*(?:[-*]\s*)?\[(x|X| )?\]\s*(.*)$/);
+              const headM = rawLine.match(/^\s*#{1,3}\s+(.+)$/);
+              const bulM = rawLine.match(/^\s*[-*•]\s+(.+)$/);
+              if (todoM) blks.push({ id: mkId(li), type: 'todo', text: todoM[2] || '', done: todoM[1] === 'x' || todoM[1] === 'X' });
+              else if (headM) blks.push({ id: mkId(li), type: 'heading', text: headM[1] });
+              else if (bulM) blks.push({ id: mkId(li), type: 'bullet', text: bulM[1] });
+              else if (rawLine.trim() || blks.length) blks.push({ id: mkId(li), type: 'text', text: rawLine });
+            });
+          }
+          cleanPg.checklist.forEach((c, ci) => {
+            blks.push({ id: c.id || mkId('c' + ci), type: 'todo', text: String(c.text || ''), done: !!c.done });
+          });
+          cleanPg.toggles.forEach((tg, ti) => {
+            blks.push({ id: tg.id || mkId('t' + ti), type: 'toggle', title: String(tg.title || ''), body: String(tg.body || ''), open: !!tg.open });
+          });
+          if (!blks.length) blks.push({ id: mkId(0), type: 'text', text: '' });
+          cleanPg.blocks = blks;
+          cleanPg.body = '';
+          cleanPg.checklist = [];
+          cleanPg.toggles = [];
+        } else {
+          cleanPg.blocks = cleanPg.blocks.map((b, bi) => {
+            const tp = ['text', 'todo', 'heading', 'bullet', 'toggle'].includes(b && b.type) ? b.type : 'text';
+            const base = { id: (b && b.id) || ('blk-' + Date.now() + '-' + i + '-' + bi), type: tp };
+            if (tp === 'toggle') return { ...base, title: String(b.title || ''), body: String(b.body || ''), open: b.open !== false };
+            if (tp === 'todo') return { ...base, text: String(b.text || ''), done: !!b.done };
+            return { ...base, text: String(b.text || '') };
+          });
+        }
+        return cleanPg;
+      });
     }
     if (!Array.isArray(s.deadlines)) s.deadlines = [];
     return s;
@@ -2776,6 +2893,14 @@ textarea { resize: vertical; width: 100%; }
     });
     const estNow = fmtEstTime();
     document.getElementById('nestSubtitle').innerHTML = `${esc(dtText)} · <strong id="estClock" style="color:var(--ink);font-variant-numeric:tabular-nums">${esc(estNow)}</strong>${S.profile.subtitle ? ' · ' + esc(S.profile.subtitle) : ''}`;
+
+    const mantraSlot = document.getElementById('mantraSlot');
+    if (mantraSlot) {
+      const m = (S.profile.dailyMantra || '').trim();
+      mantraSlot.innerHTML = m
+        ? `<button type="button" class="mantra-pill" data-act="edit-mantra" title="Click to edit your little daily note"><span class="mantra-dot"></span><span>${esc(m)}</span></button>`
+        : `<button type="button" class="mantra-pill empty" data-act="edit-mantra" title="Add a cute daily intention or little note">+ add a little note for today...</button>`;
+    }
 
     const shelf = document.getElementById('stickerShelf');
     shelf.innerHTML = (S.profile.stickers || []).map(st =>
@@ -3158,10 +3283,43 @@ textarea { resize: vertical; width: 100%; }
       gcalApiState = { events: [], calColors: {}, calNames: {}, minDay: '', maxDay: '', loading: false, error: '', enableApiUrl: '' };
     }
   }
+  const isCloudTasksMode = () => S.gcal.tasksMode === 'cloud';
   const isGTasksConnected = () => !!(S.gcal.tasksClientId && getGTasksToken());
   const hasCachedGTasks = () => !!(S.gcal.tasksClientId && (gtasksState.items.length || localStorage.getItem(GTASKS_LINKED_KEY) === '1'));
   const isGCalApiConnected = () => !!(S.gcal.tasksClientId && hasGCalScope());
   const hasCachedGCal = () => !!(S.gcal.tasksClientId && (gcalApiState.events.length || localStorage.getItem(GCAL_LINKED_KEY) === '1'));
+
+  function copyGTasksToBuiltIn() {
+    if (!Array.isArray(S.tasks)) S.tasks = [];
+    const existing = new Set(S.tasks.map(t => (t.text || '').trim().toLowerCase()));
+    let added = 0;
+    for (const it of (gtasksState.items || [])) {
+      const txt = (it.text || '').trim();
+      if (!txt || existing.has(txt.toLowerCase())) continue;
+      S.tasks.push({ id: 'tk-' + Date.now() + '-' + added, text: txt, done: !!it.done, due: it.due || '', createdAt: Date.now() });
+      existing.add(txt.toLowerCase());
+      added++;
+    }
+    if (added) {
+      S.tasksUpdatedAt = Date.now();
+      saveState();
+    }
+    return added;
+  }
+
+  function addTaskUnified(title) {
+    const txt = String(title || '').trim();
+    if (!txt) return;
+    if (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) {
+      gtasksAdd(txt);
+      return;
+    }
+    if (!Array.isArray(S.tasks)) S.tasks = [];
+    S.tasks.unshift({ id: 'tk-' + Date.now(), text: txt, done: false, createdAt: Date.now() });
+    S.tasksUpdatedAt = Date.now();
+    saveState();
+    renderGCal();
+  }
 
   function requestGTasksToken(promptMode = '', quiet = false) {
     const cid = (S.gcal.tasksClientId || '').trim();
@@ -3225,18 +3383,36 @@ textarea { resize: vertical; width: 100%; }
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
       return showToast('Google Sign-In is still loading — try again in a second');
     }
-    const needCalConsent = forceConsent || !hasGCalScope();
+    // Only request full consent screen if explicitly forced or never granted Calendar scope on this device
+    const needCalConsent = forceConsent || (localStorage.getItem(GCAL_LINKED_KEY) !== '1' && !hasGCalScope());
     const tok = await requestGTasksToken(needCalConsent ? 'consent' : '', false);
     if (tok) {
       showToast(hasGCalScope() ? 'Connected Google Calendar & Tasks' : 'Connected Google Tasks');
       if (backdrop.classList.contains('open')) openGCalModal();
       await Promise.all([
-        gtasksSyncAll(true),
+        !isCloudTasksMode() ? gtasksSyncAll(true) : Promise.resolve(),
         hasGCalScope() ? gcalApiSync(false) : Promise.resolve()
       ]);
     } else {
       renderGCal();
     }
+  }
+
+  let lastProactiveRefreshAt = 0;
+  function maybeProactiveTokenRefresh() {
+    if (isMobileTouch() || document.visibilityState !== 'visible') return;
+    if (!S.gcal.tasksClientId) return;
+    if (localStorage.getItem(GTASKS_LINKED_KEY) !== '1' && localStorage.getItem(GCAL_LINKED_KEY) !== '1') return;
+    const now = Date.now();
+    if (now - lastProactiveRefreshAt < 120000) return; // check at most every 2 min
+    try {
+      const raw = JSON.parse(localStorage.getItem(GTASKS_TOK_KEY) || 'null');
+      // Refresh proactively when < 6 minutes remain before Google's 1-hour token expires
+      if (!raw || !raw.token || (raw.expiresAt - now) < 6 * 60 * 1000) {
+        lastProactiveRefreshAt = now;
+        requestGTasksToken('', true);
+      }
+    } catch (_) {}
   }
 
   async function trySilentGTasksRefresh() {
@@ -4079,28 +4255,34 @@ textarea { resize: vertical; width: 100%; }
       `;
     }
 
-    // 20% Tasks Pane (Live 2-way Google Tasks API when connected, cached while reconnecting, or local fallback)
-    const gConnected = isGTasksConnected();
-    const gHasCache = !gConnected && hasCachedGTasks();
+    // 20% Tasks Pane (Built-in Cloud Tasks with zero sign-in, OR Live 2-way Google Tasks API)
+    const cloudMode = isCloudTasksMode();
+    const gConnected = !cloudMode && isGTasksConnected();
+    const gHasCache = !cloudMode && !gConnected && hasCachedGTasks();
     if (!Array.isArray(S.tasks)) S.tasks = [];
-    const sourceTasks = (gConnected || gHasCache) ? gtasksState.items : S.tasks;
+    const sourceTasks = (!cloudMode && (gConnected || gHasCache)) ? gtasksState.items : S.tasks;
     const openTasks = sourceTasks.filter(t => !t.done);
     const doneTasks = sourceTasks.filter(t => t.done);
     const orderedTasks = [...openTasks, ...doneTasks];
 
-    const listPickerHtml = ((gConnected || gHasCache) && gtasksState.lists.length > 1) ? `
+    const listPickerHtml = (!cloudMode && (gConnected || gHasCache) && gtasksState.lists.length > 1) ? `
       <select id="gtasksListSelect" aria-label="Google Tasks list" style="padding:4px 8px;font-size:12px;width:100%">
         ${gtasksState.lists.map(l => `<option value="${esc(l.id)}" ${(S.gcal.tasksListId || gtasksState.lists[0].id) === l.id ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}
       </select>
     ` : '';
 
-    const authBannerHtml = gConnected
+    const authBannerHtml = cloudMode
       ? ''
-      : (hasClientId
-          ? `<button class="${gHasCache ? 'ghost' : 'primary'} sm" data-act="connect-gtasks" style="width:100%;font-size:12px;padding:6px 8px">${gHasCache ? 'Reconnect Google Tasks' : 'Connect Google Tasks'}</button>`
-          : `<button class="ghost sm" data-act="open-gcal-settings" style="width:100%;font-size:11.5px;padding:5px 8px">Link 2-Way Google Tasks</button>`);
+      : (gConnected
+          ? ''
+          : (hasClientId
+              ? `<div style="display:flex;flex-direction:column;gap:4px">
+                   <button class="${gHasCache ? 'ghost' : 'primary'} sm" data-act="connect-gtasks" style="width:100%;font-size:12px;padding:6px 8px">${gHasCache ? 'Reconnect Google Tasks' : 'Connect Google Tasks'}</button>
+                   <button class="sm" data-act="tasks-mode" data-val="cloud" style="width:100%;font-size:11px;padding:3px 6px;background:transparent;color:var(--mute);font-weight:700" title="Switch to built-in Supabase-synced tasks so you never have to re-sign in">Tired of re-signing in? Use Built-in Tasks →</button>
+                 </div>`
+              : `<button class="ghost sm" data-act="open-gcal-settings" style="width:100%;font-size:11.5px;padding:5px 8px">Link 2-Way Google Tasks</button>`));
 
-    const tasksListHtml = gtasksState.loading && !orderedTasks.length
+    const tasksListHtml = (!cloudMode && gtasksState.loading && !orderedTasks.length)
       ? `<div class="mute" style="font-size:12px;text-align:center;padding:14px 4px">Syncing Google Tasks...</div>`
       : (orderedTasks.length
           ? orderedTasks.map(t => {
@@ -4113,7 +4295,7 @@ textarea { resize: vertical; width: 100%; }
                 </div>
               `;
             }).join('')
-          : `<div class="mute" style="font-size:12px;text-align:center;padding:12px 4px">${gConnected ? 'All caught up in Google Tasks.' : 'Add quick tasks here, or link Google Tasks.'}</div>`);
+          : `<div class="mute" style="font-size:12px;text-align:center;padding:12px 4px">${cloudMode ? 'All caught up — syncs automatically via Cloud.' : (gConnected ? 'All caught up in Google Tasks.' : 'Add quick tasks here, or link Google Tasks.')}</div>`);
 
     document.getElementById('gcalCard').innerHTML = `
       <div class="cal-tasks-split">
@@ -4149,20 +4331,20 @@ textarea { resize: vertical; width: 100%; }
           ${embedHtml}
         </div>
 
-        <aside class="tasks-pane" aria-label="Google Tasks widget">
+        <aside class="tasks-pane" aria-label="Tasks widget">
           <div class="tasks-head">
             <h3>Tasks ${openTasks.length ? `<span class="badge">${openTasks.length}</span>` : ''}</h3>
             <div class="row" style="gap:4px">
-              <button class="ghost sm" data-act="refresh-gtasks" style="padding:3px 6px;font-size:11.5px" title="Refresh tasks">${gtasksState.loading ? '…' : '↻'}</button>
-              <a href="${esc(gtasksUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none" title="Open Google Tasks">
-                <button class="ghost sm" type="button" style="padding:3px 7px;font-size:11.5px">↗</button>
-              </a>
+              <button class="ghost sm" data-act="refresh-gtasks" style="padding:3px 6px;font-size:11.5px" title="${cloudMode ? 'Sync tasks from Cloud' : 'Refresh tasks'}">${(!cloudMode && gtasksState.loading) ? '…' : '↻'}</button>
+              ${cloudMode
+                ? `<button class="ghost sm" data-act="open-gcal-settings" style="padding:3px 7px;font-size:11px" title="Tasks settings (currently Built-in Cloud Tasks)">Cloud</button>`
+                : `<a href="${esc(gtasksUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none" title="Open Google Tasks"><button class="ghost sm" type="button" style="padding:3px 7px;font-size:11.5px">↗</button></a>`}
             </div>
           </div>
           ${authBannerHtml}
           ${listPickerHtml}
           <div class="tasks-add-row">
-            <input type="text" id="newTaskInput" placeholder="${gConnected ? 'Add to Google Tasks...' : 'Add a task...'}" aria-label="Add a task">
+            <input type="text" id="newTaskInput" placeholder="${cloudMode ? 'Add a task...' : (gConnected ? 'Add to Google Tasks...' : 'Add a task...')}" aria-label="Add a task">
             <button class="primary sm" data-act="add-task" style="padding:6px 10px" aria-label="Add task">+</button>
           </div>
           <div class="tasks-list">${tasksListHtml}</div>
@@ -4174,6 +4356,7 @@ textarea { resize: vertical; width: 100%; }
 
   // 3. Weekly Overview + Zoom-in Day Strip + Habit Matrix
   function renderWeek() {
+    if (!document.getElementById('weekCard')) return;
     const activeHabits = S.habits.filter(h => !h.archived);
     const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
     const startDt = parseKey(weekDays[0]);
@@ -4252,6 +4435,7 @@ textarea { resize: vertical; width: 100%; }
 
   // 4. Daily Zoom-In Focus (Habits)
   function renderHabits() {
+    if (!document.getElementById('habitsCard')) return;
     const d = ensureDay(selectedDay);
     const activeHabits = S.habits.filter(h => !h.archived);
     const scheduledToday = activeHabits.filter(h => isHabitScheduled(h, selectedDay));
@@ -5092,7 +5276,68 @@ textarea { resize: vertical; width: 100%; }
   let bdSortBy = 'updated'; // 'updated' | 'created' | 'title' | 'tag'
   let bdCollapsed = {}; // { [pageId]: true }
   let bdMobileEditing = false;
+  let bdFocusedBlockId = null;
   let bdSaveTimer = null;
+
+  const makeNoteBlockId = () => 'blk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+  function ensurePageBlocks(pg) {
+    if (!pg) return [];
+    if (!Array.isArray(pg.blocks) || !pg.blocks.length) {
+      pg.blocks = [{ id: makeNoteBlockId(), type: 'text', text: '' }];
+    }
+    return pg.blocks;
+  }
+  function autoResizeNoteFields() {
+    document.querySelectorAll('#notesCard textarea.bd-auto-grow').forEach(ta => {
+      ta.style.height = 'auto';
+      ta.style.height = Math.max(24, ta.scrollHeight) + 'px';
+    });
+  }
+  function focusNoteBlock(bid, cursorPos = 'end') {
+    setTimeout(() => {
+      const inp = document.querySelector(`#notesCard [data-bid="${CSS.escape(bid)}"].bd-blk-input, #notesCard [data-bid="${CSS.escape(bid)}"].bd-blk-toggle-title`);
+      if (!inp) return;
+      inp.focus();
+      try {
+        const pos = cursorPos === 'start' ? 0 : (typeof cursorPos === 'number' ? cursorPos : inp.value.length);
+        inp.setSelectionRange(pos, pos);
+      } catch (_) {}
+      autoResizeNoteFields();
+    }, 15);
+  }
+  function insertNoteBlock(pg, type = 'text', afterId = null, initial = {}) {
+    const blks = ensurePageBlocks(pg);
+    const nb = type === 'toggle'
+      ? { id: makeNoteBlockId(), type: 'toggle', title: initial.title || '', body: initial.body || '', open: true }
+      : (type === 'todo'
+          ? { id: makeNoteBlockId(), type: 'todo', text: initial.text || '', done: !!initial.done }
+          : { id: makeNoteBlockId(), type, text: initial.text || '' });
+    if (afterId) {
+      const idx = blks.findIndex(b => b.id === afterId);
+      if (idx >= 0) {
+        // If current block is an empty plain text block and user clicked a formatting button, convert in-place
+        if (blks[idx].type === 'text' && !blks[idx].text.trim() && type !== 'text' && !initial.forceAfter) {
+          blks[idx] = nb;
+        } else {
+          blks.splice(idx + 1, 0, nb);
+        }
+      } else {
+        blks.push(nb);
+      }
+    } else {
+      const last = blks[blks.length - 1];
+      if (last && last.type === 'text' && !last.text.trim() && type !== 'text' && !initial.forceAfter) {
+        blks[blks.length - 1] = nb;
+      } else {
+        blks.push(nb);
+      }
+    }
+    pg.updatedAt = Date.now();
+    S.notesUpdatedAt = Date.now();
+    bdFocusedBlockId = nb.id;
+    saveState();
+    return nb;
+  }
 
   const getNotePages = () => (S.notes && Array.isArray(S.notes.pages)) ? S.notes.pages : [];
   const getNoteById = id => getNotePages().find(p => p.id === id) || null;
@@ -5132,18 +5377,22 @@ textarea { resize: vertical; width: 100%; }
       return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
   }
-  function createNotePage({ title = 'Untitled', body = '', tags = [], parentId = null, tint = 'none' } = {}) {
+  function createNotePage({ title = 'Untitled', body = '', blocks = null, tags = [], parentId = null, tint = 'none' } = {}) {
     if (!S.notes || !Array.isArray(S.notes.pages)) S.notes = { pages: [], migratedV2: true };
     const now = Date.now();
     const cleanTags = [...new Set(tags.map(t => String(t).replace(/^#/, '').trim().toLowerCase()).filter(Boolean))];
+    const initBlocks = (Array.isArray(blocks) && blocks.length)
+      ? blocks
+      : [{ id: makeNoteBlockId(), type: 'text', text: body || '' }];
     const pg = {
       id: 'pg-' + now + '-' + Math.floor(Math.random() * 1000),
       title: title || 'Untitled',
-      body,
+      body: '',
       tags: cleanTags,
       tint,
       pinned: false,
       parentId: parentId || null,
+      blocks: initBlocks,
       checklist: [],
       toggles: [],
       createdAt: now,
@@ -5152,6 +5401,7 @@ textarea { resize: vertical; width: 100%; }
     S.notes.pages.unshift(pg);
     if (parentId) bdCollapsed[parentId] = false;
     bdSelectedId = pg.id;
+    bdFocusedBlockId = initBlocks[0].id;
     bdMobileEditing = true;
     S.notesUpdatedAt = now;
     saveState();
@@ -5202,8 +5452,7 @@ textarea { resize: vertical; width: 100%; }
         if (q) {
           const hay = [
             p.title, p.body, ...(p.tags || []),
-            ...(p.checklist || []).map(c => c.text),
-            ...(p.toggles || []).map(t => t.title + ' ' + t.body)
+            ...(p.blocks || []).map(b => b.type === 'toggle' ? (b.title + ' ' + b.body) : (b.text || ''))
           ].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
@@ -5211,7 +5460,9 @@ textarea { resize: vertical; width: 100%; }
       }));
       sidebarHtml = matched.length ? matched.map(p => {
         const pathNames = getNoteAncestors(p.id).slice(0, -1).map(a => a.title || 'Untitled');
-        const subMeta = [pathNames.length ? 'in ' + pathNames.join(' / ') : '', (p.tags || []).map(t => '#' + t).join(' ')].filter(Boolean).join(' · ');
+        const todos = (p.blocks || []).filter(b => b.type === 'todo');
+        const todoBadge = todos.length ? `${todos.filter(b => b.done).length}/${todos.length} ✓` : '';
+        const subMeta = [pathNames.length ? 'in ' + pathNames.join(' / ') : '', (p.tags || []).map(t => '#' + t).join(' '), todoBadge].filter(Boolean).join(' · ');
         const childCount = getNoteChildren(p.id).length;
         return `
           <div class="bd-tree-row ${p.id === bdSelectedId ? 'active' : ''}" data-act="bd-select" data-id="${esc(p.id)}">
@@ -5232,6 +5483,9 @@ textarea { resize: vertical; width: 100%; }
           const isCollapsed = !!bdCollapsed[p.id];
           const indent = Math.min(depth, 5) * 14;
           const tagsStr = (p.tags || []).slice(0, 3).map(t => '#' + t).join(' ');
+          const todos = (p.blocks || []).filter(b => b.type === 'todo');
+          const todoStr = todos.length ? `${todos.filter(b => b.done).length}/${todos.length} ✓` : '';
+          const subStr = [tagsStr, todoStr].filter(Boolean).join(' · ');
           return `
             <div class="bd-tree-row ${p.id === bdSelectedId ? 'active' : ''}" style="padding-left:${8 + indent}px" data-act="bd-select" data-id="${esc(p.id)}">
               ${hasKids
@@ -5240,7 +5494,7 @@ textarea { resize: vertical; width: 100%; }
               <span class="bd-tint-dot" style="background:${tintDotColor(p.tint)}"></span>
               <div class="bd-tree-main">
                 <div class="bd-tree-title">${p.pinned ? '<span style="color:var(--accent)">★</span>' : ''}<span data-bd-sidebar-title="${esc(p.id)}">${esc(p.title || 'Untitled')}</span></div>
-                ${tagsStr ? `<div class="bd-tree-sub">${esc(tagsStr)}</div>` : ''}
+                ${subStr ? `<div class="bd-tree-sub">${esc(subStr)}</div>` : ''}
               </div>
               ${hasKids ? `<span class="bd-tree-count" title="${subKids.length} sub-page${subKids.length === 1 ? '' : 's'}">${subKids.length}</span>` : ''}
             </div>
@@ -5252,53 +5506,97 @@ textarea { resize: vertical; width: 100%; }
         : `<div class="mute" style="text-align:center;padding:24px 10px;font-size:12.5px">No pages yet.<br>Quick-dump above or tap <strong>+ New Page</strong>!</div>`;
     }
 
-    // Build Spacious Right-Side Notion-style Page Editor
+    // Build Spacious Right-Side Apple Notes + Notion Inline Block Editor
     const cur = bdSelectedId ? getNoteById(bdSelectedId) : null;
     let editorHtml = '';
     if (!cur) {
       editorHtml = `
         <div class="bd-editor" style="align-items:center;justify-content:center;text-align:center">
           <div style="font-weight:800;font-size:16px">Your open Brain Dump</div>
-          <div class="mute" style="max-width:340px;font-size:13px">Create a page, tag it like Apple Notes, and nest sub-pages, checklists, or toggles inside it like Notion.</div>
+          <div class="mute" style="max-width:340px;font-size:13px">Write freely with inline checklists, headings, bullets, toggles, #tags, and nested sub-pages.</div>
           <button class="primary sm" data-act="bd-new-page">+ Create First Page</button>
         </div>`;
     } else {
+      const blocks = ensurePageBlocks(cur);
       const crumbs = getNoteAncestors(cur.id);
       const subPages = sortNoteList(getNoteChildren(cur.id));
       const descendants = getNoteDescendantIds(cur.id);
       const moveTargets = pages.filter(p => p.id !== cur.id && !descendants.has(p.id));
       const updatedStr = cur.updatedAt ? new Date(cur.updatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      const todoBlocks = blocks.filter(b => b.type === 'todo');
+      const todoSummary = todoBlocks.length ? `${todoBlocks.filter(b => b.done).length}/${todoBlocks.length} checked` : '';
 
-      const checklistHtml = (cur.checklist || []).map(c => `
-        <div class="bd-chk-row ${c.done ? 'done' : ''}">
-          <button type="button" class="task-chk ${c.done ? 'checked' : ''}" data-act="bd-toggle-chk" data-cid="${esc(c.id)}" aria-label="Toggle item">${c.done ? '✓' : ''}</button>
-          <input type="text" class="bd-chk-input" data-cid="${esc(c.id)}" value="${esc(c.text)}" placeholder="To-do item...">
-          <button type="button" class="sm" style="padding:2px 6px;background:transparent;color:var(--mute)" data-act="bd-del-chk" data-cid="${esc(c.id)}" aria-label="Remove item">×</button>
-        </div>`).join('');
-
-      const togglesHtml = (cur.toggles || []).map(tg => `
-        <div class="bd-toggle-block">
-          <div class="bd-toggle-head">
-            <button type="button" class="bd-twisty" data-act="bd-flip-toggle" data-tid="${esc(tg.id)}" aria-label="Expand toggle">${tg.open ? '▾' : '▸'}</button>
-            <input type="text" class="bd-toggle-title-input" data-tid="${esc(tg.id)}" value="${esc(tg.title)}" placeholder="Toggle heading...">
-            <button type="button" class="sm" style="padding:2px 6px;background:transparent;color:var(--mute)" data-act="bd-del-toggle" data-tid="${esc(tg.id)}" aria-label="Remove toggle">×</button>
-          </div>
-          ${tg.open ? `<div class="bd-toggle-body"><textarea class="bd-toggle-body-input" data-tid="${esc(tg.id)}" placeholder="Hidden details inside this toggle...">${esc(tg.body || '')}</textarea></div>` : ''}
-        </div>`).join('');
-
-      const subPagesHtml = subPages.length ? `
-        <div class="bd-subpage-grid">
-          ${subPages.map(sp => {
-            const grandKids = getNoteChildren(sp.id).length;
-            return `<button type="button" class="bd-subpage-card" data-act="bd-select" data-id="${esc(sp.id)}">
-              <div style="min-width:0;flex:1">
-                <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sp.title || 'Untitled')}</div>
-                <div class="mute" style="font-size:11px">${grandKids ? `${grandKids} nested inside` : ((sp.tags || []).slice(0, 2).map(t => '#' + t).join(' ') || 'Open sub-page')}</div>
+      const blocksHtml = blocks.map((b, idx) => {
+        if (b.type === 'toggle') {
+          return `
+            <div class="bd-toggle-block" data-bid="${esc(b.id)}">
+              <div class="bd-toggle-head">
+                <button type="button" class="bd-twisty" data-act="bd-blk-flip-toggle" data-bid="${esc(b.id)}" aria-label="Expand toggle">${b.open ? '▾' : '▸'}</button>
+                <input type="text" class="bd-blk-toggle-title" data-bid="${esc(b.id)}" value="${esc(b.title || '')}" placeholder="Toggle heading...">
+                <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Remove toggle">×</button>
               </div>
-              <span class="mute">→</span>
-            </button>`;
-          }).join('')}
-        </div>` : `<div class="mute" style="font-size:12px">No sub-pages yet — click <strong>+ Sub-page</strong> to nest a page inside this one.</div>`;
+              ${b.open ? `<div class="bd-toggle-body"><textarea class="bd-blk-toggle-body bd-auto-grow" rows="2" data-bid="${esc(b.id)}" placeholder="Tucked details inside this toggle...">${esc(b.body || '')}</textarea></div>` : ''}
+            </div>`;
+        }
+        if (b.type === 'todo') {
+          return `
+            <div class="bd-blk is-todo ${b.done ? 'is-done' : ''}" data-bid="${esc(b.id)}">
+              <button type="button" class="task-chk ${b.done ? 'checked' : ''}" data-act="bd-blk-toggle-todo" data-bid="${esc(b.id)}" aria-label="Toggle checklist item">${b.done ? '✓' : ''}</button>
+              <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="todo" placeholder="To-do item...">${esc(b.text || '')}</textarea>
+              <span class="bd-blk-acts">
+                <button type="button" class="bd-blk-act-btn" data-act="bd-blk-to-task" data-bid="${esc(b.id)}" title="Copy this item to your Tasks list">→ Task</button>
+                <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete line">×</button>
+              </span>
+            </div>`;
+        }
+        if (b.type === 'bullet') {
+          return `
+            <div class="bd-blk is-bullet" data-bid="${esc(b.id)}">
+              <span class="bd-blk-bullet">•</span>
+              <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="bullet" placeholder="List item...">${esc(b.text || '')}</textarea>
+              <span class="bd-blk-acts">
+                <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete line">×</button>
+              </span>
+            </div>`;
+        }
+        if (b.type === 'heading') {
+          return `
+            <div class="bd-blk is-heading" data-bid="${esc(b.id)}">
+              <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="heading" placeholder="Heading...">${esc(b.text || '')}</textarea>
+              <span class="bd-blk-acts">
+                <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete heading">×</button>
+              </span>
+            </div>`;
+        }
+        const ph = idx === 0 && blocks.length === 1
+          ? 'Start typing... or type [] for a checklist, - for bullet, # for heading'
+          : 'Write a line...';
+        return `
+          <div class="bd-blk is-text" data-bid="${esc(b.id)}">
+            <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="text" placeholder="${ph}">${esc(b.text || '')}</textarea>
+            ${blocks.length > 1 ? `<span class="bd-blk-acts"><button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete line">×</button></span>` : ''}
+          </div>`;
+      }).join('');
+
+      const subPagesSectionHtml = subPages.length ? `
+        <div class="bd-section">
+          <div class="bd-section-head">
+            <span class="bd-section-lbl">Inside this page (${subPages.length})</span>
+            <button type="button" class="ghost sm" data-act="bd-new-subpage" style="padding:3px 9px;font-size:12px">+ Sub-page</button>
+          </div>
+          <div class="bd-subpage-grid">
+            ${subPages.map(sp => {
+              const grandKids = getNoteChildren(sp.id).length;
+              return `<button type="button" class="bd-subpage-card" data-act="bd-select" data-id="${esc(sp.id)}">
+                <div style="min-width:0;flex:1">
+                  <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sp.title || 'Untitled')}</div>
+                  <div class="mute" style="font-size:11px">${grandKids ? `${grandKids} nested inside` : ((sp.tags || []).slice(0, 2).map(t => '#' + t).join(' ') || 'Open sub-page')}</div>
+                </div>
+                <span class="mute">→</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>` : '';
 
       editorHtml = `
         <div class="bd-editor" data-tint="${esc(cur.tint || 'none')}">
@@ -5327,31 +5625,23 @@ textarea { resize: vertical; width: 100%; }
             </div>
           </div>
 
-          <textarea id="bdBodyInput" class="bd-body-input" placeholder="Write anything freely — thoughts, outlines, links, lists...">${esc(cur.body || '')}</textarea>
-
-          <div class="bd-section">
-            <div class="bd-section-head">
-              <span class="bd-section-lbl">Inside this page (${subPages.length})</span>
-              <button type="button" class="ghost sm" data-act="bd-new-subpage" style="padding:3px 9px;font-size:12px">+ Sub-page</button>
+          <div class="bd-block-bar">
+            <div class="row" style="gap:5px">
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="todo" title="Insert inline checkbox">☐ Checklist</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="bullet" title="Insert bullet line">• Bullet</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="heading" title="Insert section heading">H Heading</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="toggle" title="Insert collapsible toggle">▸ Toggle</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="text" title="Insert text line">+ Text</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-new-subpage" title="Nest a new sub-page inside this note">+ Sub-page</button>
             </div>
-            ${subPagesHtml}
+            <span class="bd-shortcut-hint">Shortcuts: [] · - · # · &gt;</span>
           </div>
 
-          <div class="bd-section">
-            <div class="bd-section-head">
-              <span class="bd-section-lbl">Checklist ${(cur.checklist || []).length ? `(${(cur.checklist || []).filter(c => c.done).length}/${(cur.checklist || []).length})` : ''}</span>
-              <button type="button" class="ghost sm" data-act="bd-add-chk" style="padding:3px 9px;font-size:12px">+ Check item</button>
-            </div>
-            ${checklistHtml || '<div class="mute" style="font-size:12px">Add checkable sub-items right inside this note.</div>'}
+          <div class="bd-blocks" id="bdBlocksCanvas" data-act="bd-canvas-click">
+            ${blocksHtml}
           </div>
 
-          <div class="bd-section">
-            <div class="bd-section-head">
-              <span class="bd-section-lbl">Collapsible Toggles ${(cur.toggles || []).length ? `(${(cur.toggles || []).length})` : ''}</span>
-              <button type="button" class="ghost sm" data-act="bd-add-toggle" style="padding:3px 9px;font-size:12px">+ Toggle block</button>
-            </div>
-            ${togglesHtml || '<div class="mute" style="font-size:12px">Tuck extra details or study notes into collapsible blocks.</div>'}
-          </div>
+          ${subPagesSectionHtml}
 
           <div class="bd-editor-foot">
             <div class="row" style="gap:6px">
@@ -5361,7 +5651,10 @@ textarea { resize: vertical; width: 100%; }
                 ${moveTargets.map(mt => `<option value="${esc(mt.id)}" ${cur.parentId === mt.id ? 'selected' : ''}>${esc(getNoteAncestors(mt.id).map(a => a.title || 'Untitled').join(' / '))}</option>`).join('')}
               </select>
             </div>
-            <span class="mute" style="font-size:11.5px">${updatedStr ? 'Updated ' + esc(updatedStr) : ''}</span>
+            <div class="row" style="gap:10px">
+              ${todoSummary ? `<span class="badge" style="font-size:11px">${esc(todoSummary)}</span>` : ''}
+              <span class="mute" style="font-size:11.5px">${updatedStr ? 'Updated ' + esc(updatedStr) : ''}</span>
+            </div>
           </div>
         </div>
       `;
@@ -5387,7 +5680,7 @@ textarea { resize: vertical; width: 100%; }
       </div>
 
       <div class="bd-toolbar">
-        <input type="text" id="bdSearchInput" class="bd-search" value="${esc(bdSearchQuery)}" placeholder="Search pages, sub-pages, or #tags..." aria-label="Search brain dump">
+        <input type="text" id="bdSearchInput" class="bd-search" value="${esc(bdSearchQuery)}" placeholder="Search pages, checklists, or #tags..." aria-label="Search brain dump">
         ${isFiltering ? '<button class="ghost sm" data-act="bd-clear-filters">Clear Filter</button>' : ''}
       </div>
 
@@ -5402,17 +5695,16 @@ textarea { resize: vertical; width: 100%; }
         ${editorHtml}
       </div>
     `;
+    autoResizeNoteFields();
   }
 
   function renderAll() {
     renderHeader();
     renderGCal();
-    renderCountdowns();
+    renderNotes();
     renderWeather();
     renderDeadlines();
-    renderWeek();
-    renderHabits();
-    renderNotes();
+    renderCountdowns();
   }
 
   // ========= MODALS =========
@@ -5933,20 +6225,32 @@ textarea { resize: vertical; width: 100%; }
       </div>
       <div style="border-top:2px dashed var(--line);padding-top:12px;margin-bottom:12px">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <div style="font-weight:800;font-size:13.5px">2-Way Google Tasks Sync</div>
-          <span class="badge">${isGTasksConnected() ? 'Connected' : (S.gcal.tasksClientId ? 'Ready to Connect' : 'Optional')}</span>
+          <div style="font-weight:800;font-size:13.5px">Tasks Sync Mode</div>
+          <span class="badge">${isCloudTasksMode() ? 'Built-in Cloud' : (isGTasksConnected() ? 'Google Connected' : (S.gcal.tasksClientId ? 'Ready' : 'Optional'))}</span>
         </div>
+        <div class="field" style="margin-bottom:10px">
+          <div class="row">
+            <button type="button" class="sm ${!isCloudTasksMode() ? 'primary' : 'ghost'}" data-act="tasks-mode" data-val="google">Google Tasks (2-Way)</button>
+            <button type="button" class="sm ${isCloudTasksMode() ? 'primary' : 'ghost'}" data-act="tasks-mode" data-val="cloud">Built-in Cloud Tasks (Never Sign In)</button>
+          </div>
+          <span class="mute" style="font-size:11.5px;margin-top:4px">Google's browser tokens expire every hour (so mobile Safari asks to reconnect). Built-in Cloud Tasks sync automatically between Mac &amp; iPhone via Supabase and never ask you to sign in.</span>
+        </div>
+        ${isCloudTasksMode() && gtasksState.items.length ? `
+          <div class="row" style="margin-bottom:10px">
+            <button type="button" class="ghost sm" data-act="copy-gtasks-to-cloud">Copy ${gtasksState.items.length} Google Tasks into Built-in</button>
+          </div>
+        ` : ''}
         <div class="field">
           <label>Google Tasks Account (email)</label>
           <input type="text" id="gtasksAcct" value="${esc(S.gcal.tasksAccount !== undefined ? S.gcal.tasksAccount : 'orlqcx@gmail.com')}" placeholder="orlqcx@gmail.com">
         </div>
         <div class="field" style="margin-bottom:8px">
-          <label>Google Cloud OAuth Client ID (for real 2-way sync)</label>
+          <label>Google Cloud OAuth Client ID (for Calendar API &amp; 2-way Tasks)</label>
           <input type="text" id="gtasksClientId" value="${esc(S.gcal.tasksClientId || '')}" placeholder="1234567890-xxxx.apps.googleusercontent.com">
           <span class="mute" style="font-size:11.5px">Authorized JavaScript origin: <code>${esc(location.origin.startsWith('http') ? location.origin : 'https://orlqcx.github.io')}</code>. Syncs via Supabase so you only paste this once.</span>
         </div>
         <div class="row">
-          <button class="primary sm" data-act="connect-gtasks" data-force="${isGTasksConnected() ? '1' : '0'}">${isGTasksConnected() ? 'Switch / Reconnect' : 'Connect Google Tasks'}</button>
+          <button class="primary sm" data-act="connect-gtasks" data-force="${isGTasksConnected() ? '1' : '0'}">${isGTasksConnected() ? 'Switch / Reconnect' : 'Connect Google'}</button>
           ${isGTasksConnected() ? '<button class="ghost sm" data-act="refresh-gtasks">Sync Now</button><button class="danger sm" data-act="disconnect-gtasks">Disconnect</button>' : ''}
         </div>
       </div>
@@ -6644,46 +6948,100 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       showToast(desc.size > 1 ? `Deleted page and ${desc.size - 1} sub-page(s)` : 'Page deleted');
       return;
     }
-    if (act === 'bd-add-chk') {
+    if (act === 'bd-ins-blk') {
       const pg = getNoteById(bdSelectedId);
       if (!pg) return;
-      if (!Array.isArray(pg.checklist)) pg.checklist = [];
-      const cid = 'ck-' + Date.now();
-      pg.checklist.push({ id: cid, text: '', done: false });
-      pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes();
-      setTimeout(() => document.querySelector(`.bd-chk-input[data-cid="${cid}"]`)?.focus(), 30);
+      const btype = btn.dataset.btype || 'text';
+      const nb = insertNoteBlock(pg, btype, bdFocusedBlockId);
+      renderNotes();
+      focusNoteBlock(nb.id, 'end');
       return;
     }
-    if (act === 'bd-toggle-chk') {
-      const pg = getNoteById(bdSelectedId);
-      const item = pg && (pg.checklist || []).find(c => c.id === btn.dataset.cid);
-      if (item) { item.done = !item.done; pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
-      return;
-    }
-    if (act === 'bd-del-chk') {
-      const pg = getNoteById(bdSelectedId);
-      if (pg) { pg.checklist = (pg.checklist || []).filter(c => c.id !== btn.dataset.cid); pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
-      return;
-    }
-    if (act === 'bd-add-toggle') {
+    if (act === 'bd-canvas-click') {
+      if (e.target.id !== 'bdBlocksCanvas') return;
       const pg = getNoteById(bdSelectedId);
       if (!pg) return;
-      if (!Array.isArray(pg.toggles)) pg.toggles = [];
-      const tid = 'tg-' + Date.now();
-      pg.toggles.push({ id: tid, title: '', body: '', open: true });
-      pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes();
-      setTimeout(() => document.querySelector(`.bd-toggle-title-input[data-tid="${tid}"]`)?.focus(), 30);
+      const blks = ensurePageBlocks(pg);
+      const last = blks[blks.length - 1];
+      if (last && last.type !== 'toggle') {
+        focusNoteBlock(last.id, 'end');
+      } else {
+        const nb = insertNoteBlock(pg, 'text', last ? last.id : null, { forceAfter: true });
+        renderNotes();
+        focusNoteBlock(nb.id, 'end');
+      }
       return;
     }
-    if (act === 'bd-flip-toggle') {
+    if (act === 'bd-blk-toggle-todo') {
       const pg = getNoteById(bdSelectedId);
-      const tg = pg && (pg.toggles || []).find(t => t.id === btn.dataset.tid);
-      if (tg) { tg.open = !tg.open; S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
+      const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
+      if (blk) {
+        blk.done = !blk.done;
+        pg.updatedAt = Date.now();
+        S.notesUpdatedAt = Date.now();
+        saveState();
+        renderNotes();
+      }
       return;
     }
-    if (act === 'bd-del-toggle') {
+    if (act === 'edit-mantra') {
+      const slot = document.getElementById('mantraSlot');
+      if (!slot) return;
+      slot.innerHTML = `<input type="text" id="mantraInlineInput" class="mantra-input" value="${esc(S.profile.dailyMantra || '')}" placeholder="Write a little note, vibe, or intention..." maxlength="90">`;
+      const inp = document.getElementById('mantraInlineInput');
+      if (inp) {
+        inp.focus();
+        inp.select();
+        const commit = () => {
+          S.profile.dailyMantra = inp.value.trim();
+          saveState();
+          renderHeader();
+        };
+        inp.addEventListener('blur', commit, { once: true });
+        inp.addEventListener('keydown', ev => {
+          if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); }
+          if (ev.key === 'Escape') { ev.preventDefault(); renderHeader(); }
+        });
+      }
+      return;
+    }
+    if (act === 'bd-blk-to-task') {
       const pg = getNoteById(bdSelectedId);
-      if (pg) { pg.toggles = (pg.toggles || []).filter(t => t.id !== btn.dataset.tid); pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); }
+      const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
+      if (blk && (blk.text || '').trim()) {
+        addTaskUnified(blk.text.trim());
+        showToast('Sent to Tasks');
+      } else {
+        showToast('Type a checklist item first');
+      }
+      return;
+    }
+    if (act === 'bd-blk-flip-toggle') {
+      const pg = getNoteById(bdSelectedId);
+      const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
+      if (blk) {
+        blk.open = !blk.open;
+        S.notesUpdatedAt = Date.now();
+        saveState();
+        renderNotes();
+      }
+      return;
+    }
+    if (act === 'bd-blk-del') {
+      const pg = getNoteById(bdSelectedId);
+      if (!pg) return;
+      const blks = ensurePageBlocks(pg);
+      const idx = blks.findIndex(b => b.id === btn.dataset.bid);
+      if (idx >= 0) {
+        blks.splice(idx, 1);
+        if (!blks.length) blks.push({ id: makeNoteBlockId(), type: 'text', text: '' });
+        const focusTarget = blks[Math.max(0, idx - 1)];
+        pg.updatedAt = Date.now();
+        S.notesUpdatedAt = Date.now();
+        saveState();
+        renderNotes();
+        if (focusTarget) focusNoteBlock(focusTarget.id, 'end');
+      }
       return;
     }
 
@@ -6838,7 +7196,41 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       showToast('Disconnected from Google Tasks');
       return;
     }
+    if (act === 'tasks-mode') {
+      const next = btn.dataset.val === 'cloud' ? 'cloud' : 'google';
+      S.gcal.tasksMode = next;
+      let copied = 0;
+      if (next === 'cloud' && (!Array.isArray(S.tasks) || !S.tasks.length) && gtasksState.items.length) {
+        copied = copyGTasksToBuiltIn();
+      }
+      saveState();
+      if (backdrop.classList.contains('open')) openGCalModal();
+      renderGCal();
+      if (next === 'cloud') {
+        showToast(copied ? `Switched to Built-in Tasks (copied ${copied} items — never asks to sign in)` : 'Switched to Built-in Cloud Tasks (never asks to sign in)');
+      } else {
+        showToast('Switched to 2-Way Google Tasks');
+        if (isGTasksConnected()) gtasksSyncAll(true);
+      }
+      return;
+    }
+    if (act === 'copy-gtasks-to-cloud') {
+      const added = copyGTasksToBuiltIn();
+      renderGCal();
+      if (backdrop.classList.contains('open')) openGCalModal();
+      showToast(added ? `Copied ${added} task${added === 1 ? '' : 's'} into Built-in Tasks` : 'All Google Tasks are already in Built-in Tasks');
+      return;
+    }
     if (act === 'refresh-gtasks') {
+      if (isCloudTasksMode()) {
+        if (S.sync.mode !== 'local') {
+          const ok = await cloudPull(true);
+          showToast(ok ? 'Synced tasks from Cloud' : 'Tasks up to date');
+        } else {
+          showToast('Tasks saved locally');
+        }
+        return;
+      }
       if (isGTasksConnected()) {
         gtasksSyncAll(false);
       } else if (S.sync.mode !== 'local') {
@@ -6853,29 +7245,20 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       const inp = document.getElementById('newTaskInput');
       const txt = (inp?.value || '').trim();
       if (!txt) return;
-      if (isGTasksConnected() || hasCachedGTasks()) {
-        inp.value = '';
-        gtasksAdd(txt);
-        setTimeout(() => document.getElementById('newTaskInput')?.focus(), 20);
-        return;
-      }
-      if (!Array.isArray(S.tasks)) S.tasks = [];
-      S.tasks.unshift({ id: 'tk-' + Date.now(), text: txt, done: false, createdAt: Date.now() });
-      S.tasksUpdatedAt = Date.now();
-      saveState();
-      renderGCal();
+      inp.value = '';
+      addTaskUnified(txt);
       setTimeout(() => document.getElementById('newTaskInput')?.focus(), 20);
       return;
     }
     if (act === 'toggle-task') {
-      if (isGTasksConnected() || hasCachedGTasks()) { gtasksToggle(btn.dataset.id); return; }
+      if (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) { gtasksToggle(btn.dataset.id); return; }
       if (!Array.isArray(S.tasks)) S.tasks = [];
       const tk = S.tasks.find(t => t.id === btn.dataset.id);
       if (tk) { tk.done = !tk.done; S.tasksUpdatedAt = Date.now(); saveState(); renderGCal(); }
       return;
     }
     if (act === 'del-task') {
-      if (isGTasksConnected() || hasCachedGTasks()) { gtasksDelete(btn.dataset.id); return; }
+      if (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) { gtasksDelete(btn.dataset.id); return; }
       S.tasks = (S.tasks || []).filter(t => t.id !== btn.dataset.id);
       S.tasksUpdatedAt = Date.now();
       saveState();
@@ -6883,7 +7266,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
     if (act === 'clear-done-tasks') {
-      if (isGTasksConnected() || hasCachedGTasks()) { gtasksClearDone(); return; }
+      if (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) { gtasksClearDone(); return; }
       S.tasks = (S.tasks || []).filter(t => !t.done);
       S.tasksUpdatedAt = Date.now();
       saveState();
@@ -7634,27 +8017,65 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       }
       return;
     }
-    if (t.id === 'bdBodyInput') {
+    if (t.classList && t.classList.contains('bd-blk-input')) {
       const pg = getNoteById(bdSelectedId);
-      if (pg) { pg.body = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
+      const blk = pg && ensurePageBlocks(pg).find(b => b.id === t.dataset.bid);
+      if (!blk) return;
+      t.style.height = 'auto';
+      t.style.height = Math.max(24, t.scrollHeight) + 'px';
+      const val = t.value;
+      // Live Notion / Apple Notes markdown shortcuts inside plain text lines
+      if (blk.type === 'text') {
+        const todoM = val.match(/^\[(x|X| )?\] (.*)$/);
+        const bulM = val.match(/^[-*] (.*)$/);
+        const headM = val.match(/^#{1,3} (.*)$/);
+        const togM = val.match(/^> (.*)$/);
+        if (todoM) {
+          blk.type = 'todo';
+          blk.done = todoM[1] === 'x' || todoM[1] === 'X';
+          blk.text = todoM[2] || '';
+          pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'end');
+          return;
+        }
+        if (bulM) {
+          blk.type = 'bullet';
+          blk.text = bulM[1] || '';
+          pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'end');
+          return;
+        }
+        if (headM) {
+          blk.type = 'heading';
+          blk.text = headM[1] || '';
+          pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'end');
+          return;
+        }
+        if (togM) {
+          blk.type = 'toggle';
+          blk.title = togM[1] || '';
+          blk.body = '';
+          blk.open = true;
+          delete blk.text;
+          pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'end');
+          return;
+        }
+      }
+      blk.text = val;
+      pg.updatedAt = Date.now();
+      scheduleNoteSave();
       return;
     }
-    if (t.classList && t.classList.contains('bd-chk-input')) {
+    if (t.classList && t.classList.contains('bd-blk-toggle-title')) {
       const pg = getNoteById(bdSelectedId);
-      const item = pg && (pg.checklist || []).find(c => c.id === t.dataset.cid);
-      if (item) { item.text = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
+      const blk = pg && ensurePageBlocks(pg).find(b => b.id === t.dataset.bid);
+      if (blk) { blk.title = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
       return;
     }
-    if (t.classList && t.classList.contains('bd-toggle-title-input')) {
+    if (t.classList && t.classList.contains('bd-blk-toggle-body')) {
       const pg = getNoteById(bdSelectedId);
-      const tg = pg && (pg.toggles || []).find(x => x.id === t.dataset.tid);
-      if (tg) { tg.title = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
-      return;
-    }
-    if (t.classList && t.classList.contains('bd-toggle-body-input')) {
-      const pg = getNoteById(bdSelectedId);
-      const tg = pg && (pg.toggles || []).find(x => x.id === t.dataset.tid);
-      if (tg) { tg.body = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
+      const blk = pg && ensurePageBlocks(pg).find(b => b.id === t.dataset.bid);
+      t.style.height = 'auto';
+      t.style.height = Math.max(44, t.scrollHeight) + 'px';
+      if (blk) { blk.body = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
       return;
     }
     if (t.id === 'bdSearchInput') {
@@ -8128,8 +8549,79 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
   });
 
+  document.addEventListener('focusin', e => {
+    const t = e.target;
+    if (t && t.dataset && t.dataset.bid) {
+      bdFocusedBlockId = t.dataset.bid;
+    }
+  });
+
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
+    if (e.target && e.target.classList && e.target.classList.contains('bd-blk-input')) {
+      const t = e.target;
+      const pg = getNoteById(bdSelectedId);
+      if (pg) {
+        const blks = ensurePageBlocks(pg);
+        const idx = blks.findIndex(b => b.id === t.dataset.bid);
+        const blk = idx >= 0 ? blks[idx] : null;
+        if (blk && e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          // Pressing Enter on an empty checklist or bullet exits back to plain text
+          if ((blk.type === 'todo' || blk.type === 'bullet') && !t.value.trim()) {
+            blk.type = 'text';
+            delete blk.done;
+            blk.text = '';
+            pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'start');
+            return;
+          }
+          const pos = t.selectionStart ?? t.value.length;
+          const before = t.value.slice(0, pos);
+          const after = t.value.slice(t.selectionEnd ?? pos);
+          blk.text = before;
+          const nextType = (blk.type === 'todo' || blk.type === 'bullet') ? blk.type : 'text';
+          const nb = insertNoteBlock(pg, nextType, blk.id, { text: after, done: false, forceAfter: true });
+          renderNotes();
+          focusNoteBlock(nb.id, 'start');
+          return;
+        }
+        if (blk && e.key === 'Backspace' && t.selectionStart === 0 && t.selectionEnd === 0) {
+          if (blk.type === 'todo' || blk.type === 'bullet' || blk.type === 'heading') {
+            e.preventDefault();
+            blk.type = 'text';
+            delete blk.done;
+            pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'start');
+            return;
+          }
+          if (blk.type === 'text' && idx > 0) {
+            const prev = blks[idx - 1];
+            if (prev && prev.type !== 'toggle') {
+              e.preventDefault();
+              const prevLen = (prev.text || '').length;
+              prev.text = (prev.text || '') + (blk.text || '');
+              blks.splice(idx, 1);
+              pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(prev.id, prevLen);
+              return;
+            }
+          }
+        }
+        if (blk && e.key === 'ArrowUp' && t.selectionStart === 0 && t.selectionEnd === 0 && idx > 0) {
+          const prev = blks[idx - 1];
+          if (prev) { e.preventDefault(); focusNoteBlock(prev.id, 'end'); return; }
+        }
+        if (blk && e.key === 'ArrowDown' && t.selectionStart === t.value.length && t.selectionEnd === t.value.length && idx < blks.length - 1) {
+          const next = blks[idx + 1];
+          if (next) { e.preventDefault(); focusNoteBlock(next.id, 'start'); return; }
+        }
+      }
+    }
+    if (e.key === 'Enter' && e.target && e.target.id === 'bdTitleInput') {
+      e.preventDefault();
+      const pg = getNoteById(bdSelectedId);
+      const first = pg && ensurePageBlocks(pg)[0];
+      if (first) focusNoteBlock(first.id, 'start');
+      return;
+    }
     if (e.key === 'Enter' && e.target && e.target.id === 'newTaskInput') {
       document.querySelector('[data-act="add-task"]')?.click();
     }
@@ -8162,11 +8654,12 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
   });
 
-  // Live EST Clock + Auto Dark Mode Schedule + Study Timer Tick + Midnight Rollover
+  // Live EST Clock + Auto Dark Mode Schedule + Proactive Google Token Refresh + Midnight Rollover
   setInterval(() => {
     const estEl = document.getElementById('estClock');
     if (estEl) estEl.textContent = fmtEstTime();
     if (applyAutoTheme()) renderHeader();
+    maybeProactiveTokenRefresh();
     const nowKey = toKey(new Date());
     if (nowKey !== todayKey) {
       const wasToday = selectedDay === todayKey;
@@ -8207,7 +8700,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     lastResumeSyncAt = now;
     fetchWeather(false);
     if (S.sync.mode !== 'local') cloudPull(true);
-    if (isGTasksConnected()) gtasksSyncAll(true);
+    if (!isCloudTasksMode() && isGTasksConnected()) gtasksSyncAll(true);
     if (isGCalApiConnected()) gcalApiSync(true);
     else if (S.gcal.tasksClientId && !isMobileTouch()) trySilentGTasksRefresh();
   }
@@ -8233,7 +8726,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
   fetchWeather(false);
   handleFitbitCallback();
   if (S.sync.mode !== 'local') cloudPull(true);
-  if (isGTasksConnected()) gtasksSyncAll(true);
+  if (!isCloudTasksMode() && isGTasksConnected()) gtasksSyncAll(true);
   if (isGCalApiConnected()) gcalApiSync(true);
   else if (S.gcal.tasksClientId) setTimeout(() => trySilentGTasksRefresh(), 1200);
 })();
