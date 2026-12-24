@@ -3191,8 +3191,9 @@ input, textarea, code,
     ).join('');
 
     const syncBtn = document.getElementById('syncStatusBtn');
+    const sbAuthed = typeof getSbAuthSession === 'function' && !!getSbAuthSession();
     if (S.sync.mode === 'supabase' && S.sync.supabaseUrl) {
-      syncBtn.textContent = S.sync.lastSyncedAt ? 'Synced' : 'Auto-Sync';
+      syncBtn.textContent = S.sync.lastSyncedAt ? (sbAuthed ? 'synced · locked' : 'synced') : (sbAuthed ? 'locked sync' : 'auto-sync');
     } else if (S.sync.mode === 'gist' && S.sync.gistToken) {
       syncBtn.textContent = 'Gist Sync';
     } else if (icloudFileHandle) {
@@ -7446,46 +7447,89 @@ input, textarea, code,
         ` : ''}
       `;
     } else if (tab === 'supabase') {
+      const sbAuth = getSbAuthSession();
+      const rlsSql = `alter table daily_nest_sync add column if not exists user_id uuid references auth.users(id);
+update daily_nest_sync set user_id = (select id from auth.users order by created_at asc limit 1) where user_id is null;
+alter table daily_nest_sync enable row level security;
+drop policy if exists "sync_rw" on daily_nest_sync;
+drop policy if exists "owner_only" on daily_nest_sync;
+create policy "owner_only" on daily_nest_sync
+  for all to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);`;
       body = `
         <div class="callout">
-          <strong>Instant Automatic Cloud Sync (Free Tier — Best for Mac + iPhone Safari):</strong><br>
-          Every water pour, habit check, PNG sticker, study session, and Fitbit step count (via Apple Health Shortcut) syncs silently across your Mac and iPhone!
+          <strong>automatic cloud sync (mac + iphone safari):</strong><br>
+          syncs your notes, tasks, top 3, shelf, deadlines, and memories automatically. sign in below + run the rls sql once to lock your database behind your email &amp; password.
         </div>
         <div class="field">
-          <label>Supabase Project URL</label>
+          <label>supabase project url</label>
           <input type="url" id="sbUrl" value="${esc(S.sync.supabaseUrl || '')}" placeholder="https://xxxx.supabase.co">
         </div>
         <div class="field">
-          <label>Supabase Publishable / Anon Key</label>
+          <label>supabase publishable / anon key</label>
           <input type="password" id="sbKey" value="${esc(S.sync.supabaseKey || '')}" placeholder="eyJhbGci... or sb_publishable_...">
         </div>
         <div class="field">
-          <label>Private Sync Passphrase / ID</label>
+          <label>sync id</label>
           <input type="text" id="sbSyncId" value="${esc(S.sync.syncId || 'my-daily-nest')}" placeholder="choose-a-unique-secret-id">
         </div>
+
+        <div style="border-top:2px dashed var(--line);padding-top:12px;margin:12px 0">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <div style="font-weight:800;font-size:13.5px">private account lock (supabase auth + rls)</div>
+            <span class="badge">${sbAuth ? 'signed in' : 'not locked yet'}</span>
+          </div>
+          ${sbAuth ? `
+            <div class="callout" style="margin-bottom:8px;padding:8px 11px">
+              signed in as <strong>${esc(sbAuth.email || 'your account')}</strong> · stays signed in automatically on this device.
+            </div>
+            <div class="row" style="margin-bottom:8px">
+              <button class="ghost sm" data-act="sb-sign-out">sign out on this device</button>
+            </div>
+          ` : `
+            <div class="row" style="margin-bottom:8px">
+              <div class="field" style="flex:1.2;margin:0">
+                <label>email</label>
+                <input type="email" id="sbAuthEmail" value="${esc(S.gcal.accountEmail || 'orlqcx@gmail.com')}" placeholder="you@gmail.com">
+              </div>
+              <div class="field" style="flex:1;margin:0">
+                <label>password (6+ chars)</label>
+                <input type="password" id="sbAuthPass" placeholder="••••••••">
+              </div>
+            </div>
+            <div class="row" style="margin-bottom:8px">
+              <button class="primary sm" data-act="sb-sign-in">sign in</button>
+              <button class="ghost sm" data-act="sb-sign-up">create account (1st time)</button>
+            </div>
+          `}
+          <details ${sbAuth ? 'open' : ''} style="margin-top:6px">
+            <summary class="mute" style="cursor:pointer;font-weight:700;font-size:12px">step 2: lock down database (1-time supabase sql)</summary>
+            <div class="mute" style="font-size:11.5px;margin:6px 0">
+              after creating your account above, paste this into <strong>supabase → sql editor → run</strong>. once run, nobody can read or edit your data without your email &amp; password.
+            </div>
+            <div class="code-block" id="sbRlsSqlBox">${esc(rlsSql)}</div>
+            <div class="row" style="margin-top:6px">
+              <button class="ghost sm" data-act="copy-rls-sql">copy lock-down sql</button>
+            </div>
+          </details>
+        </div>
+
         <details style="margin-bottom:12px">
-          <summary class="mute" style="cursor:pointer;font-weight:700">Show 1-time Supabase SQL setup (includes auto Fitbit steps table)</summary>
+          <summary class="mute" style="cursor:pointer;font-weight:700;font-size:12px">first-time table setup sql (only if table doesn't exist yet)</summary>
           <div class="code-block">create table if not exists daily_nest_sync (
   id text primary key,
+  user_id uuid references auth.users(id),
   payload jsonb not null,
   updated_at timestamptz default now()
 );
-create table if not exists daily_nest_steps (
-  sync_id text not null,
-  day text not null,
-  steps integer not null,
-  updated_at timestamptz default now(),
-  primary key (sync_id, day)
-);
 alter table daily_nest_sync enable row level security;
-alter table daily_nest_steps enable row level security;
-create policy "sync_rw" on daily_nest_sync for all using (true) with check (true);
-create policy "steps_rw" on daily_nest_steps for all using (true) with check (true);</div>
+create policy "owner_only" on daily_nest_sync for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);</div>
         </details>
         <div class="row">
-          <button class="primary sm" data-act="save-supabase">Save & Sync</button>
-          <button class="ghost sm" data-act="cloud-pull">⬇️ Pull Now</button>
-          <button class="ghost sm" data-act="cloud-push">⬆️ Push Now</button>
+          <button class="primary sm" data-act="save-supabase">save &amp; sync</button>
+          <button class="ghost sm" data-act="cloud-pull">pull now</button>
+          <button class="ghost sm" data-act="cloud-push">push now</button>
         </div>
         <div id="syncModalMsg" class="callout hidden" style="margin-top:10px;margin-bottom:0;font-weight:700"></div>
       `;
@@ -7529,7 +7573,34 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     `);
   }
 
-  // ========= CLOUD SYNC IMPLEMENTATIONS =========
+  // ========= CLOUD SYNC & SUPABASE AUTH (RLS) IMPLEMENTATIONS =========
+  const SB_AUTH_KEY = 'mcc.sb.auth.v1';
+  let sbAuthRefreshPromise = null;
+
+  function getSbAuthSession() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SB_AUTH_KEY) || 'null');
+      if (raw && raw.access_token && raw.refresh_token) return raw;
+    } catch (_) {}
+    return null;
+  }
+  function saveSbAuthSession(data) {
+    if (!data || !data.access_token) return null;
+    const prev = getSbAuthSession() || {};
+    const sess = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || prev.refresh_token || '',
+      expires_at: Date.now() + Math.max(60, Number(data.expires_in) || 3500) * 1000,
+      userId: (data.user && data.user.id) || prev.userId || '',
+      email: (data.user && data.user.email) || prev.email || ''
+    };
+    try { localStorage.setItem(SB_AUTH_KEY, JSON.stringify(sess)); } catch (_) {}
+    return sess;
+  }
+  function clearSbAuthSession() {
+    try { localStorage.removeItem(SB_AUTH_KEY); } catch (_) {}
+  }
+
   function cleanSupabaseUrl(raw) {
     let u = (raw || '').trim();
     if (!u) return '';
@@ -7537,11 +7608,100 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     u = u.replace(/\/rest\/v1.*$/i, '').replace(/\/+$/, '');
     return u;
   }
-  function sbHeaders(key, extra = {}) {
+  function sbHeaders(key, extra = {}, accessToken = '') {
     const h = { 'apikey': key, ...extra };
-    // New sb_publishable_ keys must only go on apikey; legacy eyJ JWT anon keys also use Authorization: Bearer
-    if (key && !key.startsWith('sb_')) h['Authorization'] = 'Bearer ' + key;
+    if (accessToken) {
+      h['Authorization'] = 'Bearer ' + accessToken;
+    } else if (key && !key.startsWith('sb_')) {
+      // Legacy eyJ JWT anon keys also use Authorization: Bearer when unauthenticated
+      h['Authorization'] = 'Bearer ' + key;
+    }
     return h;
+  }
+
+  async function ensureValidSbAuth() {
+    const sess = getSbAuthSession();
+    if (!sess) return null;
+    if (sess.expires_at > Date.now() + 60000) return sess;
+    if (!sess.refresh_token || !S.sync.supabaseUrl || !S.sync.supabaseKey) return null;
+    if (sbAuthRefreshPromise) return sbAuthRefreshPromise;
+    sbAuthRefreshPromise = (async () => {
+      try {
+        const base = cleanSupabaseUrl(S.sync.supabaseUrl);
+        const res = await fetch(`${base}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: { 'apikey': S.sync.supabaseKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: sess.refresh_token })
+        });
+        if (!res.ok) {
+          if (res.status === 400 || res.status === 401) clearSbAuthSession();
+          return null;
+        }
+        const data = await res.json();
+        return saveSbAuthSession(data);
+      } catch (_) {
+        return sess; // network offline: keep existing session intact
+      } finally {
+        sbAuthRefreshPromise = null;
+      }
+    })();
+    return sbAuthRefreshPromise;
+  }
+
+  async function sbAuthRequest(mode) {
+    captureSyncInputs();
+    if (!S.sync.supabaseUrl || !S.sync.supabaseKey) {
+      return setSyncStatus('enter your supabase project url and api key above first.', true);
+    }
+    const email = (document.getElementById('sbAuthEmail')?.value || '').trim();
+    const password = document.getElementById('sbAuthPass')?.value || '';
+    if (!email || !email.includes('@')) return setSyncStatus('enter a valid email address.', true);
+    if (password.length < 6) return setSyncStatus('password must be at least 6 characters.', true);
+    const base = cleanSupabaseUrl(S.sync.supabaseUrl);
+    const endpoint = mode === 'signup'
+      ? `${base}/auth/v1/signup`
+      : `${base}/auth/v1/token?grant_type=password`;
+    try {
+      setSyncStatus(mode === 'signup' ? 'creating your private account...' : 'signing in...');
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'apikey': S.sync.supabaseKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data.error_description || data.msg || data.message || `http ${res.status}`;
+        return setSyncStatus('auth error: ' + msg, true);
+      }
+      if (data && data.access_token) {
+        saveSbAuthSession(data);
+        renderHeader();
+        openSyncModal('supabase');
+        await cloudPull(true);
+        await cloudPush(false);
+        setSyncStatus('signed in & synced! now run the step 2 sql in supabase to lock your table.');
+      } else {
+        setSyncStatus('account created! check your email to confirm, then tap sign in.');
+      }
+    } catch (err) {
+      setSyncStatus('auth error: ' + err.message, true);
+    }
+  }
+
+  async function sbSignOut() {
+    const sess = getSbAuthSession();
+    clearSbAuthSession();
+    if (sess && sess.access_token && S.sync.supabaseUrl && S.sync.supabaseKey) {
+      try {
+        await fetch(`${cleanSupabaseUrl(S.sync.supabaseUrl)}/auth/v1/logout`, {
+          method: 'POST',
+          headers: sbHeaders(S.sync.supabaseKey, {}, sess.access_token)
+        });
+      } catch (_) {}
+    }
+    renderHeader();
+    openSyncModal('supabase');
+    setSyncStatus('signed out on this device.');
   }
   function setSyncStatus(msg, isErr = false) {
     const el = document.getElementById('syncModalMsg');
@@ -7578,16 +7738,30 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
           if (!silent) setSyncStatus('Please enter both your Supabase Project URL and API Key first.', true);
           return false;
         }
-        if (!silent) setSyncStatus('⏳ Saving to Supabase...');
+        if (!silent) setSyncStatus('saving to supabase...');
+        const authSess = await ensureValidSbAuth();
         const url = cleanSupabaseUrl(S.sync.supabaseUrl) + '/rest/v1/daily_nest_sync';
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: sbHeaders(S.sync.supabaseKey, {
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates'
-          }),
-          body: JSON.stringify({ id: S.sync.syncId || 'my-daily-nest', payload: S, updated_at: new Date().toISOString() })
-        });
+        const rowBody = {
+          id: S.sync.syncId || 'my-daily-nest',
+          payload: S,
+          updated_at: new Date().toISOString(),
+          ...(authSess && authSess.userId ? { user_id: authSess.userId } : {})
+        };
+        const hdrs = sbHeaders(S.sync.supabaseKey, {
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        }, authSess ? authSess.access_token : '');
+        let res = await fetch(url, { method: 'POST', headers: hdrs, body: JSON.stringify(rowBody) });
+        // Graceful fallback if user signed in before running Step 2 SQL (user_id column not added yet)
+        if (!res.ok && rowBody.user_id && res.status === 400) {
+          const errPeek = await res.text().catch(() => '');
+          if (errPeek.includes('user_id')) {
+            delete rowBody.user_id;
+            res = await fetch(url, { method: 'POST', headers: hdrs, body: JSON.stringify(rowBody) });
+          } else {
+            throw new Error(`HTTP ${res.status}${errPeek ? ' — ' + errPeek.slice(0, 90) : ''}`);
+          }
+        }
         if (!res.ok) {
           const errTxt = await res.text().catch(() => '');
           throw new Error(`HTTP ${res.status}${errTxt ? ' — ' + errTxt.slice(0, 90) : ''}`);
@@ -7637,10 +7811,11 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
           if (!silent) setSyncStatus('Please enter both your Supabase Project URL and API Key first.', true);
           return false;
         }
-        if (!silent) setSyncStatus('⏳ Pulling from Supabase...');
+        if (!silent) setSyncStatus('pulling from supabase...');
+        const authSess = await ensureValidSbAuth();
         const base = cleanSupabaseUrl(S.sync.supabaseUrl);
         const id = encodeURIComponent(S.sync.syncId || 'my-daily-nest');
-        const hdrs = sbHeaders(S.sync.supabaseKey);
+        const hdrs = sbHeaders(S.sync.supabaseKey, {}, authSess ? authSess.access_token : '');
         const res = await fetch(`${base}/rest/v1/daily_nest_sync?id=eq.${id}&select=payload`, { cache: 'no-store', headers: hdrs });
         if (!res.ok) {
           const errTxt = await res.text().catch(() => '');
@@ -9511,6 +9686,17 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
         showToast('Merged & synced with iCloud Drive! ✨');
       } catch (err) {
         showToast('Sync error: ' + err.message);
+      }
+      return;
+    }
+    if (act === 'sb-sign-in') { await sbAuthRequest('signin'); return; }
+    if (act === 'sb-sign-up') { await sbAuthRequest('signup'); return; }
+    if (act === 'sb-sign-out') { await sbSignOut(); return; }
+    if (act === 'copy-rls-sql') {
+      const box = document.getElementById('sbRlsSqlBox');
+      if (box && navigator.clipboard) {
+        try { await navigator.clipboard.writeText(box.textContent); showToast('copied lock-down sql'); }
+        catch (_) { showToast('select & copy the sql text'); }
       }
       return;
     }
