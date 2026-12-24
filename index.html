@@ -595,6 +595,18 @@ textarea { resize: vertical; width: 100%; }
 }
 .task-chk.checked { background: var(--accent); }
 .task-txt { flex: 1; min-width: 0; word-break: break-word; font-weight: 600; }
+.task-pin {
+  background: transparent;
+  padding: 0 3px;
+  color: var(--mute);
+  font-size: 12.5px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  opacity: 0.45;
+  transition: opacity 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+.task-row:hover .task-pin, .task-pin.pinned { opacity: 1; }
+.task-pin:hover, .task-pin.pinned { color: var(--accent); background: transparent; transform: scale(1.12); }
 .task-del {
   background: transparent;
   padding: 0 4px;
@@ -1944,6 +1956,144 @@ textarea { resize: vertical; width: 100%; }
   .bd-workspace:not(.mobile-editing) .bd-editor { display: none; }
   .bd-mobile-back { display: inline-flex; }
 }
+/* Top 3 Today Spotlight */
+.spot-card {
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--card), var(--card-elev));
+}
+.spot-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.spot-title {
+  margin: 0; font-size: 15.5px; font-weight: 900; display: flex; align-items: center; gap: 7px;
+}
+.spot-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+@media (max-width: 720px) { .spot-grid { grid-template-columns: 1fr; } }
+.spot-slot {
+  display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: var(--card);
+  min-height: 54px; transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+.spot-slot:hover { border-color: var(--accent); }
+.spot-slot.done { background: var(--bg-soft); opacity: 0.72; }
+.spot-slot.done .spot-txt { text-decoration: line-through; }
+.spot-slot.empty {
+  border-style: dashed; background: var(--bg); cursor: pointer; align-items: center;
+  color: var(--mute); font-size: 12.5px; font-weight: 700;
+}
+.spot-slot.empty:hover { background: var(--accent-soft); color: var(--accent-deep); border-color: var(--accent); }
+:root[data-theme="dark"] .spot-slot.empty:hover { color: var(--accent); }
+.spot-num {
+  width: 20px; height: 20px; border-radius: 999px; background: var(--accent-soft);
+  color: var(--accent-deep); font-size: 11px; font-weight: 900; display: grid; place-items: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+:root[data-theme="dark"] .spot-num { color: var(--accent); }
+.spot-body { flex: 1; min-width: 0; }
+.spot-txt { font-size: 13.5px; font-weight: 800; line-height: 1.35; word-break: break-word; }
+.spot-meta { font-size: 10.5px; color: var(--mute); font-weight: 700; margin-top: 2px; }
+.spot-inline-inp {
+  width: 100%; border: 0 !important; background: transparent !important; box-shadow: none !important;
+  padding: 0 !important; font-size: 13.5px !important; font-weight: 700;
+}
+
+/* Wishlist / Things to Try Shelf (Tags + Nested Layers) */
+.sh-tag-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.sh-tag-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  background: var(--bg); border: 1.5px solid var(--line); color: var(--mute);
+}
+.sh-tag-pill:hover { border-color: var(--accent); color: var(--ink); }
+.sh-tag-pill.active { background: var(--accent); border-color: var(--accent-deep); color: #fff; }
+.sh-tag-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.sh-tag-pill.active .sh-tag-dot { background: #fff !important; }
+
+.sh-crumbs {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  padding: 6px 10px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--line);
+  margin-bottom: 10px; font-size: 12px; color: var(--mute);
+}
+.sh-quick-row {
+  display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.sh-quick-row input.sh-q-title { flex: 2; min-width: 170px; }
+.sh-quick-row input.sh-q-url { flex: 1.2; min-width: 140px; }
+.sh-quick-row select { min-width: 96px; }
+
+.sh-layers {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 9px;
+  margin-bottom: 12px;
+}
+.sh-layer-card {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 15px;
+  background: var(--bg-soft); border: 1.5px solid var(--line); cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  min-width: 0;
+}
+.sh-layer-card:hover { transform: translateY(-1px); border-color: var(--accent); background: var(--accent-soft); }
+.sh-layer-badge {
+  width: 30px; height: 30px; border-radius: 10px; background: var(--card); border: 1.5px solid var(--line);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.sh-layer-info { flex: 1; min-width: 0; }
+.sh-layer-name { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-layer-meta { font-size: 11px; color: var(--mute); font-weight: 700; margin-top: 1px; }
+.sh-layer-edit {
+  padding: 2px 6px; font-size: 11px; border-radius: 7px; background: var(--card);
+  border: 1px solid var(--line); color: var(--mute); opacity: 0.7; flex-shrink: 0;
+}
+.sh-layer-card:hover .sh-layer-edit { opacity: 1; }
+.sh-layer-edit:hover { border-color: var(--accent); color: var(--ink); }
+
+.sh-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+}
+.sh-item-card {
+  display: flex; flex-direction: column; gap: 7px; padding: 12px 13px; border-radius: 16px;
+  background: var(--card-elev); border: 1.5px solid var(--line); position: relative; overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.sh-item-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.sh-item-card.done { opacity: 0.68; background: var(--bg-soft); }
+.sh-item-card.done .sh-item-title { text-decoration: line-through; }
+.sh-item-card[data-tint="blush"] { background: #fff5f8; border-color: #f3cad6; }
+.sh-item-card[data-tint="butter"] { background: #fffbef; border-color: #f2de9d; }
+.sh-item-card[data-tint="mint"] { background: #f3fbf7; border-color: #bfe4d1; }
+.sh-item-card[data-tint="sky"] { background: #f3f8fe; border-color: #c2daf6; }
+.sh-item-card[data-tint="lavender"] { background: #f9f5fe; border-color: #d9c8f4; }
+:root[data-theme="dark"] .sh-item-card[data-tint="blush"] { background: #33222b; border-color: #543544; }
+:root[data-theme="dark"] .sh-item-card[data-tint="butter"] { background: #312b1d; border-color: #52472b; }
+:root[data-theme="dark"] .sh-item-card[data-tint="mint"] { background: #1e2e27; border-color: #325043; }
+:root[data-theme="dark"] .sh-item-card[data-tint="sky"] { background: #1e2938; border-color: #324661; }
+:root[data-theme="dark"] .sh-item-card[data-tint="lavender"] { background: #282138; border-color: #463a61; }
+.sh-item-top { display: flex; align-items: flex-start; gap: 8px; }
+.sh-item-title { flex: 1; min-width: 0; font-weight: 800; font-size: 13.5px; line-height: 1.35; word-break: break-word; }
+.sh-item-note {
+  font-size: 12px; color: var(--mute); line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  padding-left: 26px;
+}
+.sh-item-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--line);
+}
+.sh-item-tag {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--mute);
+}
+.sh-link-pill {
+  display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep);
+  text-decoration: none;
+}
+:root[data-theme="dark"] .sh-link-pill { color: var(--accent); }
+.sh-link-pill:hover { filter: brightness(0.96); }
+.sh-archive-wrap { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
+
 </style>
 </head>
 <body>
@@ -1975,11 +2125,17 @@ textarea { resize: vertical; width: 100%; }
     </div>
   </header>
 
+  <!-- Top 3 Today Spotlight -->
+  <section class="card spot-card" id="spotlightCard"></section>
+
   <!-- Google Calendar + Tasks Split Widget -->
   <section class="card" id="gcalCard"></section>
 
   <!-- Open Brain Dump (Apple Notes + Notion-style Inline Blocks & Nested Pages) -->
   <section class="card" id="notesCard"></section>
+
+  <!-- Wishlist / Things to Try Visual Shelf (Tags + Nested Layers) -->
+  <section class="card" id="shelfCard"></section>
 
   <!-- Live Local Weather + Upcoming Deadlines Radar -->
   <div class="grid-even">
@@ -2627,6 +2783,45 @@ textarea { resize: vertical; width: 100%; }
       });
     }
     if (!Array.isArray(s.deadlines)) s.deadlines = [];
+    if (!s.spotlight || typeof s.spotlight !== 'object') {
+      s.spotlight = { day: toKey(new Date()), items: [] };
+    } else {
+      if (!Array.isArray(s.spotlight.items)) s.spotlight.items = [];
+      s.spotlight.items = s.spotlight.items.slice(0, 3).map((it, idx) => ({
+        id: (it && it.id) || ('sp-' + Date.now() + '-' + idx),
+        text: String((it && it.text) || '').trim(),
+        done: !!(it && it.done),
+        sourceType: (it && it.sourceType) || 'custom',
+        sourceId: (it && it.sourceId) || '',
+        sourcePageId: (it && it.sourcePageId) || ''
+      })).filter(it => it.text);
+      if (typeof s.spotlight.day !== 'string') s.spotlight.day = toKey(new Date());
+    }
+    if (!s.shelf || typeof s.shelf !== 'object') {
+      s.shelf = { collections: [], items: [] };
+    } else {
+      if (!Array.isArray(s.shelf.collections)) s.shelf.collections = [];
+      if (!Array.isArray(s.shelf.items)) s.shelf.items = [];
+      s.shelf.collections = s.shelf.collections.map((c, idx) => ({
+        id: (c && c.id) || ('shc-' + Date.now() + '-' + idx),
+        name: String((c && c.name) || 'Untitled Layer').trim() || 'Untitled Layer',
+        parentId: (c && c.parentId) || null,
+        tag: String((c && c.tag) || 'eat').replace(/^#/, '').trim().toLowerCase() || 'eat',
+        tint: (c && c.tint) || 'none',
+        createdAt: (c && c.createdAt) || Date.now()
+      }));
+      s.shelf.items = s.shelf.items.map((it, idx) => ({
+        id: (it && it.id) || ('shi-' + Date.now() + '-' + idx),
+        title: String((it && it.title) || '').trim(),
+        note: String((it && it.note) || ''),
+        url: String((it && it.url) || '').trim(),
+        tag: String((it && it.tag) || 'buy').replace(/^#/, '').trim().toLowerCase() || 'buy',
+        collectionId: (it && it.collectionId) || null,
+        done: !!(it && it.done),
+        tint: (it && it.tint) || 'none',
+        createdAt: (it && it.createdAt) || Date.now()
+      })).filter(it => it.title);
+    }
     return s;
   }
 
@@ -2805,6 +3000,8 @@ textarea { resize: vertical; width: 100%; }
     pickSection('tasks', 'tasksUpdatedAt');
     pickSection('deadlines', 'deadlinesUpdatedAt');
     pickSection('notes', 'notesUpdatedAt');
+    pickSection('spotlight', 'spotlightUpdatedAt');
+    pickSection('shelf', 'shelfUpdatedAt');
     const lMir = local.gtasksMirror && local.gtasksMirror.syncedAt ? local.gtasksMirror : null;
     const rMir = remote.gtasksMirror && remote.gtasksMirror.syncedAt ? remote.gtasksMirror : null;
     if (rMir && (!lMir || rMir.syncedAt >= lMir.syncedAt)) base.gtasksMirror = structuredClone(rMir);
@@ -3067,6 +3264,106 @@ textarea { resize: vertical; width: 100%; }
         <button class="primary" data-act="save-countdowns">Save Countdowns</button>
       </div>
     `);
+  }
+
+  function isPinnedInSpotlight(sourceType, sourceId) {
+    if (!sourceType || !sourceId || !S.spotlight || !Array.isArray(S.spotlight.items)) return false;
+    return S.spotlight.items.some(it => it.sourceType === sourceType && it.sourceId === sourceId);
+  }
+  function syncSpotlightFromSource(sourceType, sourceId, doneVal) {
+    if (!S.spotlight || !Array.isArray(S.spotlight.items)) return;
+    let changed = false;
+    for (const it of S.spotlight.items) {
+      if (it.sourceType === sourceType && it.sourceId === sourceId && it.done !== !!doneVal) {
+        it.done = !!doneVal;
+        changed = true;
+      }
+    }
+    if (changed) {
+      S.spotlightUpdatedAt = Date.now();
+      renderSpotlight();
+    }
+  }
+  function pinToSpotlight({ text, sourceType = 'custom', sourceId = '', sourcePageId = '', done = false }) {
+    const clean = String(text || '').trim();
+    if (!clean) return false;
+    if (!S.spotlight || !Array.isArray(S.spotlight.items)) S.spotlight = { day: todayKey, items: [] };
+    if (sourceId) {
+      const existingIdx = S.spotlight.items.findIndex(it => it.sourceType === sourceType && it.sourceId === sourceId);
+      if (existingIdx >= 0) {
+        S.spotlight.items.splice(existingIdx, 1);
+        S.spotlightUpdatedAt = Date.now();
+        saveState();
+        renderSpotlight(); renderGCal(); renderNotes();
+        showToast('Unpinned from Top 3 Today');
+        return true;
+      }
+    }
+    if (S.spotlight.items.length >= 3) {
+      const doneIdx = S.spotlight.items.findIndex(it => it.done);
+      if (doneIdx >= 0) {
+        S.spotlight.items.splice(doneIdx, 1);
+      } else {
+        showToast('Top 3 is full — check off or unpin one first');
+        return false;
+      }
+    }
+    S.spotlight.day = todayKey;
+    S.spotlight.items.push({
+      id: 'sp-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+      text: clean,
+      done: !!done,
+      sourceType,
+      sourceId,
+      sourcePageId
+    });
+    S.spotlightUpdatedAt = Date.now();
+    saveState();
+    renderSpotlight(); renderGCal(); renderNotes();
+    showToast('Pinned to Top 3 Today');
+    return true;
+  }
+  function renderSpotlight() {
+    const el = document.getElementById('spotlightCard');
+    if (!el) return;
+    if (!S.spotlight || !Array.isArray(S.spotlight.items)) S.spotlight = { day: todayKey, items: [] };
+    const items = S.spotlight.items.slice(0, 3);
+    const doneCnt = items.filter(it => it.done).length;
+    const isStaleDay = items.length > 0 && S.spotlight.day && S.spotlight.day !== todayKey;
+    const slotsHtml = [0, 1, 2].map(idx => {
+      const it = items[idx];
+      if (!it) {
+        return `
+          <div class="spot-slot empty" data-act="spot-quick-add" data-slot="${idx}" tabindex="0" role="button" aria-label="Add Top 3 priority ${idx + 1}">
+            <span class="spot-num">${idx + 1}</span>
+            <span>+ Pin priority ${idx + 1}...</span>
+          </div>`;
+      }
+      const srcLbl = it.sourceType === 'task' ? 'from Tasks' : (it.sourceType === 'bd' ? 'from Brain Dump' : '');
+      return `
+        <div class="spot-slot ${it.done ? 'done' : ''}">
+          <button type="button" class="task-chk ${it.done ? 'checked' : ''}" data-act="spot-toggle" data-id="${esc(it.id)}" aria-label="Toggle priority">${it.done ? '✓' : ''}</button>
+          <div class="spot-body">
+            <div class="spot-txt">${esc(it.text)}</div>
+            ${srcLbl ? `<div class="spot-meta">${esc(srcLbl)}</div>` : ''}
+          </div>
+          <button type="button" class="task-del" data-act="spot-remove" data-id="${esc(it.id)}" title="Unpin from Top 3" aria-label="Unpin">×</button>
+        </div>`;
+    }).join('');
+    el.innerHTML = `
+      <div class="spot-head">
+        <h2 class="spot-title">
+          Top 3 Today
+          <span class="badge">${doneCnt}/${items.length || 3}${items.length === 3 && doneCnt === 3 ? ' Done' : ''}</span>
+        </h2>
+        <div class="row" style="gap:6px">
+          ${isStaleDay ? '<button class="ghost sm" data-act="spot-new-day" style="padding:3px 9px;font-size:11.5px">Fresh day</button>' : ''}
+          ${doneCnt ? '<button class="ghost sm" data-act="spot-clear-done" style="padding:3px 9px;font-size:11.5px">Clear done</button>' : ''}
+          <span class="mute" style="font-size:11.5px">Tap ★ on any task or note checkbox to pin</span>
+        </div>
+      </div>
+      <div class="spot-grid">${slotsHtml}</div>
+    `;
   }
 
   // 2. Google Calendar Mini-Widget (Multi-Calendar Support)
@@ -4292,10 +4589,12 @@ textarea { resize: vertical; width: 100%; }
       : (orderedTasks.length
           ? orderedTasks.map(t => {
               const duePill = t.due ? `<span style="display:block;font-size:10.5px;color:var(--mute);margin-top:2px">${esc(parseKey(t.due).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</span>` : '';
+              const pinned = isPinnedInSpotlight('task', t.id);
               return `
                 <div class="task-row ${t.done ? 'done' : ''}">
                   <button class="task-chk ${t.done ? 'checked' : ''}" data-act="toggle-task" data-id="${esc(t.id)}" aria-label="Toggle task">${t.done ? '✓' : ''}</button>
                   <span class="task-txt">${esc(t.text)}${duePill}</span>
+                  ${!t.done ? `<button class="task-pin ${pinned ? 'pinned' : ''}" data-act="pin-task-spot" data-id="${esc(t.id)}" title="${pinned ? 'Unpin from Top 3 Today' : 'Pin to Top 3 Today'}" aria-label="Pin to Top 3">${pinned ? '★' : '☆'}</button>` : ''}
                   <button class="task-del" data-act="del-task" data-id="${esc(t.id)}" aria-label="Delete task">×</button>
                 </div>
               `;
@@ -5544,11 +5843,13 @@ textarea { resize: vertical; width: 100%; }
             </div>`;
         }
         if (b.type === 'todo') {
+          const pinned = isPinnedInSpotlight('bd', b.id);
           return `
             <div class="bd-blk is-todo ${b.done ? 'is-done' : ''}" data-bid="${esc(b.id)}">
               <button type="button" class="task-chk ${b.done ? 'checked' : ''}" data-act="bd-blk-toggle-todo" data-bid="${esc(b.id)}" aria-label="Toggle checklist item">${b.done ? '✓' : ''}</button>
               <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="todo" placeholder="To-do item...">${esc(b.text || '')}</textarea>
-              <span class="bd-blk-acts">
+              <span class="bd-blk-acts" ${pinned ? 'style="opacity:1"' : ''}>
+                <button type="button" class="bd-blk-act-btn" data-act="bd-blk-pin-spot" data-bid="${esc(b.id)}" style="${pinned ? 'color:var(--accent);border-color:var(--accent)' : ''}" title="${pinned ? 'Unpin from Top 3 Today' : 'Pin to Top 3 Today'}">${pinned ? '★' : '☆'}</button>
                 <button type="button" class="bd-blk-act-btn" data-act="bd-blk-to-task" data-bid="${esc(b.id)}" title="Copy this item to your Tasks list">→ Task</button>
                 <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete line">×</button>
               </span>
@@ -5702,10 +6003,361 @@ textarea { resize: vertical; width: 100%; }
     autoResizeNoteFields();
   }
 
+  // ========= 4. THINGS TO TRY / WISHLIST SHELF (TAGS + NESTED LAYERS) =========
+  const SHELF_DEFAULT_TAGS = [
+    { id: 'watch', label: 'Watch', color: '#956fd4' },
+    { id: 'eat', label: 'Eat', color: '#e5835c' },
+    { id: 'buy', label: 'Buy', color: '#e47397' },
+    { id: 'read', label: 'Read', color: '#689e64' }
+  ];
+  let shActiveTag = ''; // '' = all
+  let shCurrentLayerId = null; // null = root shelf
+  let shSearchQuery = '';
+  let shShowArchive = false;
+  let draftShelfItem = null;
+  let draftShelfLayer = null;
+
+  const getShelfCollections = () => (S.shelf && Array.isArray(S.shelf.collections)) ? S.shelf.collections : [];
+  const getShelfItems = () => (S.shelf && Array.isArray(S.shelf.items)) ? S.shelf.items : [];
+  const getShelfLayerById = id => getShelfCollections().find(c => c.id === id) || null;
+  const getShelfChildLayers = parentId => getShelfCollections().filter(c => (c.parentId || null) === (parentId || null));
+  function getShelfTagColor(tag) {
+    const found = SHELF_DEFAULT_TAGS.find(t => t.id === tag);
+    if (found) return found.color;
+    let h = 0;
+    for (const ch of String(tag || '')) h = (h * 31 + ch.charCodeAt(0)) % PALETTE_COLORS.length;
+    return PALETTE_COLORS[h] || 'var(--accent)';
+  }
+  function getShelfTagLabel(tag) {
+    const found = SHELF_DEFAULT_TAGS.find(t => t.id === tag);
+    if (found) return found.label;
+    return tag ? tag.charAt(0).toUpperCase() + tag.slice(1) : 'Other';
+  }
+  function getShelfAncestors(layerId) {
+    const chain = [];
+    const seen = new Set();
+    let cur = getShelfLayerById(layerId);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      chain.unshift(cur);
+      cur = cur.parentId ? getShelfLayerById(cur.parentId) : null;
+    }
+    return chain;
+  }
+  function getShelfDescendantLayerIds(layerId) {
+    const out = new Set();
+    const stack = [layerId];
+    while (stack.length) {
+      const id = stack.pop();
+      for (const ch of getShelfChildLayers(id)) {
+        if (!out.has(ch.id)) { out.add(ch.id); stack.push(ch.id); }
+      }
+    }
+    return out;
+  }
+  function countShelfItemsInLayer(layerId, includeDone = false) {
+    const ids = getShelfDescendantLayerIds(layerId);
+    ids.add(layerId);
+    return getShelfItems().filter(it => ids.has(it.collectionId) && (includeDone || !it.done)).length;
+  }
+  function normalizeShelfUrl(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    return /^https?:\/\//i.test(s) ? s : ('https://' + s);
+  }
+  function getShelfAllTags() {
+    const map = new Map();
+    SHELF_DEFAULT_TAGS.forEach(t => map.set(t.id, 0));
+    getShelfItems().forEach(it => {
+      if (!it.done) map.set(it.tag, (map.get(it.tag) || 0) + 1);
+    });
+    getShelfCollections().forEach(c => {
+      if (c.tag && !map.has(c.tag)) map.set(c.tag, 0);
+    });
+    return [...map.entries()];
+  }
+
+  function renderShelf() {
+    const el = document.getElementById('shelfCard');
+    if (!el) return;
+    if (!S.shelf || typeof S.shelf !== 'object') S.shelf = { collections: [], items: [] };
+    if (shCurrentLayerId && !getShelfLayerById(shCurrentLayerId)) shCurrentLayerId = null;
+
+    const allItems = getShelfItems();
+    const allLayers = getShelfCollections();
+    const activeOpenTotal = allItems.filter(it => !it.done).length;
+    const tagEntries = getShelfAllTags();
+    const curLayer = shCurrentLayerId ? getShelfLayerById(shCurrentLayerId) : null;
+    const crumbs = curLayer ? getShelfAncestors(curLayer.id) : [];
+    const q = shSearchQuery.trim().toLowerCase();
+
+    // Determine visible layers and items at current depth (or across all layers when searching)
+    let visibleLayers = [];
+    let visibleItems = [];
+    if (q) {
+      visibleItems = allItems.filter(it => {
+        if (shActiveTag && it.tag !== shActiveTag) return false;
+        const pathTxt = it.collectionId ? getShelfAncestors(it.collectionId).map(a => a.name).join(' ') : '';
+        return [it.title, it.note, it.tag, it.url, pathTxt].join(' ').toLowerCase().includes(q);
+      });
+    } else {
+      visibleLayers = getShelfChildLayers(shCurrentLayerId).filter(c => {
+        if (!shActiveTag || shCurrentLayerId) return true;
+        // At root with a tag filter, show layers matching that tag OR containing items with that tag
+        if (c.tag === shActiveTag) return true;
+        const ids = getShelfDescendantLayerIds(c.id);
+        ids.add(c.id);
+        return allItems.some(it => ids.has(it.collectionId) && it.tag === shActiveTag);
+      });
+      visibleItems = allItems.filter(it => {
+        if ((it.collectionId || null) !== (shCurrentLayerId || null)) return false;
+        if (shActiveTag && it.tag !== shActiveTag) return false;
+        return true;
+      });
+    }
+
+    const openItems = visibleItems.filter(it => !it.done);
+    const doneItems = visibleItems.filter(it => it.done);
+    const defaultAddTag = shActiveTag || (curLayer && curLayer.tag) || 'buy';
+
+    const layersHtml = visibleLayers.length ? `
+      <div class="sh-layers">
+        ${visibleLayers.map(ly => {
+          const itemCnt = countShelfItemsInLayer(ly.id, false);
+          const subCnt = getShelfChildLayers(ly.id).length;
+          const dotColor = ly.tint && ly.tint !== 'none'
+            ? (NOTE_TINTS.find(t => t.id === ly.tint)?.color || getShelfTagColor(ly.tag))
+            : getShelfTagColor(ly.tag);
+          const metaParts = [`${itemCnt} ${itemCnt === 1 ? 'item' : 'items'}`];
+          if (subCnt) metaParts.push(`${subCnt} ${subCnt === 1 ? 'layer' : 'layers'}`);
+          return `
+            <div class="sh-layer-card" data-act="sh-open-layer" data-id="${esc(ly.id)}" role="button" tabindex="0">
+              <div class="sh-layer-badge">
+                <span class="color-pip" style="background:${esc(dotColor)};width:12px;height:12px"></span>
+              </div>
+              <div class="sh-layer-info">
+                <div class="sh-layer-name">${esc(ly.name)}</div>
+                <div class="sh-layer-meta">${esc(metaParts.join(' · '))}</div>
+              </div>
+              <button type="button" class="sh-layer-edit" data-act="sh-edit-layer" data-id="${esc(ly.id)}" title="Edit layer">Edit</button>
+              <span class="mute" style="font-size:13px">→</span>
+            </div>`;
+        }).join('')}
+      </div>` : '';
+
+    const renderItemCard = it => {
+      const tagCol = getShelfTagColor(it.tag);
+      const href = normalizeShelfUrl(it.url);
+      let domainLbl = 'Open';
+      if (href) {
+        try { domainLbl = new URL(href).hostname.replace(/^www\./, '').split('.')[0]; } catch (_) {}
+      }
+      const locPath = q && it.collectionId ? getShelfAncestors(it.collectionId).map(a => a.name).join(' / ') : '';
+      return `
+        <div class="sh-item-card ${it.done ? 'done' : ''}" data-tint="${esc(it.tint || 'none')}">
+          <div class="sh-item-top">
+            <button type="button" class="task-chk ${it.done ? 'checked' : ''}" data-act="sh-toggle-item" data-id="${esc(it.id)}" aria-label="Mark as tried">${it.done ? '✓' : ''}</button>
+            <div class="sh-item-title">${esc(it.title)}</div>
+            <button type="button" class="task-del" data-act="sh-edit-item" data-id="${esc(it.id)}" title="Edit item" style="font-size:11px;font-weight:800">Edit</button>
+          </div>
+          ${it.note ? `<div class="sh-item-note">${esc(it.note)}</div>` : ''}
+          ${locPath ? `<div class="mute" style="font-size:11px;padding-left:26px">in ${esc(locPath)}</div>` : ''}
+          <div class="sh-item-foot">
+            <span class="sh-item-tag"><span class="sh-tag-dot" style="background:${esc(tagCol)}"></span>${esc(getShelfTagLabel(it.tag))}</span>
+            <div class="row" style="gap:5px">
+              ${href ? `<a class="sh-link-pill" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(domainLbl)} ↗</a>` : ''}
+              <button type="button" class="task-del" data-act="sh-del-item" data-id="${esc(it.id)}" aria-label="Delete item">×</button>
+            </div>
+          </div>
+        </div>`;
+    };
+
+    const itemsHtml = openItems.length
+      ? `<div class="sh-grid">${openItems.map(renderItemCard).join('')}</div>`
+      : (!visibleLayers.length
+          ? `<div class="mute" style="text-align:center;padding:18px 8px;font-size:12.5px">${q ? 'No saved items match that search.' : (curLayer ? `Nothing inside "${esc(curLayer.name)}" yet — add an item below or nest a sub-layer inside it.` : 'Save books, shows, cafés, recipes, or wishlist finds below — or tap <strong>+ New Layer</strong> to nest sub-shelves!')}</div>`
+          : '');
+
+    const archiveHtml = doneItems.length ? `
+      <div class="sh-archive-wrap">
+        <button type="button" class="ghost sm" data-act="sh-toggle-archive" style="font-size:12px">
+          ${shShowArchive ? '▾' : '▸'} Tried / Archive (${doneItems.length})
+        </button>
+        ${shShowArchive ? `<div class="sh-grid" style="margin-top:10px">${doneItems.map(renderItemCard).join('')}</div>` : ''}
+      </div>` : '';
+
+    el.innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">Things to Try <span class="badge">${activeOpenTotal} saved</span></h2>
+        <div class="row" style="gap:6px">
+          <input type="text" id="shSearchInput" value="${esc(shSearchQuery)}" placeholder="Search shelf..." aria-label="Search things to try" style="padding:5px 10px;font-size:12.5px;width:155px">
+          <button class="ghost sm" data-act="sh-new-layer">+ New Layer</button>
+          <button class="primary sm" data-act="sh-new-item">+ Add Card</button>
+        </div>
+      </div>
+
+      <div class="sh-tag-bar">
+        <button type="button" class="sh-tag-pill ${!shActiveTag ? 'active' : ''}" data-act="sh-filter-tag" data-tag="">All (${activeOpenTotal})</button>
+        ${tagEntries.map(([tg, cnt]) => `
+          <button type="button" class="sh-tag-pill ${shActiveTag === tg ? 'active' : ''}" data-act="sh-filter-tag" data-tag="${esc(tg)}">
+            <span class="sh-tag-dot" style="background:${esc(getShelfTagColor(tg))}"></span>
+            ${esc(getShelfTagLabel(tg))}${cnt ? ` (${cnt})` : ''}
+          </button>`).join('')}
+      </div>
+
+      ${curLayer ? `
+        <div class="sh-crumbs">
+          <button type="button" class="bd-crumb-btn" data-act="sh-open-layer" data-id="">Shelf</button>
+          ${crumbs.map((c, idx) => `<span>/</span><button type="button" class="bd-crumb-btn" style="${idx === crumbs.length - 1 ? 'color:var(--ink)' : ''}" data-act="sh-open-layer" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}
+          <button type="button" class="ghost sm" style="margin-left:auto;padding:2px 8px;font-size:11.5px" data-act="sh-open-layer" data-id="${esc(curLayer.parentId || '')}">↑ Back</button>
+        </div>` : ''}
+
+      <div class="sh-quick-row">
+        <input type="text" id="shQuickTitle" class="sh-q-title" placeholder="${curLayer ? `Quick add inside ${esc(curLayer.name)}...` : 'Quick add a show, café, book, recipe, or wishlist item...'}" aria-label="Quick add item">
+        <input type="url" id="shQuickUrl" class="sh-q-url" placeholder="Link (optional)" aria-label="Optional link">
+        <select id="shQuickTag" aria-label="Category tag">
+          ${tagEntries.map(([tg]) => `<option value="${esc(tg)}" ${defaultAddTag === tg ? 'selected' : ''}>${esc(getShelfTagLabel(tg))}</option>`).join('')}
+        </select>
+        <button class="primary sm" data-act="sh-quick-add">+ Save</button>
+      </div>
+
+      ${layersHtml}
+      ${itemsHtml}
+      ${archiveHtml}
+    `;
+  }
+
+  function openShelfLayerModal(layerId = null) {
+    const existing = layerId ? getShelfLayerById(layerId) : null;
+    const curLayer = shCurrentLayerId ? getShelfLayerById(shCurrentLayerId) : null;
+    draftShelfLayer = existing
+      ? structuredClone(existing)
+      : {
+          id: 'shc-' + Date.now(),
+          name: '',
+          parentId: shCurrentLayerId || null,
+          tag: shActiveTag || (curLayer && curLayer.tag) || 'eat',
+          tint: 'none',
+          createdAt: Date.now(),
+          isNew: true
+        };
+    const desc = existing ? getShelfDescendantLayerIds(existing.id) : new Set();
+    const parentOpts = getShelfCollections().filter(c => c.id !== draftShelfLayer.id && !desc.has(c.id));
+    openModal(`
+      <div class="modal-head">
+        <h3>${existing ? 'Edit Layer' : 'New Nested Layer'}</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>Layer Name</label>
+        <input type="text" id="shLayerName" value="${esc(draftShelfLayer.name)}" placeholder="e.g., NYC Cafes, K-Dramas, Matcha Spots, Fall Outfits">
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field" style="flex:1;margin:0">
+          <label>Tag</label>
+          <input type="text" id="shLayerTag" value="${esc(draftShelfLayer.tag)}" placeholder="watch, eat, buy, read...">
+        </div>
+        <div class="field" style="flex:1.3;margin:0">
+          <label>Nest Inside</label>
+          <select id="shLayerParent">
+            <option value="" ${!draftShelfLayer.parentId ? 'selected' : ''}>Top level (Shelf)</option>
+            ${parentOpts.map(p => `<option value="${esc(p.id)}" ${draftShelfLayer.parentId === p.id ? 'selected' : ''}>${esc(getShelfAncestors(p.id).map(a => a.name).join(' / '))}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Quick Tag</label>
+        <div class="row" style="gap:6px">
+          ${SHELF_DEFAULT_TAGS.map(t => `<button type="button" class="ghost sm" data-act="sh-pick-layer-tag" data-val="${t.id}"><span class="sh-tag-dot" style="background:${t.color}"></span> ${t.label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        ${existing ? `<button class="danger sm" data-act="sh-del-layer" data-id="${esc(existing.id)}">Delete Layer</button>` : '<span></span>'}
+        <div class="row">
+          <button class="ghost" data-act="close-modal">Cancel</button>
+          <button class="primary" data-act="sh-save-layer">Save Layer</button>
+        </div>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('shLayerName')?.focus(), 30);
+  }
+
+  function openShelfItemModal(itemId = null) {
+    const existing = itemId ? getShelfItems().find(x => x.id === itemId) : null;
+    const curLayer = shCurrentLayerId ? getShelfLayerById(shCurrentLayerId) : null;
+    draftShelfItem = existing
+      ? structuredClone(existing)
+      : {
+          id: 'shi-' + Date.now(),
+          title: '',
+          note: '',
+          url: '',
+          tag: shActiveTag || (curLayer && curLayer.tag) || 'buy',
+          collectionId: shCurrentLayerId || null,
+          done: false,
+          tint: 'none',
+          createdAt: Date.now(),
+          isNew: true
+        };
+    const allLayers = getShelfCollections();
+    openModal(`
+      <div class="modal-head">
+        <h3>${existing ? 'Edit Shelf Card' : 'Add to Things to Try'}</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>Title</label>
+        <input type="text" id="shItemTitle" value="${esc(draftShelfItem.title)}" placeholder="e.g., Matcha Cafe Maiko, Past Lives, Lip Oil">
+      </div>
+      <div class="field">
+        <label>Short Note (optional)</label>
+        <textarea id="shItemNote" rows="2" placeholder="Who recommended it, what to order, price, vibe...">${esc(draftShelfItem.note || '')}</textarea>
+      </div>
+      <div class="field">
+        <label>Link (optional)</label>
+        <input type="url" id="shItemUrl" value="${esc(draftShelfItem.url || '')}" placeholder="https://...">
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <div class="field" style="flex:1;margin:0">
+          <label>Tag (watch, eat, buy, read, or custom)</label>
+          <input type="text" id="shItemTag" value="${esc(draftShelfItem.tag)}" placeholder="eat">
+        </div>
+        <div class="field" style="flex:1.3;margin:0">
+          <label>Place Inside Layer</label>
+          <select id="shItemLayer">
+            <option value="" ${!draftShelfItem.collectionId ? 'selected' : ''}>Top level (Shelf)</option>
+            ${allLayers.map(ly => `<option value="${esc(ly.id)}" ${draftShelfItem.collectionId === ly.id ? 'selected' : ''}>${esc(getShelfAncestors(ly.id).map(a => a.name).join(' / '))}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <div class="row" style="gap:6px">
+          ${SHELF_DEFAULT_TAGS.map(t => `<button type="button" class="ghost sm" data-act="sh-pick-item-tag" data-val="${t.id}"><span class="sh-tag-dot" style="background:${t.color}"></span> ${t.label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <label>Card Pastel Tint</label>
+        <div class="swatch-row" style="gap:6px">
+          ${NOTE_TINTS.map(t => `<button type="button" class="swatch ${draftShelfItem.tint === t.id ? 'active' : ''}" style="background:${t.color};border-color:${draftShelfItem.tint === t.id ? 'var(--ink)' : 'var(--line)'}" title="${t.label}" data-act="sh-pick-item-tint" data-val="${t.id}"></button>`).join('')}
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        ${existing ? `<button class="danger sm" data-act="sh-del-item-modal" data-id="${esc(existing.id)}">Delete</button>` : '<span></span>'}
+        <div class="row">
+          <button class="ghost" data-act="close-modal">Cancel</button>
+          <button class="primary" data-act="sh-save-item">Save Card</button>
+        </div>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('shItemTitle')?.focus(), 30);
+  }
+
   function renderAll() {
     renderHeader();
+    renderSpotlight();
     renderGCal();
     renderNotes();
+    renderShelf();
     renderWeather();
     renderDeadlines();
     renderCountdowns();
@@ -6863,6 +7515,153 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
 
+    // Things to Try / Wishlist Shelf Actions
+    if (act === 'sh-filter-tag') {
+      shActiveTag = btn.dataset.tag || '';
+      if (shActiveTag) shCurrentLayerId = null;
+      renderShelf();
+      return;
+    }
+    if (act === 'sh-open-layer') {
+      if (e.target.closest('[data-act="sh-edit-layer"]')) return;
+      shCurrentLayerId = btn.dataset.id || null;
+      shSearchQuery = '';
+      renderShelf();
+      return;
+    }
+    if (act === 'sh-new-layer') { openShelfLayerModal(null); return; }
+    if (act === 'sh-edit-layer') { openShelfLayerModal(btn.dataset.id); return; }
+    if (act === 'sh-pick-layer-tag') {
+      const inp = document.getElementById('shLayerTag');
+      if (inp) inp.value = btn.dataset.val || 'eat';
+      return;
+    }
+    if (act === 'sh-save-layer' && draftShelfLayer) {
+      const name = (document.getElementById('shLayerName')?.value || '').trim();
+      if (!name) return showToast('Enter a layer name first');
+      const tag = (document.getElementById('shLayerTag')?.value || 'eat').replace(/^#/, '').trim().toLowerCase() || 'eat';
+      const parentId = (document.getElementById('shLayerParent')?.value || '') || null;
+      if (!S.shelf) S.shelf = { collections: [], items: [] };
+      const idx = S.shelf.collections.findIndex(c => c.id === draftShelfLayer.id);
+      const saved = { id: draftShelfLayer.id, name, tag, parentId, tint: draftShelfLayer.tint || 'none', createdAt: draftShelfLayer.createdAt || Date.now() };
+      if (idx >= 0) S.shelf.collections[idx] = saved;
+      else S.shelf.collections.push(saved);
+      S.shelfUpdatedAt = Date.now();
+      saveState();
+      closeModal();
+      renderShelf();
+      showToast(idx >= 0 ? 'Layer updated' : 'Nested layer created');
+      return;
+    }
+    if (act === 'sh-del-layer') {
+      const id = btn.dataset.id;
+      const ly = getShelfLayerById(id);
+      if (!ly) return;
+      const fallbackParent = ly.parentId || null;
+      // Lift child layers and items safely up to parent so nothing is accidentally lost
+      S.shelf.collections.forEach(c => { if (c.parentId === id) c.parentId = fallbackParent; });
+      S.shelf.items.forEach(it => { if (it.collectionId === id) it.collectionId = fallbackParent; });
+      S.shelf.collections = S.shelf.collections.filter(c => c.id !== id);
+      if (shCurrentLayerId === id) shCurrentLayerId = fallbackParent;
+      S.shelfUpdatedAt = Date.now();
+      saveState();
+      closeModal();
+      renderShelf();
+      showToast('Layer removed (items moved up)');
+      return;
+    }
+    if (act === 'sh-new-item') { openShelfItemModal(null); return; }
+    if (act === 'sh-edit-item') { openShelfItemModal(btn.dataset.id); return; }
+    if (act === 'sh-pick-item-tag') {
+      const inp = document.getElementById('shItemTag');
+      if (inp) inp.value = btn.dataset.val || 'buy';
+      return;
+    }
+    if (act === 'sh-pick-item-tint' && draftShelfItem) {
+      draftShelfItem.tint = btn.dataset.val || 'none';
+      document.querySelectorAll('[data-act="sh-pick-item-tint"]').forEach(sw => {
+        const active = sw.dataset.val === draftShelfItem.tint;
+        sw.classList.toggle('active', active);
+        sw.style.borderColor = active ? 'var(--ink)' : 'var(--line)';
+      });
+      return;
+    }
+    if (act === 'sh-quick-add') {
+      const titleEl = document.getElementById('shQuickTitle');
+      const urlEl = document.getElementById('shQuickUrl');
+      const tagEl = document.getElementById('shQuickTag');
+      const title = (titleEl?.value || '').trim();
+      if (!title) return showToast('Enter a title first');
+      if (!S.shelf) S.shelf = { collections: [], items: [] };
+      S.shelf.items.unshift({
+        id: 'shi-' + Date.now(),
+        title,
+        note: '',
+        url: (urlEl?.value || '').trim(),
+        tag: (tagEl?.value || shActiveTag || 'buy').replace(/^#/, '').trim().toLowerCase() || 'buy',
+        collectionId: shCurrentLayerId || null,
+        done: false,
+        tint: 'none',
+        createdAt: Date.now()
+      });
+      S.shelfUpdatedAt = Date.now();
+      saveState();
+      renderShelf();
+      setTimeout(() => document.getElementById('shQuickTitle')?.focus(), 20);
+      showToast('Saved to Things to Try');
+      return;
+    }
+    if (act === 'sh-save-item' && draftShelfItem) {
+      const title = (document.getElementById('shItemTitle')?.value || '').trim();
+      if (!title) return showToast('Enter a title first');
+      const note = (document.getElementById('shItemNote')?.value || '').trim();
+      const url = (document.getElementById('shItemUrl')?.value || '').trim();
+      const tag = (document.getElementById('shItemTag')?.value || 'buy').replace(/^#/, '').trim().toLowerCase() || 'buy';
+      const collectionId = (document.getElementById('shItemLayer')?.value || '') || null;
+      if (!S.shelf) S.shelf = { collections: [], items: [] };
+      const idx = S.shelf.items.findIndex(it => it.id === draftShelfItem.id);
+      const saved = {
+        id: draftShelfItem.id,
+        title, note, url, tag, collectionId,
+        done: !!draftShelfItem.done,
+        tint: draftShelfItem.tint || 'none',
+        createdAt: draftShelfItem.createdAt || Date.now()
+      };
+      if (idx >= 0) S.shelf.items[idx] = saved;
+      else S.shelf.items.unshift(saved);
+      S.shelfUpdatedAt = Date.now();
+      saveState();
+      closeModal();
+      renderShelf();
+      showToast('Card saved');
+      return;
+    }
+    if (act === 'sh-toggle-item') {
+      const it = getShelfItems().find(x => x.id === btn.dataset.id);
+      if (it) {
+        it.done = !it.done;
+        S.shelfUpdatedAt = Date.now();
+        saveState();
+        renderShelf();
+      }
+      return;
+    }
+    if (act === 'sh-del-item' || act === 'sh-del-item-modal') {
+      if (S.shelf && Array.isArray(S.shelf.items)) {
+        S.shelf.items = S.shelf.items.filter(x => x.id !== btn.dataset.id);
+        S.shelfUpdatedAt = Date.now();
+        saveState();
+        if (act === 'sh-del-item-modal') closeModal();
+        renderShelf();
+      }
+      return;
+    }
+    if (act === 'sh-toggle-archive') {
+      shShowArchive = !shShowArchive;
+      renderShelf();
+      return;
+    }
+
     // Open Brain Dump (Apple Notes + Notion Nested Pages) Actions
     if (act === 'bd-quick-dump') {
       const inp = document.getElementById('bdQuickInput');
@@ -6976,6 +7775,94 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       }
       return;
     }
+    // Top 3 Today Spotlight Actions
+    if (act === 'spot-quick-add') {
+      if (btn.querySelector('input')) return;
+      const slotNum = Number(btn.dataset.slot || 0) + 1;
+      btn.innerHTML = `<span class="spot-num">${slotNum}</span><input type="text" class="spot-inline-inp" placeholder="Type priority ${slotNum} & press Enter..." maxlength="110">`;
+      const inp = btn.querySelector('input');
+      if (inp) {
+        inp.focus();
+        let committed = false;
+        const finish = saveIt => {
+          if (committed) return;
+          committed = true;
+          const val = inp.value.trim();
+          if (saveIt && val) pinToSpotlight({ text: val, sourceType: 'custom' });
+          else renderSpotlight();
+        };
+        inp.addEventListener('blur', () => finish(true), { once: true });
+        inp.addEventListener('keydown', ev => {
+          if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
+          if (ev.key === 'Escape') { ev.preventDefault(); finish(false); }
+        });
+      }
+      return;
+    }
+    if (act === 'spot-toggle') {
+      const it = (S.spotlight && S.spotlight.items || []).find(x => x.id === btn.dataset.id);
+      if (!it) return;
+      it.done = !it.done;
+      S.spotlightUpdatedAt = Date.now();
+      if (it.sourceType === 'task' && it.sourceId) {
+        if (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) {
+          const gt = gtasksState.items.find(x => x.id === it.sourceId);
+          if (gt && gt.done !== it.done) gtasksToggle(it.sourceId);
+        } else {
+          const tk = (S.tasks || []).find(x => x.id === it.sourceId);
+          if (tk) { tk.done = it.done; S.tasksUpdatedAt = Date.now(); }
+        }
+      } else if (it.sourceType === 'bd' && it.sourceId) {
+        const pg = it.sourcePageId ? getNoteById(it.sourcePageId) : getNotePages().find(p => (p.blocks || []).some(b => b.id === it.sourceId));
+        const blk = pg && (pg.blocks || []).find(b => b.id === it.sourceId);
+        if (blk) { blk.done = it.done; pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); }
+      }
+      saveState();
+      renderSpotlight(); renderGCal(); renderNotes();
+      return;
+    }
+    if (act === 'spot-remove') {
+      if (S.spotlight && Array.isArray(S.spotlight.items)) {
+        S.spotlight.items = S.spotlight.items.filter(x => x.id !== btn.dataset.id);
+        S.spotlightUpdatedAt = Date.now();
+        saveState();
+        renderSpotlight(); renderGCal(); renderNotes();
+      }
+      return;
+    }
+    if (act === 'spot-clear-done') {
+      if (S.spotlight && Array.isArray(S.spotlight.items)) {
+        S.spotlight.items = S.spotlight.items.filter(x => !x.done);
+        S.spotlightUpdatedAt = Date.now();
+        saveState();
+        renderSpotlight(); renderGCal(); renderNotes();
+      }
+      return;
+    }
+    if (act === 'spot-new-day') {
+      S.spotlight = { day: todayKey, items: [] };
+      S.spotlightUpdatedAt = Date.now();
+      saveState();
+      renderSpotlight(); renderGCal(); renderNotes();
+      showToast('Fresh Top 3 ready for today');
+      return;
+    }
+    if (act === 'pin-task-spot') {
+      const sourceTasks = (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) ? gtasksState.items : (S.tasks || []);
+      const tk = sourceTasks.find(t => t.id === btn.dataset.id);
+      if (tk) pinToSpotlight({ text: tk.text, sourceType: 'task', sourceId: tk.id, done: !!tk.done });
+      return;
+    }
+    if (act === 'bd-blk-pin-spot') {
+      const pg = getNoteById(bdSelectedId);
+      const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
+      if (blk && (blk.text || '').trim()) {
+        pinToSpotlight({ text: blk.text.trim(), sourceType: 'bd', sourceId: blk.id, sourcePageId: pg.id, done: !!blk.done });
+      } else {
+        showToast('Type a checklist item first');
+      }
+      return;
+    }
     if (act === 'bd-blk-toggle-todo') {
       const pg = getNoteById(bdSelectedId);
       const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
@@ -6983,6 +7870,7 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
         blk.done = !blk.done;
         pg.updatedAt = Date.now();
         S.notesUpdatedAt = Date.now();
+        syncSpotlightFromSource('bd', blk.id, blk.done);
         saveState();
         renderNotes();
       }
@@ -7255,10 +8143,21 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       return;
     }
     if (act === 'toggle-task') {
-      if (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) { gtasksToggle(btn.dataset.id); return; }
+      if (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) {
+        const gt = gtasksState.items.find(x => x.id === btn.dataset.id);
+        gtasksToggle(btn.dataset.id);
+        if (gt) syncSpotlightFromSource('task', gt.id, gt.done);
+        return;
+      }
       if (!Array.isArray(S.tasks)) S.tasks = [];
       const tk = S.tasks.find(t => t.id === btn.dataset.id);
-      if (tk) { tk.done = !tk.done; S.tasksUpdatedAt = Date.now(); saveState(); renderGCal(); }
+      if (tk) {
+        tk.done = !tk.done;
+        S.tasksUpdatedAt = Date.now();
+        syncSpotlightFromSource('task', tk.id, tk.done);
+        saveState();
+        renderGCal();
+      }
       return;
     }
     if (act === 'del-task') {
@@ -8082,6 +8981,14 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       if (blk) { blk.body = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
       return;
     }
+    if (t.id === 'shSearchInput') {
+      const pos = t.selectionStart;
+      shSearchQuery = t.value;
+      renderShelf();
+      const inp = document.getElementById('shSearchInput');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+      return;
+    }
     if (t.id === 'bdSearchInput') {
       const pos = t.selectionStart;
       bdSearchQuery = t.value;
@@ -8631,6 +9538,10 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
     if (e.key === 'Enter' && e.target && e.target.id === 'wxCitySearch') {
       document.querySelector('[data-act="search-wx-city"]')?.click();
+    }
+    if (e.key === 'Enter' && e.target && (e.target.id === 'shQuickTitle' || e.target.id === 'shQuickUrl')) {
+      e.preventDefault();
+      document.querySelector('[data-act="sh-quick-add"]')?.click();
     }
     if (e.key === 'Enter' && e.target && e.target.id === 'bdQuickInput') {
       e.preventDefault();
