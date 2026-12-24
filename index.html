@@ -3181,7 +3181,7 @@ input, textarea, code,
     if (mantraSlot) {
       const m = (S.profile.dailyMantra || '').trim();
       mantraSlot.innerHTML = m
-        ? `<button type="button" class="mantra-pill" data-act="edit-mantra" title="Click to edit your little daily note"><span class="mantra-dot"></span><span>${esc(m)}</span></button>`
+        ? `<button type="button" class="mantra-pill" data-act="edit-mantra" title="Click to edit your little daily note"><span>${esc(m)}</span></button>`
         : `<button type="button" class="mantra-pill empty" data-act="edit-mantra" title="Add a cute daily intention or little note">+ add a little note for today...</button>`;
     }
 
