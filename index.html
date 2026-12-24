@@ -2093,6 +2093,52 @@ textarea { resize: vertical; width: 100%; }
 :root[data-theme="dark"] .sh-link-pill { color: var(--accent); }
 .sh-link-pill:hover { filter: brightness(0.96); }
 .sh-archive-wrap { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
+.sh-color-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1.5px solid var(--line);
+}
+.sh-collapsed-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+/* Brain Dump Templates */
+.bd-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 9px; margin-bottom: 12px; }
+.bd-tpl-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 11px 12px; border-radius: 15px;
+  background: var(--bg); border: 1.5px solid var(--line); transition: border-color 0.14s ease, transform 0.14s ease;
+}
+.bd-tpl-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.bd-tpl-preview { font-size: 11.5px; color: var(--mute); line-height: 1.45; }
+
+/* Tiny Daily Highlight ("One Good Thing") */
+.hl-input-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+.hl-input-row input[type="text"] { flex: 1; min-width: 190px; }
+.hl-input-row input[type="date"] {
+  font: inherit; font-size: 12.5px; color: var(--ink); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 12px; padding: 6px 9px;
+}
+.hl-random-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 13px; border-radius: 15px; background: var(--accent-soft); border: 1.5px dashed var(--accent);
+  margin-bottom: 12px;
+}
+.hl-timeline {
+  display: flex; flex-direction: column; gap: 10px; max-height: 290px; overflow-y: auto; padding-right: 2px;
+}
+.hl-month-lbl {
+  font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--mute); margin-bottom: 5px;
+}
+.hl-month-list { display: flex; flex-direction: column; gap: 6px; }
+.hl-row {
+  display: flex; align-items: flex-start; gap: 9px; padding: 8px 11px; border-radius: 13px;
+  background: var(--card-elev); border: 1.5px solid var(--line); transition: border-color 0.14s ease;
+}
+.hl-row:hover { border-color: var(--accent); }
+.hl-date-pill {
+  font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: var(--bg-soft); color: var(--accent-deep); white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+}
+:root[data-theme="dark"] .hl-date-pill { color: var(--accent); }
+.hl-text { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.45; word-break: break-word; }
 
 </style>
 </head>
@@ -2142,6 +2188,9 @@ textarea { resize: vertical; width: 100%; }
     <section class="card" id="weatherCard"></section>
     <section class="card" id="deadlinesCard"></section>
   </div>
+
+  <!-- Tiny Daily Highlight ("One Good Thing") -->
+  <section class="card" id="highlightsCard"></section>
 
   <!-- Semester End & Break Countdowns Widget -->
   <section class="card" id="countdownCard"></section>
@@ -2686,9 +2735,10 @@ textarea { resize: vertical; width: 100%; }
       if (s.weather.unit !== 'C') s.weather.unit = 'F';
     }
     if (!s.notes || typeof s.notes !== 'object') {
-      s.notes = { pages: [], migratedV2: true };
+      s.notes = { pages: [], customTemplates: [], migratedV2: true };
     } else {
       if (!Array.isArray(s.notes.pages)) s.notes.pages = [];
+      if (!Array.isArray(s.notes.customTemplates)) s.notes.customTemplates = [];
       if (!s.notes.migratedV2) {
         const now = Date.now();
         if (typeof s.notes.scratchpad === 'string' && s.notes.scratchpad.trim()) {
@@ -2798,15 +2848,17 @@ textarea { resize: vertical; width: 100%; }
       if (typeof s.spotlight.day !== 'string') s.spotlight.day = toKey(new Date());
     }
     if (!s.shelf || typeof s.shelf !== 'object') {
-      s.shelf = { collections: [], items: [] };
+      s.shelf = { collections: [], items: [], collapsed: false, tagColors: {} };
     } else {
       if (!Array.isArray(s.shelf.collections)) s.shelf.collections = [];
       if (!Array.isArray(s.shelf.items)) s.shelf.items = [];
+      s.shelf.collapsed = !!s.shelf.collapsed;
+      if (!s.shelf.tagColors || typeof s.shelf.tagColors !== 'object') s.shelf.tagColors = {};
       s.shelf.collections = s.shelf.collections.map((c, idx) => ({
         id: (c && c.id) || ('shc-' + Date.now() + '-' + idx),
         name: String((c && c.name) || 'Untitled Layer').trim() || 'Untitled Layer',
         parentId: (c && c.parentId) || null,
-        tag: String((c && c.tag) || 'eat').replace(/^#/, '').trim().toLowerCase() || 'eat',
+        tag: String((c && c.tag) || 'buy').replace(/^#/, '').trim().toLowerCase() || 'buy',
         tint: (c && c.tint) || 'none',
         createdAt: (c && c.createdAt) || Date.now()
       }));
@@ -2822,6 +2874,17 @@ textarea { resize: vertical; width: 100%; }
         createdAt: (it && it.createdAt) || Date.now()
       })).filter(it => it.title);
     }
+    if (!Array.isArray(s.highlights)) {
+      s.highlights = [];
+    } else {
+      s.highlights = s.highlights.map((h, idx) => ({
+        id: (h && h.id) || ('hl-' + Date.now() + '-' + idx),
+        day: (h && /^\d{4}-\d{2}-\d{2}$/.test(h.day || '')) ? h.day : toKey(new Date()),
+        text: String((h && h.text) || '').trim(),
+        createdAt: (h && h.createdAt) || Date.now()
+      })).filter(h => h.text);
+    }
+    if (typeof s.highlightsCollapsed !== 'boolean') s.highlightsCollapsed = false;
     return s;
   }
 
@@ -3002,6 +3065,7 @@ textarea { resize: vertical; width: 100%; }
     pickSection('notes', 'notesUpdatedAt');
     pickSection('spotlight', 'spotlightUpdatedAt');
     pickSection('shelf', 'shelfUpdatedAt');
+    pickSection('highlights', 'highlightsUpdatedAt');
     const lMir = local.gtasksMirror && local.gtasksMirror.syncedAt ? local.gtasksMirror : null;
     const rMir = remote.gtasksMirror && remote.gtasksMirror.syncedAt ? remote.gtasksMirror : null;
     if (rMir && (!lMir || rMir.syncedAt >= lMir.syncedAt)) base.gtasksMirror = structuredClone(rMir);
@@ -5723,6 +5787,116 @@ textarea { resize: vertical; width: 100%; }
     }, 450);
   }
 
+  const BD_BUILTIN_TEMPLATES = [
+    {
+      id: 'tpl-class',
+      name: 'Class Notes',
+      desc: 'Takeaways, collapsible lecture details & review checklist',
+      tags: ['class'],
+      tint: 'sky',
+      blocks: [
+        { type: 'heading', text: 'Key Takeaways' },
+        { type: 'bullet', text: '' },
+        { type: 'toggle', title: 'Lecture Details & Examples', body: '', open: true },
+        { type: 'heading', text: 'To Review' },
+        { type: 'todo', text: 'Review notes before next class', done: false }
+      ]
+    },
+    {
+      id: 'tpl-weekly',
+      name: 'Weekly Reset',
+      desc: 'Top priorities, school & life checklists, next week notes',
+      tags: ['weekly'],
+      tint: 'blush',
+      blocks: [
+        { type: 'heading', text: 'Top Priorities' },
+        { type: 'todo', text: '', done: false },
+        { type: 'heading', text: 'School & Deadlines' },
+        { type: 'todo', text: '', done: false },
+        { type: 'heading', text: 'Life & Self-Care' },
+        { type: 'todo', text: '', done: false },
+        { type: 'heading', text: 'Notes for Next Week' },
+        { type: 'text', text: '' }
+      ]
+    },
+    {
+      id: 'tpl-packing',
+      name: 'Packing List',
+      desc: 'Organized inline checklists for clothes, toiletries & tech',
+      tags: ['packing'],
+      tint: 'mint',
+      blocks: [
+        { type: 'heading', text: 'Clothes' },
+        { type: 'todo', text: '', done: false },
+        { type: 'heading', text: 'Toiletries' },
+        { type: 'todo', text: '', done: false },
+        { type: 'heading', text: 'Tech & Chargers' },
+        { type: 'todo', text: 'Phone charger', done: false },
+        { type: 'heading', text: 'Essentials' },
+        { type: 'todo', text: 'Wallet & keys', done: false }
+      ]
+    },
+    {
+      id: 'tpl-essay',
+      name: 'Essay / Project Outline',
+      desc: 'Thesis, sources, collapsible draft toggle & final checks',
+      tags: ['essay'],
+      tint: 'lavender',
+      blocks: [
+        { type: 'heading', text: 'Thesis / Main Idea' },
+        { type: 'text', text: '' },
+        { type: 'heading', text: 'Sources & Quotes' },
+        { type: 'bullet', text: '' },
+        { type: 'toggle', title: 'Rough Draft Notes', body: '', open: true },
+        { type: 'heading', text: 'Final Checks' },
+        { type: 'todo', text: 'Proofread & double-check citations', done: false }
+      ]
+    }
+  ];
+
+  function openTemplatesModal() {
+    const customList = (S.notes && Array.isArray(S.notes.customTemplates)) ? S.notes.customTemplates : [];
+    const renderTplCard = (tpl, isCustom) => {
+      const previewLines = (tpl.blocks || []).slice(0, 4).map(b => {
+        if (b.type === 'heading') return `# ${b.text || 'Heading'}`;
+        if (b.type === 'todo') return `[] ${b.text || 'Checklist item'}`;
+        if (b.type === 'bullet') return `- ${b.text || 'Bullet'}`;
+        if (b.type === 'toggle') return `> ${b.title || 'Toggle'}`;
+        return b.text || 'Text...';
+      }).join(' · ');
+      return `
+        <div class="bd-tpl-card">
+          <div class="row" style="justify-content:space-between;gap:6px">
+            <strong style="font-size:13.5px">${esc(tpl.name)}</strong>
+            ${isCustom ? `<button type="button" class="task-del" data-act="bd-del-tpl" data-id="${esc(tpl.id)}" title="Delete template">×</button>` : ''}
+          </div>
+          <div class="bd-tpl-preview">${esc(tpl.desc || previewLines || 'Custom layout')}</div>
+          <div class="row" style="justify-content:space-between;margin-top:auto;padding-top:4px">
+            <span class="mute" style="font-size:11px">${(tpl.tags || []).map(t => '#' + t).join(' ') || `${(tpl.blocks || []).length} blocks`}</span>
+            <button type="button" class="primary sm" data-act="bd-use-tpl" data-id="${esc(tpl.id)}" data-custom="${isCustom ? '1' : '0'}" style="padding:3px 9px;font-size:11.5px">Use</button>
+          </div>
+        </div>`;
+    };
+    openModal(`
+      <div class="modal-head">
+        <h3>Brain Dump Templates</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="mute" style="font-size:12.5px;margin-bottom:10px">
+        Start a new page pre-filled with headings, inline checklists, and toggles — or click <strong>Save Template</strong> on any page to save your own layout.
+      </div>
+      <div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--mute);margin-bottom:6px">Starter Templates</div>
+      <div class="bd-tpl-grid">${BD_BUILTIN_TEMPLATES.map(t => renderTplCard(t, false)).join('')}</div>
+      ${customList.length ? `
+        <div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;color:var(--mute);margin:10px 0 6px">Your Saved Templates (${customList.length})</div>
+        <div class="bd-tpl-grid">${customList.map(t => renderTplCard(t, true)).join('')}</div>
+      ` : ''}
+      <div class="row" style="justify-content:flex-end;margin-top:8px">
+        <button class="ghost sm" data-act="close-modal">Close</button>
+      </div>
+    `);
+  }
+
   function renderNotes() {
     const el = document.getElementById('notesCard');
     if (!el) return;
@@ -5914,6 +6088,7 @@ textarea { resize: vertical; width: 100%; }
             </div>
             <div class="row" style="gap:5px">
               <span class="mute" id="bdSaveStatus" style="font-size:11px"></span>
+              <button type="button" class="sm ghost" data-act="bd-save-as-tpl" title="Save this page layout as a reusable template">Save Template</button>
               <button type="button" class="sm ${cur.pinned ? 'primary' : 'ghost'}" data-act="bd-toggle-pin" title="Pin to top">${cur.pinned ? 'Pinned' : 'Pin'}</button>
               <button type="button" class="sm danger" data-act="bd-delete-page" title="Delete page">Delete</button>
             </div>
@@ -5975,6 +6150,7 @@ textarea { resize: vertical; width: 100%; }
             <option value="title" ${bdSortBy === 'title' ? 'selected' : ''}>Sort: A–Z</option>
             <option value="tag" ${bdSortBy === 'tag' ? 'selected' : ''}>Sort: By Tag</option>
           </select>
+          <button class="ghost sm" data-act="bd-open-templates">Templates</button>
           <button class="primary sm" data-act="bd-new-page">+ New Page</button>
         </div>
       </div>
@@ -6006,7 +6182,6 @@ textarea { resize: vertical; width: 100%; }
   // ========= 4. THINGS TO TRY / WISHLIST SHELF (TAGS + NESTED LAYERS) =========
   const SHELF_DEFAULT_TAGS = [
     { id: 'watch', label: 'Watch', color: '#956fd4' },
-    { id: 'eat', label: 'Eat', color: '#e5835c' },
     { id: 'buy', label: 'Buy', color: '#e47397' },
     { id: 'read', label: 'Read', color: '#689e64' }
   ];
@@ -6022,6 +6197,8 @@ textarea { resize: vertical; width: 100%; }
   const getShelfLayerById = id => getShelfCollections().find(c => c.id === id) || null;
   const getShelfChildLayers = parentId => getShelfCollections().filter(c => (c.parentId || null) === (parentId || null));
   function getShelfTagColor(tag) {
+    const custom = S.shelf && S.shelf.tagColors && S.shelf.tagColors[tag];
+    if (custom && /^#[0-9a-f]{6}$/i.test(custom)) return custom;
     const found = SHELF_DEFAULT_TAGS.find(t => t.id === tag);
     if (found) return found.color;
     let h = 0;
@@ -6175,7 +6352,7 @@ textarea { resize: vertical; width: 100%; }
     const itemsHtml = openItems.length
       ? `<div class="sh-grid">${openItems.map(renderItemCard).join('')}</div>`
       : (!visibleLayers.length
-          ? `<div class="mute" style="text-align:center;padding:18px 8px;font-size:12.5px">${q ? 'No saved items match that search.' : (curLayer ? `Nothing inside "${esc(curLayer.name)}" yet — add an item below or nest a sub-layer inside it.` : 'Save books, shows, cafés, recipes, or wishlist finds below — or tap <strong>+ New Layer</strong> to nest sub-shelves!')}</div>`
+          ? `<div class="mute" style="text-align:center;padding:18px 8px;font-size:12.5px">${q ? 'No saved items match that search.' : (curLayer ? `Nothing inside "${esc(curLayer.name)}" yet — add an item below or nest a sub-layer inside it.` : 'Save shows, books, or wishlist finds below — or tap <strong>+ New Layer</strong> to nest sub-shelves!')}</div>`
           : '');
 
     const archiveHtml = doneItems.length ? `
@@ -6186,23 +6363,49 @@ textarea { resize: vertical; width: 100%; }
         ${shShowArchive ? `<div class="sh-grid" style="margin-top:10px">${doneItems.map(renderItemCard).join('')}</div>` : ''}
       </div>` : '';
 
+    const isCollapsed = !!(S.shelf && S.shelf.collapsed);
+    if (isCollapsed) {
+      el.innerHTML = `
+        <div class="card-head" style="margin-bottom:0">
+          <div class="row" style="gap:8px">
+            <h2 class="card-title">Things to Try <span class="badge">${activeOpenTotal} saved</span></h2>
+            <div class="row" style="gap:5px">
+              ${tagEntries.map(([tg, cnt]) => `<span class="sh-item-tag"><span class="sh-tag-dot" style="background:${esc(getShelfTagColor(tg))}"></span>${esc(getShelfTagLabel(tg))}${cnt ? ` · ${cnt}` : ''}</span>`).join('')}
+            </div>
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="ghost sm" data-act="sh-open-colors">Colors</button>
+            <button class="ghost sm" data-act="sh-toggle-collapse">Expand ▾</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     el.innerHTML = `
       <div class="card-head">
         <h2 class="card-title">Things to Try <span class="badge">${activeOpenTotal} saved</span></h2>
         <div class="row" style="gap:6px">
-          <input type="text" id="shSearchInput" value="${esc(shSearchQuery)}" placeholder="Search shelf..." aria-label="Search things to try" style="padding:5px 10px;font-size:12.5px;width:155px">
-          <button class="ghost sm" data-act="sh-new-layer">+ New Layer</button>
+          <input type="text" id="shSearchInput" value="${esc(shSearchQuery)}" placeholder="Search shelf..." aria-label="Search things to try" style="padding:5px 10px;font-size:12.5px;width:145px">
+          <button class="ghost sm" data-act="sh-open-colors" title="Customize Watch, Buy, Read tag colors">Colors</button>
+          <button class="ghost sm" data-act="sh-new-layer">+ Layer</button>
           <button class="primary sm" data-act="sh-new-item">+ Add Card</button>
+          <button class="ghost sm" data-act="sh-toggle-collapse" title="Condense Things to Try">Condense ▴</button>
         </div>
       </div>
 
       <div class="sh-tag-bar">
         <button type="button" class="sh-tag-pill ${!shActiveTag ? 'active' : ''}" data-act="sh-filter-tag" data-tag="">All (${activeOpenTotal})</button>
-        ${tagEntries.map(([tg, cnt]) => `
-          <button type="button" class="sh-tag-pill ${shActiveTag === tg ? 'active' : ''}" data-act="sh-filter-tag" data-tag="${esc(tg)}">
-            <span class="sh-tag-dot" style="background:${esc(getShelfTagColor(tg))}"></span>
+        ${tagEntries.map(([tg, cnt]) => {
+          const col = getShelfTagColor(tg);
+          const isAct = shActiveTag === tg;
+          const activeStyle = isAct ? `style="background:${esc(col)};border-color:${esc(col)};color:#fff"` : '';
+          return `
+          <button type="button" class="sh-tag-pill ${isAct ? 'active' : ''}" ${activeStyle} data-act="sh-filter-tag" data-tag="${esc(tg)}">
+            <span class="sh-tag-dot" style="background:${esc(col)}"></span>
             ${esc(getShelfTagLabel(tg))}${cnt ? ` (${cnt})` : ''}
-          </button>`).join('')}
+          </button>`;
+        }).join('')}
       </div>
 
       ${curLayer ? `
@@ -6213,7 +6416,7 @@ textarea { resize: vertical; width: 100%; }
         </div>` : ''}
 
       <div class="sh-quick-row">
-        <input type="text" id="shQuickTitle" class="sh-q-title" placeholder="${curLayer ? `Quick add inside ${esc(curLayer.name)}...` : 'Quick add a show, café, book, recipe, or wishlist item...'}" aria-label="Quick add item">
+        <input type="text" id="shQuickTitle" class="sh-q-title" placeholder="${curLayer ? `Quick add inside ${esc(curLayer.name)}...` : 'Quick add a show, book, or wishlist item...'}" aria-label="Quick add item">
         <input type="url" id="shQuickUrl" class="sh-q-url" placeholder="Link (optional)" aria-label="Optional link">
         <select id="shQuickTag" aria-label="Category tag">
           ${tagEntries.map(([tg]) => `<option value="${esc(tg)}" ${defaultAddTag === tg ? 'selected' : ''}>${esc(getShelfTagLabel(tg))}</option>`).join('')}
@@ -6227,6 +6430,41 @@ textarea { resize: vertical; width: 100%; }
     `;
   }
 
+  function openShelfColorsModal() {
+    const tags = getShelfAllTags();
+    openModal(`
+      <div class="modal-head">
+        <h3>Customize Tag Colors</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="mute" style="font-size:12.5px;margin-bottom:12px">
+        Pick a pastel swatch or any custom color for Watch, Buy, Read, and your custom tags.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px">
+        ${tags.map(([tg]) => {
+          const curCol = getShelfTagColor(tg);
+          return `
+            <div class="sh-color-row">
+              <div class="row" style="gap:7px">
+                <span class="color-pip" style="width:14px;height:14px;background:${esc(curCol)}"></span>
+                <strong style="font-size:13.5px">${esc(getShelfTagLabel(tg))}</strong>
+              </div>
+              <div class="row" style="gap:6px">
+                ${PALETTE_COLORS.map(c => `<button type="button" class="swatch ${curCol.toLowerCase() === c.toLowerCase() ? 'active' : ''}" style="width:20px;height:20px;background:${c}" data-act="sh-set-tag-color" data-tag="${esc(tg)}" data-val="${c}"></button>`).join('')}
+                <label class="color-picker-wrap" title="Pick custom color">
+                  Custom <input type="color" class="sh-tag-color-input" data-tag="${esc(tg)}" value="${esc(curCol)}">
+                </label>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <button class="ghost sm" data-act="sh-reset-tag-colors">Reset Defaults</button>
+        <button class="primary sm" data-act="close-modal">Done</button>
+      </div>
+    `);
+  }
+
   function openShelfLayerModal(layerId = null) {
     const existing = layerId ? getShelfLayerById(layerId) : null;
     const curLayer = shCurrentLayerId ? getShelfLayerById(shCurrentLayerId) : null;
@@ -6236,7 +6474,7 @@ textarea { resize: vertical; width: 100%; }
           id: 'shc-' + Date.now(),
           name: '',
           parentId: shCurrentLayerId || null,
-          tag: shActiveTag || (curLayer && curLayer.tag) || 'eat',
+          tag: shActiveTag || (curLayer && curLayer.tag) || 'buy',
           tint: 'none',
           createdAt: Date.now(),
           isNew: true
@@ -6250,12 +6488,12 @@ textarea { resize: vertical; width: 100%; }
       </div>
       <div class="field">
         <label>Layer Name</label>
-        <input type="text" id="shLayerName" value="${esc(draftShelfLayer.name)}" placeholder="e.g., NYC Cafes, K-Dramas, Matcha Spots, Fall Outfits">
+        <input type="text" id="shLayerName" value="${esc(draftShelfLayer.name)}" placeholder="e.g., K-Dramas, Fall Outfits, Mystery Books, Tech">
       </div>
       <div class="row" style="margin-bottom:12px">
         <div class="field" style="flex:1;margin:0">
           <label>Tag</label>
-          <input type="text" id="shLayerTag" value="${esc(draftShelfLayer.tag)}" placeholder="watch, eat, buy, read...">
+          <input type="text" id="shLayerTag" value="${esc(draftShelfLayer.tag)}" placeholder="watch, buy, read...">
         </div>
         <div class="field" style="flex:1.3;margin:0">
           <label>Nest Inside</label>
@@ -6268,7 +6506,7 @@ textarea { resize: vertical; width: 100%; }
       <div class="field">
         <label>Quick Tag</label>
         <div class="row" style="gap:6px">
-          ${SHELF_DEFAULT_TAGS.map(t => `<button type="button" class="ghost sm" data-act="sh-pick-layer-tag" data-val="${t.id}"><span class="sh-tag-dot" style="background:${t.color}"></span> ${t.label}</button>`).join('')}
+          ${SHELF_DEFAULT_TAGS.map(t => `<button type="button" class="ghost sm" data-act="sh-pick-layer-tag" data-val="${t.id}"><span class="sh-tag-dot" style="background:${esc(getShelfTagColor(t.id))}"></span> ${t.label}</button>`).join('')}
         </div>
       </div>
       <div class="row" style="justify-content:space-between;margin-top:14px">
@@ -6319,8 +6557,8 @@ textarea { resize: vertical; width: 100%; }
       </div>
       <div class="row" style="margin-bottom:10px">
         <div class="field" style="flex:1;margin:0">
-          <label>Tag (watch, eat, buy, read, or custom)</label>
-          <input type="text" id="shItemTag" value="${esc(draftShelfItem.tag)}" placeholder="eat">
+          <label>Tag (watch, buy, read, or custom)</label>
+          <input type="text" id="shItemTag" value="${esc(draftShelfItem.tag)}" placeholder="buy">
         </div>
         <div class="field" style="flex:1.3;margin:0">
           <label>Place Inside Layer</label>
@@ -6332,7 +6570,7 @@ textarea { resize: vertical; width: 100%; }
       </div>
       <div class="field">
         <div class="row" style="gap:6px">
-          ${SHELF_DEFAULT_TAGS.map(t => `<button type="button" class="ghost sm" data-act="sh-pick-item-tag" data-val="${t.id}"><span class="sh-tag-dot" style="background:${t.color}"></span> ${t.label}</button>`).join('')}
+          ${SHELF_DEFAULT_TAGS.map(t => `<button type="button" class="ghost sm" data-act="sh-pick-item-tag" data-val="${t.id}"><span class="sh-tag-dot" style="background:${esc(getShelfTagColor(t.id))}"></span> ${t.label}</button>`).join('')}
         </div>
       </div>
       <div class="field">
@@ -6352,6 +6590,90 @@ textarea { resize: vertical; width: 100%; }
     setTimeout(() => document.getElementById('shItemTitle')?.focus(), 30);
   }
 
+  // ========= 5. TINY DAILY HIGHLIGHT ("ONE GOOD THING") =========
+  let hlRandomId = null;
+
+  function renderHighlights() {
+    const el = document.getElementById('highlightsCard');
+    if (!el) return;
+    if (!Array.isArray(S.highlights)) S.highlights = [];
+    const list = [...S.highlights].sort((a, b) => (b.day || '').localeCompare(a.day || '') || (b.createdAt || 0) - (a.createdAt || 0));
+    const estToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+    if (S.highlightsCollapsed) {
+      const latest = list[0];
+      el.innerHTML = `
+        <div class="card-head" style="margin-bottom:0">
+          <div class="row" style="gap:8px;min-width:0;flex:1">
+            <h2 class="card-title">One Good Thing <span class="badge">${list.length} ${list.length === 1 ? 'memory' : 'memories'}</span></h2>
+            ${latest ? `<span class="mute" style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(latest.text)}</span>` : ''}
+          </div>
+          <button class="ghost sm" data-act="hl-toggle-collapse">Expand ▾</button>
+        </div>
+      `;
+      return;
+    }
+
+    const randomMem = hlRandomId ? list.find(x => x.id === hlRandomId) : null;
+    const randomHtml = randomMem ? `
+      <div class="hl-random-banner">
+        <div style="min-width:0;flex:1">
+          <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.04em;color:var(--accent-deep)">Remember this · ${esc(parseKey(randomMem.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}</div>
+          <div style="font-weight:800;font-size:14px;margin-top:2px">${esc(randomMem.text)}</div>
+        </div>
+        <div class="row" style="gap:5px">
+          ${list.length > 1 ? '<button class="ghost sm" data-act="hl-random" style="padding:3px 8px;font-size:11.5px">Another</button>' : ''}
+          <button class="task-del" data-act="hl-close-random" aria-label="Close">×</button>
+        </div>
+      </div>` : '';
+
+    // Group timeline by month ("December 2026")
+    const groups = new Map();
+    for (const item of list) {
+      const dt = parseKey(item.day || estToday);
+      const mKey = dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      if (!groups.has(mKey)) groups.set(mKey, []);
+      groups.get(mKey).push(item);
+    }
+
+    const timelineHtml = list.length
+      ? `<div class="hl-timeline">
+          ${[...groups.entries()].map(([monthLabel, items]) => `
+            <div>
+              <div class="hl-month-lbl">${esc(monthLabel)}</div>
+              <div class="hl-month-list">
+                ${items.map(it => {
+                  const niceDay = parseKey(it.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                  return `
+                    <div class="hl-row">
+                      <span class="hl-date-pill">${esc(niceDay)}</span>
+                      <div class="hl-text">${esc(it.text)}</div>
+                      <button type="button" class="task-del" data-act="hl-del" data-id="${esc(it.id)}" aria-label="Delete memory">×</button>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>`).join('')}
+        </div>`
+      : `<div class="mute" style="text-align:center;padding:12px 6px;font-size:12.5px">Jot down one small good thing whenever you feel like it — no streaks, just a cozy timeline of little moments.</div>`;
+
+    el.innerHTML = `
+      <div class="card-head">
+        <h2 class="card-title">One Good Thing <span class="badge">${list.length} ${list.length === 1 ? 'memory' : 'memories'}</span></h2>
+        <div class="row" style="gap:6px">
+          ${list.length ? '<button class="ghost sm" data-act="hl-random">Random memory</button>' : ''}
+          <button class="ghost sm" data-act="hl-toggle-collapse">Condense ▴</button>
+        </div>
+      </div>
+      ${randomHtml}
+      <div class="hl-input-row">
+        <input type="text" id="hlInput" placeholder="One good thing today..." maxlength="220" aria-label="One good thing today">
+        <input type="date" id="hlDateInput" value="${esc(estToday)}" aria-label="Memory date">
+        <button class="primary sm" data-act="hl-add">Save</button>
+      </div>
+      ${timelineHtml}
+    `;
+  }
+
   function renderAll() {
     renderHeader();
     renderSpotlight();
@@ -6360,6 +6682,7 @@ textarea { resize: vertical; width: 100%; }
     renderShelf();
     renderWeather();
     renderDeadlines();
+    renderHighlights();
     renderCountdowns();
   }
 
@@ -7516,6 +7839,39 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
 
     // Things to Try / Wishlist Shelf Actions
+    if (act === 'sh-toggle-collapse') {
+      if (!S.shelf) S.shelf = { collections: [], items: [], collapsed: false, tagColors: {} };
+      S.shelf.collapsed = !S.shelf.collapsed;
+      S.shelfUpdatedAt = Date.now();
+      saveState();
+      renderShelf();
+      return;
+    }
+    if (act === 'sh-open-colors') { openShelfColorsModal(); return; }
+    if (act === 'sh-set-tag-color') {
+      const tg = btn.dataset.tag;
+      const col = btn.dataset.val;
+      if (tg && col) {
+        if (!S.shelf) S.shelf = { collections: [], items: [], collapsed: false, tagColors: {} };
+        if (!S.shelf.tagColors) S.shelf.tagColors = {};
+        S.shelf.tagColors[tg] = col;
+        S.shelfUpdatedAt = Date.now();
+        saveState();
+        renderShelf();
+        openShelfColorsModal();
+      }
+      return;
+    }
+    if (act === 'sh-reset-tag-colors') {
+      if (!S.shelf) S.shelf = { collections: [], items: [], collapsed: false, tagColors: {} };
+      S.shelf.tagColors = {};
+      S.shelfUpdatedAt = Date.now();
+      saveState();
+      renderShelf();
+      openShelfColorsModal();
+      showToast('Tag colors reset');
+      return;
+    }
     if (act === 'sh-filter-tag') {
       shActiveTag = btn.dataset.tag || '';
       if (shActiveTag) shCurrentLayerId = null;
@@ -7533,13 +7889,13 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (act === 'sh-edit-layer') { openShelfLayerModal(btn.dataset.id); return; }
     if (act === 'sh-pick-layer-tag') {
       const inp = document.getElementById('shLayerTag');
-      if (inp) inp.value = btn.dataset.val || 'eat';
+      if (inp) inp.value = btn.dataset.val || 'buy';
       return;
     }
     if (act === 'sh-save-layer' && draftShelfLayer) {
       const name = (document.getElementById('shLayerName')?.value || '').trim();
       if (!name) return showToast('Enter a layer name first');
-      const tag = (document.getElementById('shLayerTag')?.value || 'eat').replace(/^#/, '').trim().toLowerCase() || 'eat';
+      const tag = (document.getElementById('shLayerTag')?.value || 'buy').replace(/^#/, '').trim().toLowerCase() || 'buy';
       const parentId = (document.getElementById('shLayerParent')?.value || '') || null;
       if (!S.shelf) S.shelf = { collections: [], items: [] };
       const idx = S.shelf.collections.findIndex(c => c.id === draftShelfLayer.id);
@@ -7659,6 +8015,111 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     if (act === 'sh-toggle-archive') {
       shShowArchive = !shShowArchive;
       renderShelf();
+      return;
+    }
+
+    // One Good Thing ("Tiny Daily Highlight") Actions
+    if (act === 'hl-toggle-collapse') {
+      S.highlightsCollapsed = !S.highlightsCollapsed;
+      S.highlightsUpdatedAt = Date.now();
+      saveState();
+      renderHighlights();
+      return;
+    }
+    if (act === 'hl-add') {
+      const inp = document.getElementById('hlInput');
+      const dtInp = document.getElementById('hlDateInput');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return showToast('Write a little good thing first');
+      const estToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const day = (dtInp && /^\d{4}-\d{2}-\d{2}$/.test(dtInp.value)) ? dtInp.value : estToday;
+      if (!Array.isArray(S.highlights)) S.highlights = [];
+      S.highlights.unshift({ id: 'hl-' + Date.now(), day, text: txt, createdAt: Date.now() });
+      S.highlightsUpdatedAt = Date.now();
+      saveState();
+      renderHighlights();
+      setTimeout(() => document.getElementById('hlInput')?.focus(), 20);
+      showToast('Memory saved');
+      return;
+    }
+    if (act === 'hl-del') {
+      S.highlights = (S.highlights || []).filter(x => x.id !== btn.dataset.id);
+      if (hlRandomId === btn.dataset.id) hlRandomId = null;
+      S.highlightsUpdatedAt = Date.now();
+      saveState();
+      renderHighlights();
+      return;
+    }
+    if (act === 'hl-random') {
+      const list = S.highlights || [];
+      if (!list.length) return;
+      const pool = list.length > 1 ? list.filter(x => x.id !== hlRandomId) : list;
+      hlRandomId = pool[Math.floor(Math.random() * pool.length)].id;
+      renderHighlights();
+      return;
+    }
+    if (act === 'hl-close-random') {
+      hlRandomId = null;
+      renderHighlights();
+      return;
+    }
+
+    // Brain Dump Templates Actions
+    if (act === 'bd-open-templates') { openTemplatesModal(); return; }
+    if (act === 'bd-use-tpl') {
+      const isCustom = btn.dataset.custom === '1';
+      const pool = isCustom ? ((S.notes && S.notes.customTemplates) || []) : BD_BUILTIN_TEMPLATES;
+      const tpl = pool.find(t => t.id === btn.dataset.id);
+      if (!tpl) return;
+      const blocks = (tpl.blocks || []).map(b => {
+        const id = makeNoteBlockId();
+        if (b.type === 'toggle') return { id, type: 'toggle', title: b.title || '', body: b.body || '', open: b.open !== false };
+        if (b.type === 'todo') return { id, type: 'todo', text: b.text || '', done: false };
+        return { id, type: b.type || 'text', text: b.text || '' };
+      });
+      createNotePage({
+        title: tpl.name,
+        blocks,
+        tags: [...(tpl.tags || []), ...(bdActiveTag && !(tpl.tags || []).includes(bdActiveTag) ? [bdActiveTag] : [])],
+        tint: tpl.tint || 'none'
+      });
+      closeModal();
+      renderNotes();
+      setTimeout(() => { const elT = document.getElementById('bdTitleInput'); if (elT) { elT.focus(); elT.select(); } }, 30);
+      showToast(`Created page from "${tpl.name}"`);
+      return;
+    }
+    if (act === 'bd-save-as-tpl') {
+      const pg = getNoteById(bdSelectedId);
+      if (!pg) return;
+      if (!S.notes) S.notes = { pages: [], customTemplates: [], migratedV2: true };
+      if (!Array.isArray(S.notes.customTemplates)) S.notes.customTemplates = [];
+      const tplName = (pg.title || '').trim() || 'Custom Template';
+      const blocks = ensurePageBlocks(pg).map(b => {
+        if (b.type === 'toggle') return { type: 'toggle', title: b.title || '', body: b.body || '', open: b.open !== false };
+        if (b.type === 'todo') return { type: 'todo', text: b.text || '', done: false };
+        return { type: b.type || 'text', text: b.text || '' };
+      });
+      S.notes.customTemplates.unshift({
+        id: 'ctpl-' + Date.now(),
+        name: tplName,
+        tags: [...(pg.tags || [])],
+        tint: pg.tint || 'none',
+        blocks
+      });
+      S.notesUpdatedAt = Date.now();
+      saveState();
+      showToast(`Saved "${tplName}" to Templates`);
+      return;
+    }
+    if (act === 'bd-del-tpl') {
+      if (S.notes && Array.isArray(S.notes.customTemplates)) {
+        S.notes.customTemplates = S.notes.customTemplates.filter(t => t.id !== btn.dataset.id);
+        S.notesUpdatedAt = Date.now();
+        saveState();
+        openTemplatesModal();
+        showToast('Template removed');
+      }
       return;
     }
 
@@ -8981,6 +9442,18 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
       if (blk) { blk.body = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
       return;
     }
+    if (t.classList && t.classList.contains('sh-tag-color-input')) {
+      const tg = t.dataset.tag;
+      if (tg && /^#[0-9a-f]{6}$/i.test(t.value || '')) {
+        if (!S.shelf) S.shelf = { collections: [], items: [], collapsed: false, tagColors: {} };
+        if (!S.shelf.tagColors) S.shelf.tagColors = {};
+        S.shelf.tagColors[tg] = t.value;
+        S.shelfUpdatedAt = Date.now();
+        saveState();
+        renderShelf();
+      }
+      return;
+    }
     if (t.id === 'shSearchInput') {
       const pos = t.selectionStart;
       shSearchQuery = t.value;
@@ -9538,6 +10011,10 @@ create policy "steps_rw" on daily_nest_steps for all using (true) with check (tr
     }
     if (e.key === 'Enter' && e.target && e.target.id === 'wxCitySearch') {
       document.querySelector('[data-act="search-wx-city"]')?.click();
+    }
+    if (e.key === 'Enter' && e.target && e.target.id === 'hlInput') {
+      e.preventDefault();
+      document.querySelector('[data-act="hl-add"]')?.click();
     }
     if (e.key === 'Enter' && e.target && (e.target.id === 'shQuickTitle' || e.target.id === 'shQuickUrl')) {
       e.preventDefault();
