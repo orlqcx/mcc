@@ -2157,11 +2157,12 @@ textarea { resize: vertical; width: 100%; }
 /* Cute Daily Squares Tracker + Mood Thingy */
 .dc-card { padding: 14px 18px; }
 .dc-layout {
-  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(220px, 1fr); gap: 14px; align-items: stretch;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(275px, 1fr); gap: 14px; align-items: stretch;
 }
-@media (max-width: 760px) { .dc-layout { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .dc-layout { grid-template-columns: 1fr; } }
+.dc-left-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .dc-squares {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); gap: 9px;
 }
 .dc-sq {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
@@ -2237,6 +2238,106 @@ textarea { resize: vertical; width: 100%; }
   background: var(--bg); border: 1.5px solid var(--line); color: var(--ink);
 }
 .dc-icon-opt.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
+
+/* Cozy Pet Nursery + Little Pet House */
+.pet-corner {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr); gap: 10px; align-items: stretch;
+}
+@media (max-width: 520px) { .pet-corner { grid-template-columns: 1fr; } }
+.pet-nursery {
+  background: linear-gradient(160deg, var(--bg), var(--accent-soft));
+  border: 1.5px solid var(--line); border-radius: 18px; padding: 11px 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
+  position: relative; text-align: center;
+}
+.pet-stage-btn {
+  background: transparent; border: 0; padding: 2px; cursor: pointer; position: relative;
+  display: grid; place-items: center; min-height: 82px;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1);
+}
+.pet-stage-btn:hover { background: transparent; transform: scale(1.06); }
+.pet-stage-btn:active { transform: scale(0.94); }
+@keyframes petBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+.pet-svg-wrap { display: inline-flex; align-items: center; justify-content: center; animation: petBob 3.2s ease-in-out infinite; }
+.pet-stage-btn.bounced .pet-svg-wrap { animation: dcSquishPop 0.45s cubic-bezier(.34,1.56,.64,1); }
+.pet-bubble {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+  background: var(--card); border: 1.5px solid var(--accent); color: var(--ink);
+  font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  white-space: nowrap; box-shadow: 0 3px 10px var(--shadow); pointer-events: none; z-index: 4;
+}
+.pet-prog-wrap { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.pet-prog-bar {
+  height: 7px; width: 100%; border-radius: 999px; background: var(--card);
+  border: 1px solid var(--line); overflow: hidden;
+}
+.pet-prog-bar > i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--pink), var(--accent));
+  transition: width 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+.pet-meta-row {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  font-size: 10.5px; font-weight: 800; color: var(--mute);
+}
+
+.pet-house-card {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end;
+  cursor: pointer; position: relative; min-height: 150px; background: transparent; border: 0; padding: 0;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1);
+}
+.pet-house-card:hover { transform: translateY(-2px); background: transparent; }
+.pet-house-roof {
+  width: 100%; height: 34px; display: block; flex-shrink: 0; margin-bottom: -2px;
+}
+.pet-house-body {
+  flex: 1; background: var(--card); border: 2px solid var(--line); border-top: 0;
+  border-radius: 0 0 18px 18px; padding: 8px 9px 9px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
+}
+.pet-house-card:hover .pet-house-body { border-color: var(--accent); }
+.pet-house-room {
+  width: 100%; min-height: 68px; border-radius: 13px; background: var(--bg-soft);
+  border: 1.5px dashed var(--line); padding: 6px 5px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px;
+}
+.pet-house-mini {
+  display: inline-flex; flex-direction: column; align-items: center;
+  animation: petBob 3.6s ease-in-out infinite;
+}
+.pet-house-mini:nth-child(even) { animation-delay: 0.7s; }
+
+/* Cute Floating Celebration Popup */
+.cute-pop {
+  position: fixed; right: 18px; bottom: 20px; z-index: 95;
+  display: flex; align-items: center; gap: 10px; max-width: min(330px, calc(100vw - 32px));
+  padding: 10px 14px; border-radius: 20px;
+  background: var(--card); border: 2px solid var(--accent);
+  box-shadow: 0 8px 0 var(--line), 0 14px 30px -8px var(--shadow);
+  opacity: 0; transform: translateY(18px) scale(0.92); pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.3s cubic-bezier(.34,1.56,.64,1);
+}
+.cute-pop.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.cute-pop-avatar {
+  width: 44px; height: 44px; border-radius: 14px; background: var(--accent-soft);
+  border: 1.5px solid var(--line); display: grid; place-items: center; flex-shrink: 0;
+}
+.cute-pop-title { font-weight: 900; font-size: 13px; color: var(--ink); line-height: 1.25; }
+.cute-pop-sub { font-size: 11.5px; color: var(--mute); font-weight: 700; margin-top: 2px; line-height: 1.3; }
+
+.pet-breed-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 8px;
+}
+.pet-breed-card {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 8px;
+  border-radius: 16px; background: var(--bg); border: 1.5px solid var(--line);
+  cursor: pointer; text-align: center; transition: border-color 0.14s ease, transform 0.14s ease, background 0.14s ease;
+}
+.pet-breed-card:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
+.pet-breed-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 3px 0 var(--line); }
 
 /* Cozy Soft Lowercase Aesthetic (UI chrome lowercase; user-typed notes/inputs/URLs keep exact casing) */
 body,
@@ -2321,6 +2422,9 @@ input, textarea, code,
 
 <!-- Toast Feedback -->
 <div class="toast" id="toast"></div>
+
+<!-- Cute Pet Celebration Popup -->
+<div class="cute-pop" id="cutePop" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
@@ -3046,6 +3150,23 @@ input, textarea, code,
       if (!s.dailyCheck.logs || typeof s.dailyCheck.logs !== 'object') s.dailyCheck.logs = {};
       s.dailyCheck.collapsed = !!s.dailyCheck.collapsed;
     }
+    if (!s.pets || typeof s.pets !== 'object') {
+      s.pets = {
+        active: { id: 'pet-' + Date.now(), breed: 'ragdoll', name: 'mochi', hearts: 0, startedAt: Date.now() },
+        house: [],
+        credited: {}
+      };
+    } else {
+      if (!Array.isArray(s.pets.house)) s.pets.house = [];
+      if (!s.pets.credited || typeof s.pets.credited !== 'object') s.pets.credited = {};
+      if (!s.pets.active || typeof s.pets.active !== 'object') {
+        s.pets.active = { id: 'pet-' + Date.now(), breed: 'ragdoll', name: 'mochi', hearts: 0, startedAt: Date.now() };
+      } else {
+        if (!s.pets.active.breed) s.pets.active.breed = 'ragdoll';
+        if (typeof s.pets.active.hearts !== 'number') s.pets.active.hearts = 0;
+        if (!s.pets.active.name) s.pets.active.name = s.pets.active.breed;
+      }
+    }
     return s;
   }
 
@@ -3228,6 +3349,7 @@ input, textarea, code,
     pickSection('shelf', 'shelfUpdatedAt');
     pickSection('highlights', 'highlightsUpdatedAt');
     pickSection('dailyCheck', 'dailyCheckUpdatedAt');
+    pickSection('pets', 'petsUpdatedAt');
     // Merge dailyCheck per-day logs from both devices so checking vitamins on phone & gym on Mac never overwrite each other
     if (local.dailyCheck && local.dailyCheck.logs && remote.dailyCheck && remote.dailyCheck.logs && base.dailyCheck) {
       const mergedLogs = structuredClone(base.dailyCheck.logs || {});
@@ -7121,6 +7243,299 @@ input, textarea, code,
     `;
   }
 
+  // ========= CUTE PET NURSERY & LITTLE PET HOUSE =========
+  const PET_GOAL_HEARTS = 12;
+  const PET_BREEDS = [
+    { id: 'ragdoll', name: 'ragdoll', kind: 'cat', tag: 'fluffy blue-eyed cloud', defaultName: 'mochi' },
+    { id: 'mainecoon', name: 'maine coon', kind: 'cat', tag: 'giant fluffy lynx-ear', defaultName: 'maple' },
+    { id: 'russianblue', name: 'russian blue', kind: 'cat', tag: 'silvery emerald-eyed', defaultName: 'misty' },
+    { id: 'calico', name: 'calico', kind: 'cat', tag: 'sweet patchy tricolor', defaultName: 'peach' },
+    { id: 'scottishfold', name: 'scottish fold', kind: 'cat', tag: 'round folded-ear baby', defaultName: 'biscuit' },
+    { id: 'britishshorthair', name: 'british shorthair', kind: 'cat', tag: 'plush chubby cheeks', defaultName: 'plum' },
+    { id: 'samoyed', name: 'samoyed', kind: 'dog', tag: 'smiling white puffball', defaultName: 'cloud' },
+    { id: 'bordercollie', name: 'border collie', kind: 'dog', tag: 'clever black & white', defaultName: 'oreo' },
+    { id: 'corgi', name: 'corgi', kind: 'dog', tag: 'big-eared toast loaf', defaultName: 'waffle' },
+    { id: 'golden', name: 'golden retriever', kind: 'dog', tag: 'sunny floppy-ear friend', defaultName: 'honey' },
+    { id: 'shiba', name: 'shiba inu', kind: 'dog', tag: 'toasted cinnamon fox', defaultName: 'yuzu' },
+    { id: 'pomeranian', name: 'pomeranian', kind: 'dog', tag: 'tiny teddy-bear fluff', defaultName: 'puff' }
+  ];
+  const getPetBreed = id => PET_BREEDS.find(b => b.id === id) || PET_BREEDS[0];
+  function getPetStage(hearts) {
+    if (hearts >= PET_GOAL_HEARTS) return { stage: 3, label: 'grown up!', scale: 1.04 };
+    if (hearts >= 7) return { stage: 2, label: 'fluffy teen', scale: 0.96 };
+    if (hearts >= 3) return { stage: 1, label: 'growing baby', scale: 0.86 };
+    return { stage: 0, label: 'tiny baby', scale: 0.76 };
+  }
+
+  // Crisp kawaii illustrated SVGs for all 12 cat & dog breeds
+  function renderPetSvg(breedId, size = 64, stage = 2) {
+    const b = breedId || 'ragdoll';
+    const isDog = ['samoyed', 'bordercollie', 'corgi', 'golden', 'shiba', 'pomeranian'].includes(b);
+    let body = '';
+    const eyes = (col = '#3b2d38') => `
+      <circle cx="24" cy="37" r="3.1" fill="${col}"/>
+      <circle cx="40" cy="37" r="3.1" fill="${col}"/>
+      <circle cx="25.1" cy="35.9" r="1.1" fill="#fff"/>
+      <circle cx="41.1" cy="35.9" r="1.1" fill="#fff"/>`;
+    const blush = `<ellipse cx="18.5" cy="41.5" rx="3.4" ry="2" fill="#f7a8be" opacity="0.65"/>
+      <ellipse cx="45.5" cy="41.5" rx="3.4" ry="2" fill="#f7a8be" opacity="0.65"/>`;
+    const catMouth = `<path d="M30 41.2 L32 43 L34 41.2 Z" fill="#e894a8"/>
+      <path d="M27.5 44.2 Q30 46.5 32 43.5 Q34 46.5 36.5 44.2" fill="none" stroke="#4a3843" stroke-width="1.6" stroke-linecap="round"/>`;
+    const dogMouth = `<ellipse cx="32" cy="40.6" rx="2.7" ry="2" fill="#44353d"/>
+      <path d="M27.5 44.2 Q30 46.8 32 43.8 Q34 46.8 36.5 44.2" fill="none" stroke="#44353d" stroke-width="1.6" stroke-linecap="round"/>`;
+
+    if (b === 'ragdoll') {
+      body = `
+        <path d="M14 27 L12 12 L26 20 Z" fill="#8b6f60"/>
+        <path d="M50 27 L52 12 L38 20 Z" fill="#8b6f60"/>
+        <path d="M15.5 24 L14.5 15 L23 20.5 Z" fill="#e8c3c8"/>
+        <path d="M48.5 24 L49.5 15 L41 20.5 Z" fill="#e8c3c8"/>
+        <ellipse cx="32" cy="37" rx="20" ry="17" fill="#fdf7f0" stroke="#e4d6c8" stroke-width="1.4"/>
+        <ellipse cx="32" cy="39" rx="11.5" ry="7.5" fill="#bfa393" opacity="0.52"/>
+        ${eyes('#4b9ae0')}${blush}${catMouth}`;
+    } else if (b === 'mainecoon') {
+      body = `
+        <path d="M14 28 L10 9 L26 19 Z" fill="#b8845a"/>
+        <path d="M50 28 L54 9 L38 19 Z" fill="#b8845a"/>
+        <path d="M10 9 L8 5 M10 9 L13 6 M54 9 L56 5 M54 9 L51 6" stroke="#8a5c3a" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M15 24 L13 13 L23 20 Z" fill="#f1d0c8"/>
+        <path d="M49 24 L51 13 L41 20 Z" fill="#f1d0c8"/>
+        <ellipse cx="32" cy="40" rx="22" ry="15" fill="#e8ccb0"/>
+        <ellipse cx="32" cy="36" rx="19.5" ry="16" fill="#d39e72" stroke="#b57f54" stroke-width="1.3"/>
+        <path d="M27 23 L29 27 L32 24 L35 27 L37 23" fill="none" stroke="#8a5c3a" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="32" cy="44" rx="9" ry="5.5" fill="#fdf6ee"/>
+        ${eyes('#4d8556')}${blush}${catMouth}`;
+    } else if (b === 'russianblue') {
+      body = `
+        <path d="M15 27 L12 11 L26 20 Z" fill="#8998ad"/>
+        <path d="M49 27 L52 11 L38 20 Z" fill="#8998ad"/>
+        <path d="M16 24 L14.5 14.5 L23.5 20.5 Z" fill="#c7b5c4"/>
+        <path d="M48 24 L49.5 14.5 L40.5 20.5 Z" fill="#c7b5c4"/>
+        <ellipse cx="32" cy="37" rx="19" ry="16.5" fill="#9aa9bd" stroke="#7c8ca1" stroke-width="1.4"/>
+        <ellipse cx="32" cy="42" rx="10" ry="6.5" fill="#b7c4d6" opacity="0.55"/>
+        ${eyes('#49a87a')}${blush}${catMouth}`;
+    } else if (b === 'calico') {
+      body = `
+        <path d="M15 27 L12 12 L26 20 Z" fill="#e8945c"/>
+        <path d="M49 27 L52 12 L38 20 Z" fill="#52464e"/>
+        <ellipse cx="32" cy="37" rx="19.5" ry="16.5" fill="#fffaf3" stroke="#e5d9cc" stroke-width="1.4"/>
+        <path d="M13 33 Q17 20 29 22 Q24 31 15 38 Z" fill="#f0a26b"/>
+        <path d="M51 31 Q47 20 38 21 Q44 30 50 36 Z" fill="#5a4d56"/>
+        ${eyes('#46363f')}${blush}${catMouth}`;
+    } else if (b === 'scottishfold') {
+      body = `
+        <ellipse cx="32" cy="38" rx="20.5" ry="17" fill="#f7ead8" stroke="#dfccb5" stroke-width="1.4"/>
+        <path d="M14 29 Q14 19 24 22 Q18 27 14 29 Z" fill="#e5d1b8" stroke="#cbb499" stroke-width="1.2"/>
+        <path d="M50 29 Q50 19 40 22 Q46 27 50 29 Z" fill="#e5d1b8" stroke="#cbb499" stroke-width="1.2"/>
+        ${eyes('#4c3a34')}${blush}${catMouth}`;
+    } else if (b === 'britishshorthair') {
+      body = `
+        <path d="M15 27 L14 15 L25 21 Z" fill="#9c96a8"/>
+        <path d="M49 27 L50 15 L39 21 Z" fill="#9c96a8"/>
+        <ellipse cx="32" cy="39" rx="21.5" ry="16.5" fill="#b3adc0" stroke="#908a9e" stroke-width="1.4"/>
+        <ellipse cx="22" cy="43" rx="6" ry="4.5" fill="#c6c0d1" opacity="0.6"/>
+        <ellipse cx="42" cy="43" rx="6" ry="4.5" fill="#c6c0d1" opacity="0.6"/>
+        ${eyes('#d48e2a')}${blush}${catMouth}`;
+    } else if (b === 'samoyed') {
+      body = `
+        <circle cx="16" cy="34" r="9.5" fill="#ffffff" stroke="#e4e8f0" stroke-width="1.3"/>
+        <circle cx="48" cy="34" r="9.5" fill="#ffffff" stroke="#e4e8f0" stroke-width="1.3"/>
+        <circle cx="22" cy="45" r="9" fill="#ffffff" stroke="#e4e8f0" stroke-width="1.3"/>
+        <circle cx="42" cy="45" r="9" fill="#ffffff" stroke="#e4e8f0" stroke-width="1.3"/>
+        <circle cx="32" cy="24" r="10" fill="#ffffff" stroke="#e4e8f0" stroke-width="1.3"/>
+        <path d="M15 26 L14 12 L25 21 Z" fill="#ffffff" stroke="#e4e8f0" stroke-width="1.3"/>
+        <path d="M49 26 L50 12 L39 21 Z" fill="#ffffff" stroke="#e4e8f0" stroke-width="1.3"/>
+        <path d="M16.5 23 L16 15.5 L22.5 20.5 Z" fill="#fad4dc"/>
+        <path d="M47.5 23 L48 15.5 L41.5 20.5 Z" fill="#fad4dc"/>
+        <ellipse cx="32" cy="37" rx="18.5" ry="15.5" fill="#ffffff"/>
+        ${eyes('#3a3038')}${blush}${dogMouth}`;
+    } else if (b === 'bordercollie') {
+      body = `
+        <path d="M14 27 Q9 16 19 16 L25 22 Z" fill="#3f3b44"/>
+        <path d="M50 27 Q55 16 45 16 L39 22 Z" fill="#3f3b44"/>
+        <ellipse cx="32" cy="38" rx="19.5" ry="16" fill="#ffffff" stroke="#dcd9e0" stroke-width="1.4"/>
+        <path d="M13 37 Q13 22 28 22 L28 36 Q22 40 13 37 Z" fill="#3f3b44"/>
+        <path d="M51 37 Q51 22 36 22 L36 36 Q42 40 51 37 Z" fill="#3f3b44"/>
+        <circle cx="24" cy="35" r="3" fill="#231f26"/><circle cx="25" cy="34" r="1.2" fill="#fff"/>
+        <circle cx="40" cy="35" r="3" fill="#231f26"/><circle cx="41" cy="34" r="1.2" fill="#fff"/>
+        ${blush}${dogMouth}`;
+    } else if (b === 'corgi') {
+      body = `
+        <path d="M14 28 L9 9 L26 20 Z" fill="#dfa05b"/>
+        <path d="M50 28 L55 9 L38 20 Z" fill="#dfa05b"/>
+        <path d="M15 24 L12.5 13 L23 20.5 Z" fill="#f7cfd4"/>
+        <path d="M49 24 L51.5 13 L41 20.5 Z" fill="#f7cfd4"/>
+        <ellipse cx="32" cy="38" rx="19.5" ry="16" fill="#e5a966" stroke="#c98c48" stroke-width="1.3"/>
+        <path d="M29 22 L35 22 L36 35 Q45 38 43 47 Q32 54 21 47 Q19 38 28 35 Z" fill="#fffaf3"/>
+        ${eyes('#3f302c')}${blush}${dogMouth}`;
+    } else if (b === 'golden') {
+      body = `
+        <ellipse cx="13" cy="36" rx="6.5" ry="11.5" transform="rotate(14 13 36)" fill="#e3b668"/>
+        <ellipse cx="51" cy="36" rx="6.5" ry="11.5" transform="rotate(-14 51 36)" fill="#e3b668"/>
+        <ellipse cx="32" cy="37" rx="19" ry="16.5" fill="#f3cd86" stroke="#dcb368" stroke-width="1.3"/>
+        <ellipse cx="32" cy="43" rx="10" ry="7" fill="#fbf0d5"/>
+        ${eyes('#47352a')}${blush}${dogMouth}`;
+    } else if (b === 'shiba') {
+      body = `
+        <path d="M15 27 L13 13 L25 21 Z" fill="#d98a4a"/>
+        <path d="M49 27 L51 13 L39 21 Z" fill="#d98a4a"/>
+        <path d="M16.5 24 L15.5 16.5 L22.5 21 Z" fill="#f7ead8"/>
+        <path d="M47.5 24 L48.5 16.5 L41.5 21 Z" fill="#f7ead8"/>
+        <ellipse cx="32" cy="38" rx="20" ry="16" fill="#e09455" stroke="#c4783b" stroke-width="1.3"/>
+        <path d="M15 41 Q23 36 32 39 Q41 36 49 41 Q46 53 32 53 Q18 53 15 41 Z" fill="#fff8ee"/>
+        <ellipse cx="25" cy="31" rx="2.4" ry="1.4" fill="#fff8ee"/>
+        <ellipse cx="39" cy="31" rx="2.4" ry="1.4" fill="#fff8ee"/>
+        ${eyes('#3d2c25')}${blush}${dogMouth}`;
+    } else {
+      // pomeranian
+      body = `
+        <circle cx="17" cy="34" r="9" fill="#fae2c4"/><circle cx="47" cy="34" r="9" fill="#fae2c4"/>
+        <circle cx="24" cy="46" r="8.5" fill="#fae2c4"/><circle cx="40" cy="46" r="8.5" fill="#fae2c4"/>
+        <circle cx="32" cy="24" r="9.5" fill="#fae2c4"/>
+        <circle cx="18" cy="18" r="5.5" fill="#f0c796"/><circle cx="46" cy="18" r="5.5" fill="#f0c796"/>
+        <circle cx="18" cy="18" r="3" fill="#f7ccd2"/><circle cx="46" cy="18" r="3" fill="#f7ccd2"/>
+        <ellipse cx="32" cy="37" rx="17.5" ry="15" fill="#fdecd6"/>
+        ${eyes('#3f2f2b')}${blush}${dogMouth}`;
+    }
+
+    // Stage accessories!
+    const nest = stage === 0
+      ? `<ellipse cx="32" cy="54" rx="21" ry="6" fill="var(--pink-soft)" stroke="var(--pink)" stroke-width="1.5"/>`
+      : '';
+    const ribbon = stage >= 2
+      ? `<path d="M26 52 L32 55 L38 52 L38 58 L32 55 L26 58 Z" fill="var(--accent)"/><circle cx="32" cy="55" r="2.2" fill="#fff"/>`
+      : '';
+    const crown = stage >= 3
+      ? `<path d="M25 14 L27 7 L32 11 L37 7 L39 14 Z" fill="#f6c756" stroke="#d4982a" stroke-width="1.1"/>`
+      : '';
+
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${nest}${body}${ribbon}${crown}</svg>`;
+  }
+
+  let cutePopTimer = null;
+  let petBubbleText = '';
+  let petBubbleTimer = null;
+  let petJustBounced = false;
+
+  function showCutePopup(title, sub = '', breedId = null, stage = null) {
+    const el = document.getElementById('cutePop');
+    if (!el) return;
+    const active = S.pets && S.pets.active;
+    const bId = breedId || (active && active.breed) || 'ragdoll';
+    const st = stage !== null ? stage : getPetStage(active ? active.hearts : 0).stage;
+    el.innerHTML = `
+      <div class="cute-pop-avatar">${renderPetSvg(bId, 38, st)}</div>
+      <div style="min-width:0;flex:1">
+        <div class="cute-pop-title">${esc(title)}</div>
+        ${sub ? `<div class="cute-pop-sub">${esc(sub)}</div>` : ''}
+      </div>
+    `;
+    el.classList.add('show');
+    clearTimeout(cutePopTimer);
+    cutePopTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function creditPetHeart(creditKey, delta, reasonTitle) {
+    if (!S.pets) return;
+    const act = S.pets.active;
+    if (!act) return;
+    if (!S.pets.credited) S.pets.credited = {};
+    const breed = getPetBreed(act.breed);
+    const petName = act.name || breed.name;
+
+    if (delta > 0) {
+      if (S.pets.credited[creditKey]) {
+        showCutePopup(reasonTitle, `${petName} is cheering for you!`);
+        return;
+      }
+      S.pets.credited[creditKey] = true;
+      const prevStage = getPetStage(act.hearts).stage;
+      act.hearts = Math.min(PET_GOAL_HEARTS, (act.hearts || 0) + delta);
+      const nextStage = getPetStage(act.hearts).stage;
+      S.petsUpdatedAt = Date.now();
+      petJustBounced = true;
+
+      if (act.hearts >= PET_GOAL_HEARTS) {
+        // Graduate to the Little Pet House!
+        const grad = { id: act.id, breed: act.breed, name: petName, graduatedAt: Date.now() };
+        S.pets.house.unshift(grad);
+        // Pick a cute fresh breed she doesn't have yet (or random)
+        const owned = new Set(S.pets.house.map(h => h.breed));
+        const unowned = PET_BREEDS.filter(b => !owned.has(b.id));
+        const nextB = (unowned.length ? unowned : PET_BREEDS)[Math.floor(Math.random() * (unowned.length ? unowned.length : PET_BREEDS.length))];
+        S.pets.active = { id: 'pet-' + Date.now(), breed: nextB.id, name: nextB.defaultName, hearts: 0, startedAt: Date.now() };
+        S.petsUpdatedAt = Date.now();
+        saveState();
+        showCutePopup(`${petName} grew up & moved into the pet house!`, `welcome baby ${nextB.name} (${nextB.defaultName}) — tap to customize`, grad.breed, 3);
+      } else if (nextStage > prevStage) {
+        saveState();
+        showCutePopup(`${reasonTitle}`, `${petName} grew into a ${getPetStage(act.hearts).label}! (${act.hearts}/${PET_GOAL_HEARTS})`);
+      } else {
+        saveState();
+        showCutePopup(`${reasonTitle}`, `+1 heart for ${petName} the ${breed.name} (${act.hearts}/${PET_GOAL_HEARTS})`);
+      }
+    } else if (delta < 0 && S.pets.credited[creditKey]) {
+      delete S.pets.credited[creditKey];
+      act.hearts = Math.max(0, (act.hearts || 0) + delta);
+      S.petsUpdatedAt = Date.now();
+      saveState();
+    }
+  }
+
+  function openPetHouseModal(tab = 'house') {
+    const act = S.pets.active;
+    const actBreed = getPetBreed(act.breed);
+    const actSt = getPetStage(act.hearts);
+    const house = S.pets.house || [];
+    const houseHtml = house.length
+      ? `<div class="pet-breed-grid" style="margin-bottom:14px">
+          ${house.map(p => {
+            const br = getPetBreed(p.breed);
+            const dt = p.graduatedAt ? new Date(p.graduatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+            return `
+              <div class="pet-breed-card" style="cursor:default">
+                ${renderPetSvg(p.breed, 56, 3)}
+                <strong style="font-size:13px">${esc(p.name || br.name)}</strong>
+                <span class="mute" style="font-size:11px">${esc(br.name)}${dt ? ' · ' + esc(dt) : ''}</span>
+              </div>`;
+          }).join('')}
+        </div>`
+      : `<div class="callout" style="margin-bottom:14px">your little pet house is ready and cozy! complete daily check-in squares &amp; moods to fill ${PET_GOAL_HEARTS} hearts — each grown-up pet moves right in here.</div>`;
+
+    openModal(`
+      <div class="modal-head">
+        <h3>pet house &amp; adoption (${house.length} raised)</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--bg-soft);border:1.5px solid var(--line);margin-bottom:14px;flex-wrap:wrap">
+        <div>${renderPetSvg(act.breed, 56, actSt.stage)}</div>
+        <div style="flex:1;min-width:150px">
+          <div style="font-size:11px;font-weight:800;color:var(--mute)">currently raising · ${esc(actBreed.name)} (${act.hearts}/${PET_GOAL_HEARTS} hearts)</div>
+          <div class="row" style="margin-top:5px;gap:6px">
+            <input type="text" id="petNameInput" value="${esc(act.name || '')}" placeholder="pet name..." style="padding:5px 9px;font-size:13px;flex:1;min-width:110px">
+            <button class="primary sm" data-act="pet-save-name">save name</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-weight:800;font-size:12px;color:var(--mute);margin-bottom:6px">inside your little pet house (${house.length})</div>
+      ${houseHtml}
+
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <div style="font-weight:800;font-size:12px;color:var(--mute)">switch current breed (keeps your ${act.hearts} hearts!)</div>
+        <button class="ghost sm" data-act="pet-random-breed" style="padding:3px 9px;font-size:11.5px">surprise me</button>
+      </div>
+      <div class="pet-breed-grid" style="max-height:260px;overflow-y:auto;padding:2px">
+        ${PET_BREEDS.map(br => `
+          <button type="button" class="pet-breed-card ${act.breed === br.id ? 'active' : ''}" data-act="pet-pick-breed" data-val="${esc(br.id)}">
+            ${renderPetSvg(br.id, 50, 2)}
+            <strong style="font-size:12.5px">${esc(br.name)}</strong>
+            <span class="mute" style="font-size:10.5px">${esc(br.tag)}</span>
+          </button>`).join('')}
+      </div>
+    `);
+  }
+
   // ========= CUTE DAILY SQUARES TRACKER + MOOD THINGY =========
   const DC_ICONS = {
     pill: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>',
@@ -7172,14 +7587,22 @@ input, textarea, code,
     const doneCnt = items.filter(it => !!(log.done && log.done[it.id])).length;
     const activeMood = moods.find(m => m.id === log.mood) || null;
 
+    const actPet = (S.pets && S.pets.active) || { breed: 'ragdoll', name: 'mochi', hearts: 0 };
+    const actBreed = getPetBreed(actPet.breed);
+    const actStage = getPetStage(actPet.hearts || 0);
+    const petPct = Math.min(100, Math.round(((actPet.hearts || 0) / PET_GOAL_HEARTS) * 100));
+    const housePets = (S.pets && Array.isArray(S.pets.house)) ? S.pets.house : [];
+
     if (dc.collapsed) {
       el.innerHTML = `
         <div class="card-head" style="margin-bottom:0">
           <div class="row" style="gap:8px">
             <h2 class="card-title">daily check-in <span class="badge">${doneCnt}/${items.length}</span></h2>
             ${activeMood ? `<span class="sh-item-tag"><span class="sh-tag-dot" style="background:${esc(activeMood.color)}"></span>${esc(activeMood.label)}</span>` : ''}
+            <span class="badge">${esc(actPet.name || actBreed.name)} · ${actPet.hearts}/${PET_GOAL_HEARTS}</span>
           </div>
           <div class="row" style="gap:6px">
+            <button class="ghost sm" data-act="pet-open-house">pet house (${housePets.length})</button>
             <button class="ghost sm" data-act="dc-customize">customize</button>
             <button class="ghost sm" data-act="dc-toggle-collapse">expand ▾</button>
           </div>
@@ -7218,25 +7641,69 @@ input, textarea, code,
         </button>`;
     }).join('');
 
+    const houseRoomHtml = housePets.length
+      ? `${housePets.slice(0, 6).map(p => `<span class="pet-house-mini" title="${esc(p.name || p.breed)} (${esc(getPetBreed(p.breed).name)})">${renderPetSvg(p.breed, 34, 3)}</span>`).join('')}${housePets.length > 6 ? `<span class="badge" style="font-size:10px">+${housePets.length - 6}</span>` : ''}`
+      : `<div class="mute" style="font-size:11px;text-align:center;line-height:1.35">fill ${PET_GOAL_HEARTS} hearts to move ${esc(actPet.name || actBreed.name)} in!</div>`;
+
+    const petSize = Math.round(74 * actStage.scale);
+
     el.innerHTML = `
       <div class="card-head" style="margin-bottom:10px">
         <h2 class="card-title">daily check-in <span class="badge">${doneCnt}/${items.length}${items.length && doneCnt === items.length ? ' all done' : ''}</span></h2>
         <div class="row" style="gap:6px">
+          <button class="ghost sm" data-act="pet-open-house">breeds &amp; house</button>
           <button class="ghost sm" data-act="dc-customize">customize</button>
           <button class="ghost sm" data-act="dc-toggle-collapse">condense ▴</button>
         </div>
       </div>
       <div class="dc-layout">
-        <div class="dc-squares">${squaresHtml}</div>
-        <div class="dc-mood-box">
-          <div class="dc-mood-head">
-            <span style="font-weight:800;font-size:12.5px;color:var(--mute)">mood today</span>
-            ${activeMood ? `<span class="badge" style="font-size:11px">${esc(activeMood.label)}</span>` : '<span class="mute" style="font-size:11px">tap one</span>'}
+        <div class="dc-left-col">
+          <div class="dc-squares">${squaresHtml}</div>
+          <div class="dc-mood-box">
+            <div class="dc-mood-head">
+              <span style="font-weight:800;font-size:12px;color:var(--mute)">mood today</span>
+              ${activeMood ? `<span class="badge" style="font-size:11px">${esc(activeMood.label)}</span>` : '<span class="mute" style="font-size:11px">tap one</span>'}
+            </div>
+            <div class="dc-mood-grid">${moodsHtml}</div>
           </div>
-          <div class="dc-mood-grid">${moodsHtml}</div>
+        </div>
+
+        <div class="pet-corner">
+          <div class="pet-nursery">
+            <div class="pet-meta-row">
+              <span>${esc(actBreed.name)}</span>
+              <button type="button" class="sm ghost" data-act="pet-open-house" style="padding:1px 7px;font-size:10.5px">switch</button>
+            </div>
+            <button type="button" class="pet-stage-btn ${petJustBounced ? 'bounced' : ''}" data-act="pet-pat" title="tap to pet ${esc(actPet.name || actBreed.name)}">
+              ${petBubbleText ? `<span class="pet-bubble">${esc(petBubbleText)}</span>` : ''}
+              <span class="pet-svg-wrap">${renderPetSvg(actPet.breed, petSize, actStage.stage)}</span>
+            </button>
+            <div style="font-weight:900;font-size:13px">${esc(actPet.name || actBreed.name)} <span class="mute" style="font-size:11px;font-weight:700">· ${esc(actStage.label)}</span></div>
+            <div class="pet-prog-wrap">
+              <div class="pet-prog-bar"><i style="width:${petPct}%"></i></div>
+              <div class="pet-meta-row">
+                <span>${actPet.hearts || 0}/${PET_GOAL_HEARTS} hearts</span>
+                <span>${PET_GOAL_HEARTS - (actPet.hearts || 0)} to grow</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="pet-house-card" data-act="pet-open-house" title="open your little pet house">
+            <svg class="pet-house-roof" viewBox="0 0 180 42" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="132" y="6" width="14" height="18" rx="3" fill="var(--pink)"/>
+              <path d="M4 40 L90 4 L176 40 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="90" cy="24" r="6" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+            </svg>
+            <div class="pet-house-body">
+              <div style="font-weight:900;font-size:12px;color:var(--ink)">pet house <span class="badge" style="font-size:10.5px">${housePets.length}</span></div>
+              <div class="pet-house-room">${houseRoomHtml}</div>
+              <span class="mute" style="font-size:10.5px">tap to visit or pick breed</span>
+            </div>
+          </button>
         </div>
       </div>
     `;
+    petJustBounced = false;
     if (dcJustCheckedId) {
       const btn = el.querySelector(`.dc-sq[data-id="${CSS.escape(dcJustCheckedId)}"]`);
       if (btn) spawnSquareSparks(btn);
@@ -8842,16 +9309,86 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       return;
     }
 
+    // Cute Pet House & Nursery Actions
+    if (act === 'pet-open-house') { openPetHouseModal(); return; }
+    if (act === 'pet-pat') {
+      const actP = S.pets && S.pets.active;
+      const br = getPetBreed(actP && actP.breed);
+      const lines = br.kind === 'dog'
+        ? ['woof! u got this!', 'happy tail wags~', 'proud of u today!', 'bork! snack time?']
+        : ['purr... u got this!', 'mrrp~ cozy vibes', 'soft paws cheering!', 'proud of u today!'];
+      petBubbleText = lines[Math.floor(Math.random() * lines.length)];
+      petJustBounced = true;
+      renderDailyCheck();
+      clearTimeout(petBubbleTimer);
+      petBubbleTimer = setTimeout(() => { petBubbleText = ''; renderDailyCheck(); }, 2200);
+      return;
+    }
+    if (act === 'pet-pick-breed') {
+      const br = getPetBreed(btn.dataset.val);
+      if (S.pets && S.pets.active) {
+        const oldBr = getPetBreed(S.pets.active.breed);
+        S.pets.active.breed = br.id;
+        if (!S.pets.active.name || S.pets.active.name === oldBr.defaultName || S.pets.active.name === oldBr.name) {
+          S.pets.active.name = br.defaultName;
+        }
+        S.petsUpdatedAt = Date.now();
+        saveState();
+        renderDailyCheck();
+        openPetHouseModal();
+        showCutePopup(`raising a ${br.name} now!`, `say hi to ${S.pets.active.name}~`, br.id);
+      }
+      return;
+    }
+    if (act === 'pet-random-breed') {
+      const curId = S.pets && S.pets.active && S.pets.active.breed;
+      const pool = PET_BREEDS.filter(b => b.id !== curId);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick && S.pets && S.pets.active) {
+        S.pets.active.breed = pick.id;
+        S.pets.active.name = pick.defaultName;
+        S.petsUpdatedAt = Date.now();
+        saveState();
+        renderDailyCheck();
+        openPetHouseModal();
+        showCutePopup(`surprise! it's a ${pick.name}!`, `welcome ${pick.defaultName}~`, pick.id);
+      }
+      return;
+    }
+    if (act === 'pet-save-name') {
+      const nm = (document.getElementById('petNameInput')?.value || '').trim().toLowerCase();
+      if (nm && S.pets && S.pets.active) {
+        S.pets.active.name = nm;
+        S.petsUpdatedAt = Date.now();
+        saveState();
+        renderDailyCheck();
+        openPetHouseModal();
+        showCutePopup(`named your ${getPetBreed(S.pets.active.breed).name} "${nm}"!`, 'so cute~');
+      }
+      return;
+    }
+
     // Cute Daily Squares Tracker + Mood Actions
     if (act === 'dc-toggle') {
       const todayEst = getEstTodayKey();
       const log = getDailyCheckDayLog(todayEst);
       const id = btn.dataset.id;
+      const itemObj = (S.dailyCheck.items || []).find(x => x.id === id);
       const next = !log.done[id];
       if (next) { log.done[id] = true; dcJustCheckedId = id; }
       else { delete log.done[id]; }
       S.dailyCheckUpdatedAt = Date.now();
       saveState();
+      if (next) {
+        const allItems = S.dailyCheck.items || [];
+        const allDoneNow = allItems.length > 0 && allItems.every(x => !!(log.done && log.done[x.id]));
+        const title = allDoneNow
+          ? `all daily check-ins done today!!`
+          : `yay! ${itemObj ? itemObj.name : 'check-in'} done~`;
+        creditPetHeart(`${todayEst}:${id}`, 1, title);
+      } else {
+        creditPetHeart(`${todayEst}:${id}`, -1, '');
+      }
       renderDailyCheck();
       return;
     }
@@ -8859,9 +9396,26 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       const todayEst = getEstTodayKey();
       const log = getDailyCheckDayLog(todayEst);
       const id = btn.dataset.id;
-      log.mood = log.mood === id ? '' : id;
+      const wasSame = log.mood === id;
+      log.mood = wasSame ? '' : id;
       S.dailyCheckUpdatedAt = Date.now();
       saveState();
+      if (!wasSame) {
+        const moodObj = (S.dailyCheck.moods || []).find(m => m.id === id);
+        const mLabel = moodObj ? moodObj.label : 'checked in';
+        const gentleMap = {
+          cozy: 'soaking in cozy vibes today~',
+          happy: 'love this happy energy for u!',
+          calm: 'peaceful & calm mind today~',
+          tired: 'be extra gentle with urself today~',
+          stressed: 'deep breath, one tiny step at a time',
+          meh: 'totally okay to have a slow day~'
+        };
+        const msg = gentleMap[mLabel] || `feeling ${mLabel} today~`;
+        creditPetHeart(`${todayEst}:_mood`, 1, msg);
+      } else {
+        creditPetHeart(`${todayEst}:_mood`, -1, '');
+      }
       renderDailyCheck();
       return;
     }
@@ -9272,6 +9826,11 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
         if (ref && ref.blk) { ref.blk.done = it.done; pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); }
       }
       saveState();
+      if (it.done) {
+        const doneNow = (S.spotlight.items || []).filter(x => x.done).length;
+        const totNow = (S.spotlight.items || []).length;
+        showCutePopup(doneNow === totNow ? 'all top 3 priorities done!!' : `checked off "${it.text}"!`, 'ur pet is so proud of u~');
+      }
       renderSpotlight(); renderGCal(); renderNotes();
       return;
     }
