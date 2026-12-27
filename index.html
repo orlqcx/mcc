@@ -7245,6 +7245,7 @@ input, textarea, code,
 
   // ========= CUTE PET NURSERY & LITTLE PET HOUSE =========
   const PET_GOAL_HEARTS = 12;
+  const PET_KID_HEARTS = 4;
   const PET_BREEDS = [
     { id: 'ragdoll', name: 'ragdoll', kind: 'cat', tag: 'fluffy blue-eyed cloud', defaultName: 'mochi' },
     { id: 'mainecoon', name: 'maine coon', kind: 'cat', tag: 'giant fluffy lynx-ear', defaultName: 'maple' },
@@ -7261,10 +7262,17 @@ input, textarea, code,
   ];
   const getPetBreed = id => PET_BREEDS.find(b => b.id === id) || PET_BREEDS[0];
   function getPetStage(hearts) {
-    if (hearts >= PET_GOAL_HEARTS) return { stage: 3, label: 'grown up!', scale: 1.04 };
-    if (hearts >= 7) return { stage: 2, label: 'fluffy teen', scale: 0.96 };
-    if (hearts >= 3) return { stage: 1, label: 'growing baby', scale: 0.86 };
-    return { stage: 0, label: 'tiny baby', scale: 0.76 };
+    const h = Number(hearts) || 0;
+    if (h >= PET_GOAL_HEARTS) return { stage: 3, lvl: 3, label: 'lvl 3 · adult', short: 'adult', scale: 1.04 };
+    if (h >= PET_KID_HEARTS) return { stage: 2, lvl: 2, label: 'lvl 2 · kid', short: 'kid', scale: 0.94 };
+    return { stage: 1, lvl: 1, label: 'lvl 1 · baby', short: 'baby', scale: 0.78 };
+  }
+  function spawnFreshBabyPet() {
+    const owned = new Set((S.pets.house || []).map(h => h.breed));
+    const unowned = PET_BREEDS.filter(b => !owned.has(b.id));
+    const pool = unowned.length ? unowned : PET_BREEDS;
+    const nextB = pool[Math.floor(Math.random() * pool.length)];
+    return { id: 'pet-' + Date.now(), breed: nextB.id, name: nextB.defaultName, hearts: 0, startedAt: Date.now() };
   }
 
   // Crisp kawaii illustrated SVGs for all 12 cat & dog breeds
@@ -7398,8 +7406,8 @@ input, textarea, code,
         ${eyes('#3f2f2b')}${blush}${dogMouth}`;
     }
 
-    // Stage accessories!
-    const nest = stage === 0
+    // Stage accessories: lvl 1 baby nest, lvl 2 kid ribbon, lvl 3 adult crown!
+    const nest = stage <= 1
       ? `<ellipse cx="32" cy="54" rx="21" ry="6" fill="var(--pink-soft)" stroke="var(--pink)" stroke-width="1.5"/>`
       : '';
     const ribbon = stage >= 2
@@ -7456,23 +7464,21 @@ input, textarea, code,
       petJustBounced = true;
 
       if (act.hearts >= PET_GOAL_HEARTS) {
-        // Graduate to the Little Pet House!
-        const grad = { id: act.id, breed: act.breed, name: petName, graduatedAt: Date.now() };
+        // Reached lvl 3 adult — move into the Little Pet House!
+        const grad = { id: act.id, breed: act.breed, name: petName, hearts: PET_GOAL_HEARTS, graduatedAt: Date.now() };
+        S.pets.house = (S.pets.house || []).filter(h => h.id !== grad.id);
         S.pets.house.unshift(grad);
-        // Pick a cute fresh breed she doesn't have yet (or random)
-        const owned = new Set(S.pets.house.map(h => h.breed));
-        const unowned = PET_BREEDS.filter(b => !owned.has(b.id));
-        const nextB = (unowned.length ? unowned : PET_BREEDS)[Math.floor(Math.random() * (unowned.length ? unowned.length : PET_BREEDS.length))];
-        S.pets.active = { id: 'pet-' + Date.now(), breed: nextB.id, name: nextB.defaultName, hearts: 0, startedAt: Date.now() };
+        const nextPet = spawnFreshBabyPet();
+        S.pets.active = nextPet;
         S.petsUpdatedAt = Date.now();
         saveState();
-        showCutePopup(`${petName} grew up & moved into the pet house!`, `welcome baby ${nextB.name} (${nextB.defaultName}) — tap to customize`, grad.breed, 3);
+        showCutePopup(`${petName} reached lvl 3 adult & moved into the pet house!`, `welcome baby ${getPetBreed(nextPet.breed).name} (${nextPet.name})~`, grad.breed, 3);
       } else if (nextStage > prevStage) {
         saveState();
-        showCutePopup(`${reasonTitle}`, `${petName} grew into a ${getPetStage(act.hearts).label}! (${act.hearts}/${PET_GOAL_HEARTS})`);
+        showCutePopup(`${petName} leveled up to lvl 2 · kid!`, `u can move ${petName} into the pet house now or keep raising to lvl 3! (${act.hearts}/${PET_GOAL_HEARTS})`);
       } else {
         saveState();
-        showCutePopup(`${reasonTitle}`, `+1 heart for ${petName} the ${breed.name} (${act.hearts}/${PET_GOAL_HEARTS})`);
+        showCutePopup(`${reasonTitle}`, `+1 heart for ${petName} (${act.hearts}/${PET_GOAL_HEARTS})`);
       }
     } else if (delta < 0 && S.pets.credited[creditKey]) {
       delete S.pets.credited[creditKey];
@@ -7491,29 +7497,35 @@ input, textarea, code,
       ? `<div class="pet-breed-grid" style="margin-bottom:14px">
           ${house.map(p => {
             const br = getPetBreed(p.breed);
-            const dt = p.graduatedAt ? new Date(p.graduatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+            const hts = typeof p.hearts === 'number' ? p.hearts : PET_GOAL_HEARTS;
+            const st = getPetStage(hts);
+            const canLvlUp = hts < PET_GOAL_HEARTS;
             return `
               <div class="pet-breed-card" style="cursor:default">
-                ${renderPetSvg(p.breed, 56, 3)}
+                ${renderPetSvg(p.breed, 54, st.stage)}
                 <strong style="font-size:13px">${esc(p.name || br.name)}</strong>
-                <span class="mute" style="font-size:11px">${esc(br.name)}${dt ? ' · ' + esc(dt) : ''}</span>
+                <span class="mute" style="font-size:10.5px">${esc(br.name)} · ${esc(st.label)}</span>
+                ${canLvlUp
+                  ? `<button type="button" class="primary sm" data-act="pet-bring-out" data-id="${esc(p.id)}" style="padding:2px 9px;font-size:11px;margin-top:2px">level up (${hts}/${PET_GOAL_HEARTS})</button>`
+                  : `<span class="badge" style="font-size:10px;margin-top:2px">maxed · ${PET_GOAL_HEARTS}/${PET_GOAL_HEARTS}</span>`}
               </div>`;
           }).join('')}
         </div>`
-      : `<div class="callout" style="margin-bottom:14px">your little pet house is ready and cozy! complete daily check-in squares &amp; moods to fill ${PET_GOAL_HEARTS} hearts — each grown-up pet moves right in here.</div>`;
+      : `<div class="callout" style="margin-bottom:14px">your little pet house is ready! reach <strong>lvl 2 · kid (${PET_KID_HEARTS} hearts)</strong> to move a pet in early (you can bring them back out anytime to finish leveling up to <strong>lvl 3 · adult at ${PET_GOAL_HEARTS} hearts</strong>).</div>`;
 
     openModal(`
       <div class="modal-head">
-        <h3>pet house &amp; adoption (${house.length} raised)</h3>
+        <h3>pet house &amp; adoption (${house.length} in house)</h3>
         <button class="icon-btn sm" data-act="close-modal">✕</button>
       </div>
       <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--bg-soft);border:1.5px solid var(--line);margin-bottom:14px;flex-wrap:wrap">
         <div>${renderPetSvg(act.breed, 56, actSt.stage)}</div>
         <div style="flex:1;min-width:150px">
-          <div style="font-size:11px;font-weight:800;color:var(--mute)">currently raising · ${esc(actBreed.name)} (${act.hearts}/${PET_GOAL_HEARTS} hearts)</div>
+          <div style="font-size:11px;font-weight:800;color:var(--mute)">currently raising · ${esc(actBreed.name)} · ${esc(actSt.label)} (${act.hearts}/${PET_GOAL_HEARTS})</div>
           <div class="row" style="margin-top:5px;gap:6px">
             <input type="text" id="petNameInput" value="${esc(act.name || '')}" placeholder="pet name..." style="padding:5px 9px;font-size:13px;flex:1;min-width:110px">
             <button class="primary sm" data-act="pet-save-name">save name</button>
+            ${act.hearts >= PET_KID_HEARTS ? `<button class="ghost sm" data-act="pet-move-in-early">move in now</button>` : ''}
           </div>
         </div>
       </div>
@@ -7642,10 +7654,15 @@ input, textarea, code,
     }).join('');
 
     const houseRoomHtml = housePets.length
-      ? `${housePets.slice(0, 6).map(p => `<span class="pet-house-mini" title="${esc(p.name || p.breed)} (${esc(getPetBreed(p.breed).name)})">${renderPetSvg(p.breed, 34, 3)}</span>`).join('')}${housePets.length > 6 ? `<span class="badge" style="font-size:10px">+${housePets.length - 6}</span>` : ''}`
-      : `<div class="mute" style="font-size:11px;text-align:center;line-height:1.35">fill ${PET_GOAL_HEARTS} hearts to move ${esc(actPet.name || actBreed.name)} in!</div>`;
+      ? `${housePets.slice(0, 6).map(p => {
+          const ph = typeof p.hearts === 'number' ? p.hearts : PET_GOAL_HEARTS;
+          const pst = getPetStage(ph);
+          return `<span class="pet-house-mini" title="${esc(p.name || p.breed)} (${esc(getPetBreed(p.breed).name)} · ${esc(pst.label)})">${renderPetSvg(p.breed, 34, pst.stage)}</span>`;
+        }).join('')}${housePets.length > 6 ? `<span class="badge" style="font-size:10px">+${housePets.length - 6}</span>` : ''}`
+      : `<div class="mute" style="font-size:11px;text-align:center;line-height:1.35">reach lvl 2 · kid (${PET_KID_HEARTS} hearts) to move ${esc(actPet.name || actBreed.name)} in!</div>`;
 
     const petSize = Math.round(74 * actStage.scale);
+    const canMoveInEarly = (actPet.hearts || 0) >= PET_KID_HEARTS && (actPet.hearts || 0) < PET_GOAL_HEARTS;
 
     el.innerHTML = `
       <div class="card-head" style="margin-bottom:10px">
@@ -7672,7 +7689,10 @@ input, textarea, code,
           <div class="pet-nursery">
             <div class="pet-meta-row">
               <span>${esc(actBreed.name)}</span>
-              <button type="button" class="sm ghost" data-act="pet-open-house" style="padding:1px 7px;font-size:10.5px">switch</button>
+              <div class="row" style="gap:4px">
+                ${canMoveInEarly ? `<button type="button" class="sm primary" data-act="pet-move-in-early" style="padding:1px 7px;font-size:10.5px" title="move into pet house now (you can bring them back out to reach lvl 3!)">move in</button>` : ''}
+                <button type="button" class="sm ghost" data-act="pet-open-house" style="padding:1px 7px;font-size:10.5px">switch</button>
+              </div>
             </div>
             <button type="button" class="pet-stage-btn ${petJustBounced ? 'bounced' : ''}" data-act="pet-pat" title="tap to pet ${esc(actPet.name || actBreed.name)}">
               ${petBubbleText ? `<span class="pet-bubble">${esc(petBubbleText)}</span>` : ''}
@@ -7683,7 +7703,7 @@ input, textarea, code,
               <div class="pet-prog-bar"><i style="width:${petPct}%"></i></div>
               <div class="pet-meta-row">
                 <span>${actPet.hearts || 0}/${PET_GOAL_HEARTS} hearts</span>
-                <span>${PET_GOAL_HEARTS - (actPet.hearts || 0)} to grow</span>
+                <span>${actStage.lvl === 1 ? `${PET_KID_HEARTS - (actPet.hearts || 0)} to lvl 2` : `${PET_GOAL_HEARTS - (actPet.hearts || 0)} to adult`}</span>
               </div>
             </div>
           </div>
@@ -9353,6 +9373,57 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
         openPetHouseModal();
         showCutePopup(`surprise! it's a ${pick.name}!`, `welcome ${pick.defaultName}~`, pick.id);
       }
+      return;
+    }
+    if (act === 'pet-move-in-early') {
+      const actP = S.pets && S.pets.active;
+      if (!actP || (actP.hearts || 0) < PET_KID_HEARTS) return showToast(`reach lvl 2 · kid (${PET_KID_HEARTS} hearts) first!`);
+      const moved = {
+        id: actP.id,
+        breed: actP.breed,
+        name: actP.name || getPetBreed(actP.breed).name,
+        hearts: actP.hearts,
+        graduatedAt: Date.now()
+      };
+      S.pets.house = (S.pets.house || []).filter(h => h.id !== moved.id);
+      S.pets.house.unshift(moved);
+      const nextPet = spawnFreshBabyPet();
+      S.pets.active = nextPet;
+      S.petsUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      if (backdrop.classList.contains('open')) openPetHouseModal();
+      showCutePopup(`${moved.name} moved into the pet house as a kid!`, `bring ${moved.name} out anytime to level up to adult · welcome baby ${nextPet.name}~`, moved.breed, 2);
+      return;
+    }
+    if (act === 'pet-bring-out') {
+      const pid = btn.dataset.id;
+      const idx = (S.pets && S.pets.house || []).findIndex(p => p.id === pid);
+      if (idx < 0) return;
+      const chosen = S.pets.house.splice(idx, 1)[0];
+      const cur = S.pets.active;
+      // Safely park current nursery pet in the house if it already has any hearts
+      if (cur && (cur.hearts || 0) > 0) {
+        S.pets.house.unshift({
+          id: cur.id,
+          breed: cur.breed,
+          name: cur.name || getPetBreed(cur.breed).name,
+          hearts: cur.hearts,
+          graduatedAt: Date.now()
+        });
+      }
+      S.pets.active = {
+        id: chosen.id,
+        breed: chosen.breed,
+        name: chosen.name || getPetBreed(chosen.breed).name,
+        hearts: typeof chosen.hearts === 'number' ? chosen.hearts : PET_KID_HEARTS,
+        startedAt: chosen.graduatedAt || Date.now()
+      };
+      S.petsUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      openPetHouseModal();
+      showCutePopup(`${S.pets.active.name} is back out to level up!`, `${PET_GOAL_HEARTS - S.pets.active.hearts} more hearts to reach lvl 3 · adult~`, S.pets.active.breed, getPetStage(S.pets.active.hearts).stage);
       return;
     }
     if (act === 'pet-save-name') {
