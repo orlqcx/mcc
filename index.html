@@ -7244,8 +7244,9 @@ input, textarea, code,
   }
 
   // ========= CUTE PET NURSERY & LITTLE PET HOUSE =========
-  const PET_GOAL_HEARTS = 12;
-  const PET_KID_HEARTS = 4;
+  const PET_HEARTS_PER_LVL = 12;
+  const PET_KID_HEARTS = PET_HEARTS_PER_LVL; // 12 hearts -> lvl 2 kid
+  const PET_GOAL_HEARTS = PET_HEARTS_PER_LVL * 2; // 24 hearts (12 more) -> lvl 3 adult
   const PET_BREEDS = [
     { id: 'ragdoll', name: 'ragdoll', kind: 'cat', tag: 'fluffy blue-eyed cloud', defaultName: 'mochi' },
     { id: 'mainecoon', name: 'maine coon', kind: 'cat', tag: 'giant fluffy lynx-ear', defaultName: 'maple' },
@@ -7475,10 +7476,12 @@ input, textarea, code,
         showCutePopup(`${petName} reached lvl 3 adult & moved into the pet house!`, `welcome baby ${getPetBreed(nextPet.breed).name} (${nextPet.name})~`, grad.breed, 3);
       } else if (nextStage > prevStage) {
         saveState();
-        showCutePopup(`${petName} leveled up to lvl 2 · kid!`, `u can move ${petName} into the pet house now or keep raising to lvl 3! (${act.hearts}/${PET_GOAL_HEARTS})`);
+        showCutePopup(`${petName} leveled up to lvl 2 · kid!`, `u can move ${petName} into the pet house now or earn ${PET_HEARTS_PER_LVL} more hearts for lvl 3 adult!`);
       } else {
         saveState();
-        showCutePopup(`${reasonTitle}`, `+1 heart for ${petName} (${act.hearts}/${PET_GOAL_HEARTS})`);
+        const inLvl = act.hearts >= PET_KID_HEARTS ? (act.hearts - PET_KID_HEARTS) : act.hearts;
+        const targetLbl = act.hearts >= PET_KID_HEARTS ? 'to adult' : 'to lvl 2';
+        showCutePopup(`${reasonTitle}`, `+1 heart for ${petName} (${inLvl}/${PET_HEARTS_PER_LVL} ${targetLbl})`);
       }
     } else if (delta < 0 && S.pets.credited[creditKey]) {
       delete S.pets.credited[creditKey];
@@ -7602,7 +7605,8 @@ input, textarea, code,
     const actPet = (S.pets && S.pets.active) || { breed: 'ragdoll', name: 'mochi', hearts: 0 };
     const actBreed = getPetBreed(actPet.breed);
     const actStage = getPetStage(actPet.hearts || 0);
-    const petPct = Math.min(100, Math.round(((actPet.hearts || 0) / PET_GOAL_HEARTS) * 100));
+    const lvlHearts = (actPet.hearts || 0) >= PET_KID_HEARTS ? ((actPet.hearts || 0) - PET_KID_HEARTS) : (actPet.hearts || 0);
+    const petPct = Math.min(100, Math.round((lvlHearts / PET_HEARTS_PER_LVL) * 100));
     const housePets = (S.pets && Array.isArray(S.pets.house)) ? S.pets.house : [];
 
     if (dc.collapsed) {
@@ -7702,8 +7706,8 @@ input, textarea, code,
             <div class="pet-prog-wrap">
               <div class="pet-prog-bar"><i style="width:${petPct}%"></i></div>
               <div class="pet-meta-row">
-                <span>${actPet.hearts || 0}/${PET_GOAL_HEARTS} hearts</span>
-                <span>${actStage.lvl === 1 ? `${PET_KID_HEARTS - (actPet.hearts || 0)} to lvl 2` : `${PET_GOAL_HEARTS - (actPet.hearts || 0)} to adult`}</span>
+                <span>${lvlHearts}/${PET_HEARTS_PER_LVL} hearts</span>
+                <span>${PET_HEARTS_PER_LVL - lvlHearts} ${actStage.lvl === 1 ? 'to lvl 2' : 'to adult'}</span>
               </div>
             </div>
           </div>
