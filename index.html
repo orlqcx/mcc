@@ -1904,14 +1904,30 @@ textarea { resize: vertical; width: 100%; }
 .bd-blk-input {
   flex: 1; width: 100%; border: 0 !important; background: transparent !important; box-shadow: none !important;
   padding: 2px 0 !important; font-size: 14.5px; line-height: 1.55; color: var(--ink);
-  resize: none; overflow: hidden; min-height: 25px; border-radius: 0 !important;
+  min-height: 25px; border-radius: 0 !important; outline: none;
+  white-space: pre-wrap; word-break: break-word;
 }
 .bd-blk-input:focus { border: 0 !important; box-shadow: none !important; }
-.bd-blk-input::placeholder { color: var(--mute); opacity: 0.65; }
+.bd-blk-input:empty:before {
+  content: attr(data-placeholder); color: var(--mute); opacity: 0.65; pointer-events: none;
+}
+.bd-blk-input strong, .bd-blk-input b { font-weight: 900; }
 .bd-blk.is-heading .bd-blk-input {
   font-size: 17px; font-weight: 900; letter-spacing: -0.015em; margin-top: 6px;
 }
 .bd-blk.is-done .bd-blk-input { text-decoration: line-through; opacity: 0.55; }
+.bd-toggle-body { padding: 8px 10px 9px 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.bd-toggle-mini-bar {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  padding-top: 5px; margin-top: 2px; border-top: 1px dashed var(--line);
+}
+.bd-toggle-mini-btn {
+  padding: 2px 7px; font-size: 11px; font-weight: 800; border-radius: 7px;
+  background: var(--bg); border: 1px solid var(--line); color: var(--mute);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.bd-toggle-mini-btn:hover { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+.bd-fmt-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
 .bd-blk-acts {
   display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; margin-top: 1px;
   opacity: 0; transition: opacity 0.14s ease;
@@ -1943,8 +1959,6 @@ textarea { resize: vertical; width: 100%; }
 }
 .bd-toggle-head { display: flex; align-items: center; gap: 6px; padding: 6px 9px; background: var(--bg); }
 .bd-toggle-head input { flex: 1; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-weight: 800; font-size: 13.5px !important; }
-.bd-toggle-body { padding: 8px 11px; border-top: 1px solid var(--line); }
-.bd-toggle-body textarea { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; font-size: 13.5px; min-height: 44px; resize: none; overflow: hidden; }
 .bd-editor-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   padding-top: 10px; border-top: 1.5px dashed var(--line); margin-top: auto;
@@ -2140,6 +2154,90 @@ textarea { resize: vertical; width: 100%; }
 :root[data-theme="dark"] .hl-date-pill { color: var(--accent); }
 .hl-text { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.45; word-break: break-word; }
 
+/* Cute Daily Squares Tracker + Mood Thingy */
+.dc-card { padding: 14px 18px; }
+.dc-layout {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(220px, 1fr); gap: 14px; align-items: stretch;
+}
+@media (max-width: 760px) { .dc-layout { grid-template-columns: 1fr; } }
+.dc-squares {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px;
+}
+.dc-sq {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: 6px; padding: 11px 8px 9px; min-height: 112px; border-radius: 20px;
+  background: var(--bg); border: 2px solid var(--line); color: var(--ink); text-align: center;
+  cursor: pointer; overflow: visible;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.18s ease, background 0.22s ease, box-shadow 0.2s ease;
+}
+.dc-sq:hover { transform: translateY(-2px); border-color: var(--dc-col, var(--accent)); }
+.dc-sq:active { transform: scale(0.95); }
+.dc-sq.done {
+  background: color-mix(in srgb, var(--dc-col, var(--accent)) 16%, var(--card));
+  border-color: var(--dc-col, var(--accent));
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--dc-col, var(--accent)) 32%, transparent);
+}
+@keyframes dcSquishPop {
+  0% { transform: scale(0.9); }
+  45% { transform: scale(1.08) rotate(-1.5deg); }
+  75% { transform: scale(0.98) rotate(0.8deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.dc-sq.just-done { animation: dcSquishPop 0.42s cubic-bezier(.34,1.56,.64,1); }
+.dc-sq-sub {
+  font-size: 9.5px; font-weight: 800; color: var(--mute); padding: 1px 7px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dc-sq.done .dc-sq-sub {
+  background: var(--dc-col, var(--accent)); border-color: transparent; color: #fff;
+}
+.dc-sq-icon {
+  width: 38px; height: 38px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--card); border: 1.5px solid var(--line); color: var(--dc-col, var(--accent));
+  transition: background 0.22s ease, color 0.22s ease, transform 0.22s cubic-bezier(.34,1.56,.64,1);
+}
+.dc-sq.done .dc-sq-icon {
+  background: var(--dc-col, var(--accent)); border-color: transparent; color: #fff; transform: scale(1.06);
+}
+.dc-sq-name { font-size: 12px; font-weight: 800; line-height: 1.2; word-break: break-word; }
+.dc-sq-dots { display: flex; gap: 3px; align-items: center; justify-content: center; margin-top: 1px; }
+.dc-sq-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+.dc-sq-dot.on { background: var(--dc-col, var(--accent)); }
+.dc-sq-dot.today { box-shadow: 0 0 0 1.5px var(--ink); }
+@keyframes dcSparkFly {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); }
+}
+.dc-spark {
+  position: absolute; left: 50%; top: 44%; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--dc-col, var(--accent)); pointer-events: none; z-index: 6;
+  animation: dcSparkFly 0.56s cubic-bezier(.2,.8,.3,1) forwards;
+}
+
+.dc-mood-box {
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 18px; padding: 11px 13px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.dc-mood-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.dc-mood-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.dc-mood-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+  background: var(--card); border: 1.5px solid var(--line); color: var(--ink); font-size: 12px; font-weight: 800;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), background 0.16s ease, border-color 0.16s ease;
+}
+.dc-mood-pill:hover { transform: translateY(-1px); border-color: var(--m-col, var(--accent)); }
+.dc-mood-pill.active {
+  background: var(--m-col, var(--accent)); border-color: var(--m-col, var(--accent)); color: #fff;
+  animation: dcSquishPop 0.36s cubic-bezier(.34,1.56,.64,1);
+}
+.dc-mood-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--m-col, var(--accent)); flex-shrink: 0; }
+.dc-mood-pill.active .dc-mood-dot { background: #fff; }
+.dc-icon-opt {
+  width: 34px; height: 34px; padding: 0; border-radius: 10px; display: grid; place-items: center;
+  background: var(--bg); border: 1.5px solid var(--line); color: var(--ink);
+}
+.dc-icon-opt.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
+
 /* Cozy Soft Lowercase Aesthetic (UI chrome lowercase; user-typed notes/inputs/URLs keep exact casing) */
 body,
 h1, h2, h3, button, select, label, .badge, .mute, .toast,
@@ -2190,6 +2288,9 @@ input, textarea, code,
 
   <!-- Top 3 Today Spotlight -->
   <section class="card spot-card" id="spotlightCard"></section>
+
+  <!-- Cute Daily Squares Tracker + Mood Thingy -->
+  <section class="card dc-card" id="dailyCheckCard"></section>
 
   <!-- Google Calendar + Tasks Split Widget -->
   <section class="card" id="gcalCard"></section>
@@ -2841,9 +2942,19 @@ input, textarea, code,
           cleanPg.blocks = cleanPg.blocks.map((b, bi) => {
             const tp = ['text', 'todo', 'heading', 'bullet', 'toggle'].includes(b && b.type) ? b.type : 'text';
             const base = { id: (b && b.id) || ('blk-' + Date.now() + '-' + i + '-' + bi), type: tp };
-            if (tp === 'toggle') return { ...base, title: String(b.title || ''), body: String(b.body || ''), open: b.open !== false };
-            if (tp === 'todo') return { ...base, text: String(b.text || ''), done: !!b.done };
-            return { ...base, text: String(b.text || '') };
+            if (tp === 'toggle') {
+              const kids = Array.isArray(b.children) && b.children.length
+                ? b.children.map((ch, ci) => {
+                    const ctp = ['text', 'todo', 'heading', 'bullet'].includes(ch && ch.type) ? ch.type : 'text';
+                    const cb = { id: (ch && ch.id) || ('blk-' + Date.now() + '-' + i + '-' + bi + '-' + ci), type: ctp, text: String((ch && ch.text) || ''), html: String((ch && ch.html) || '') };
+                    if (ctp === 'todo') cb.done = !!(ch && ch.done);
+                    return cb;
+                  })
+                : null;
+              return { ...base, title: String(b.title || ''), body: String(b.body || ''), children: kids, open: b.open !== false };
+            }
+            if (tp === 'todo') return { ...base, text: String(b.text || ''), html: String(b.html || ''), done: !!b.done };
+            return { ...base, text: String(b.text || ''), html: String(b.html || '') };
           });
         }
         return cleanPg;
@@ -2902,6 +3013,39 @@ input, textarea, code,
       })).filter(h => h.text);
     }
     if (typeof s.highlightsCollapsed !== 'boolean') s.highlightsCollapsed = false;
+    if (!s.dailyCheck || typeof s.dailyCheck !== 'object') {
+      s.dailyCheck = {
+        items: [
+          { id: 'dc-vitamins', name: 'morning vitamins', sub: 'am', icon: 'pill', color: '#e59a3c' },
+          { id: 'dc-probiotics', name: 'kale + inulin', sub: 'pm · probiotics', icon: 'sprout', color: '#689e64' },
+          { id: 'dc-gym', name: 'gym workout', sub: 'move', icon: 'dumbbell', color: '#e47397' }
+        ],
+        moods: [
+          { id: 'm-cozy', label: 'cozy', color: '#e47397' },
+          { id: 'm-happy', label: 'happy', color: '#e5a93c' },
+          { id: 'm-calm', label: 'calm', color: '#689e64' },
+          { id: 'm-tired', label: 'tired', color: '#5d8fe0' },
+          { id: 'm-stressed', label: 'stressed', color: '#956fd4' },
+          { id: 'm-meh', label: 'meh', color: '#9c7b60' }
+        ],
+        logs: {},
+        collapsed: false
+      };
+    } else {
+      if (!Array.isArray(s.dailyCheck.items)) s.dailyCheck.items = [];
+      if (!Array.isArray(s.dailyCheck.moods) || !s.dailyCheck.moods.length) {
+        s.dailyCheck.moods = [
+          { id: 'm-cozy', label: 'cozy', color: '#e47397' },
+          { id: 'm-happy', label: 'happy', color: '#e5a93c' },
+          { id: 'm-calm', label: 'calm', color: '#689e64' },
+          { id: 'm-tired', label: 'tired', color: '#5d8fe0' },
+          { id: 'm-stressed', label: 'stressed', color: '#956fd4' },
+          { id: 'm-meh', label: 'meh', color: '#9c7b60' }
+        ];
+      }
+      if (!s.dailyCheck.logs || typeof s.dailyCheck.logs !== 'object') s.dailyCheck.logs = {};
+      s.dailyCheck.collapsed = !!s.dailyCheck.collapsed;
+    }
     return s;
   }
 
@@ -3083,6 +3227,23 @@ input, textarea, code,
     pickSection('spotlight', 'spotlightUpdatedAt');
     pickSection('shelf', 'shelfUpdatedAt');
     pickSection('highlights', 'highlightsUpdatedAt');
+    pickSection('dailyCheck', 'dailyCheckUpdatedAt');
+    // Merge dailyCheck per-day logs from both devices so checking vitamins on phone & gym on Mac never overwrite each other
+    if (local.dailyCheck && local.dailyCheck.logs && remote.dailyCheck && remote.dailyCheck.logs && base.dailyCheck) {
+      const mergedLogs = structuredClone(base.dailyCheck.logs || {});
+      const otherLogs = (base.dailyCheck === remote.dailyCheck || (remote.dailyCheckUpdatedAt || 0) >= (local.dailyCheckUpdatedAt || 0))
+        ? local.dailyCheck.logs
+        : remote.dailyCheck.logs;
+      for (const dk of Object.keys(otherLogs || {})) {
+        if (!mergedLogs[dk]) {
+          mergedLogs[dk] = structuredClone(otherLogs[dk]);
+        } else {
+          mergedLogs[dk].done = { ...(otherLogs[dk].done || {}), ...(mergedLogs[dk].done || {}) };
+          if (!mergedLogs[dk].mood && otherLogs[dk].mood) mergedLogs[dk].mood = otherLogs[dk].mood;
+        }
+      }
+      base.dailyCheck.logs = mergedLogs;
+    }
     const lMir = local.gtasksMirror && local.gtasksMirror.syncedAt ? local.gtasksMirror : null;
     const rMir = remote.gtasksMirror && remote.gtasksMirror.syncedAt ? remote.gtasksMirror : null;
     if (rMir && (!lMir || rMir.syncedAt >= lMir.syncedAt)) base.gtasksMirror = structuredClone(rMir);
@@ -5666,12 +5827,82 @@ input, textarea, code,
   let bdSaveTimer = null;
 
   const makeNoteBlockId = () => 'blk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+  function sanitizeInlineHtml(raw) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = String(raw || '');
+    const cleanNode = node => {
+      if (node.nodeType === 3) return esc(node.nodeValue || '');
+      if (node.nodeType !== 1) return '';
+      const tag = node.tagName.toUpperCase();
+      if (tag === 'BR') return '<br>';
+      const inner = Array.from(node.childNodes).map(cleanNode).join('');
+      if (tag === 'STRONG' || tag === 'B') return inner ? `<strong>${inner}</strong>` : '';
+      if (tag === 'EM' || tag === 'I') return inner ? `<em>${inner}</em>` : '';
+      if (tag === 'U') return inner ? `<u>${inner}</u>` : '';
+      if (tag === 'S' || tag === 'STRIKE') return inner ? `<s>${inner}</s>` : '';
+      return inner;
+    };
+    return Array.from(tmp.childNodes).map(cleanNode).join('').replace(/(<br>)+$/i, '');
+  }
+  function renderEditableInner(b) {
+    if (b && b.html) return sanitizeInlineHtml(b.html);
+    return esc((b && b.text) || '').replace(/\n/g, '<br>');
+  }
+  function parseLinesToBlocks(rawBody) {
+    const out = [];
+    const lines = String(rawBody || '').replace(/\r\n/g, '\n').split('\n');
+    for (const rawLine of lines) {
+      const todoM = rawLine.match(/^\s*(?:-\s*)?\[(x|X| )?\]\s*(.*)$/);
+      const headM = rawLine.match(/^\s*#{1,3}\s+(.+)$/);
+      const bulM = rawLine.match(/^\s*-\s+(.+)$/);
+      if (todoM) out.push({ id: makeNoteBlockId(), type: 'todo', text: todoM[2] || '', done: todoM[1] === 'x' || todoM[1] === 'X' });
+      else if (headM) out.push({ id: makeNoteBlockId(), type: 'heading', text: headM[1] });
+      else if (bulM) out.push({ id: makeNoteBlockId(), type: 'bullet', text: bulM[1] });
+      else if (rawLine.trim() || out.length) out.push({ id: makeNoteBlockId(), type: 'text', text: rawLine });
+    }
+    return out.length ? out : [{ id: makeNoteBlockId(), type: 'text', text: '' }];
+  }
+  function ensureToggleChildren(tg) {
+    if (!tg) return [];
+    if (!Array.isArray(tg.children) || !tg.children.length) {
+      tg.children = (tg.body && tg.body.trim())
+        ? parseLinesToBlocks(tg.body)
+        : [{ id: makeNoteBlockId(), type: 'text', text: '' }];
+      tg.body = '';
+    }
+    return tg.children;
+  }
   function ensurePageBlocks(pg) {
     if (!pg) return [];
     if (!Array.isArray(pg.blocks) || !pg.blocks.length) {
       pg.blocks = [{ id: makeNoteBlockId(), type: 'text', text: '' }];
     }
+    pg.blocks.forEach(b => { if (b && b.type === 'toggle') ensureToggleChildren(b); });
     return pg.blocks;
+  }
+  function findNoteBlockRef(pg, bid) {
+    if (!pg || !bid) return null;
+    const blks = ensurePageBlocks(pg);
+    for (let i = 0; i < blks.length; i++) {
+      if (blks[i].id === bid) return { list: blks, idx: i, blk: blks[i], parentToggle: null };
+      if (blks[i].type === 'toggle') {
+        const ch = ensureToggleChildren(blks[i]);
+        for (let j = 0; j < ch.length; j++) {
+          if (ch[j].id === bid) return { list: ch, idx: j, blk: ch[j], parentToggle: blks[i] };
+        }
+      }
+    }
+    return null;
+  }
+  function getAllPageBlocksFlat(pg) {
+    const out = [];
+    for (const b of ensurePageBlocks(pg)) {
+      out.push(b);
+      if (b.type === 'toggle') {
+        for (const ch of ensureToggleChildren(b)) out.push(ch);
+      }
+    }
+    return out;
   }
   function autoResizeNoteFields() {
     document.querySelectorAll('#notesCard textarea.bd-auto-grow').forEach(ta => {
@@ -5679,44 +5910,122 @@ input, textarea, code,
       ta.style.height = Math.max(24, ta.scrollHeight) + 'px';
     });
   }
+  function getCaretOffset(el) {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !el.contains(sel.anchorNode)) return { offset: 0, len: (el.textContent || '').length, collapsed: true };
+    const range = sel.getRangeAt(0);
+    const pre = range.cloneRange();
+    pre.selectNodeContents(el);
+    pre.setEnd(range.startContainer, range.startOffset);
+    return { offset: pre.toString().length, len: (el.textContent || '').length, collapsed: range.collapsed };
+  }
+  function setCaretOffset(el, pos) {
+    el.focus();
+    const sel = window.getSelection();
+    if (!sel) return;
+    const range = document.createRange();
+    if (pos === 'start' || pos === 0) {
+      range.selectNodeContents(el);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return;
+    }
+    if (pos === 'end' || typeof pos !== 'number') {
+      range.selectNodeContents(el);
+      range.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return;
+    }
+    let remaining = pos;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const len = node.nodeValue.length;
+      if (remaining <= len) {
+        range.setStart(node, remaining);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        return;
+      }
+      remaining -= len;
+    }
+    range.selectNodeContents(el);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
   function focusNoteBlock(bid, cursorPos = 'end') {
     setTimeout(() => {
       const inp = document.querySelector(`#notesCard [data-bid="${CSS.escape(bid)}"].bd-blk-input, #notesCard [data-bid="${CSS.escape(bid)}"].bd-blk-toggle-title`);
       if (!inp) return;
-      inp.focus();
-      try {
-        const pos = cursorPos === 'start' ? 0 : (typeof cursorPos === 'number' ? cursorPos : inp.value.length);
-        inp.setSelectionRange(pos, pos);
-      } catch (_) {}
-      autoResizeNoteFields();
+      if (inp.isContentEditable) {
+        setCaretOffset(inp, cursorPos);
+      } else {
+        inp.focus();
+        try {
+          const pos = cursorPos === 'start' ? 0 : (typeof cursorPos === 'number' ? cursorPos : inp.value.length);
+          inp.setSelectionRange(pos, pos);
+        } catch (_) {}
+      }
     }, 15);
   }
   function insertNoteBlock(pg, type = 'text', afterId = null, initial = {}) {
     const blks = ensurePageBlocks(pg);
-    const nb = type === 'toggle'
-      ? { id: makeNoteBlockId(), type: 'toggle', title: initial.title || '', body: initial.body || '', open: true }
-      : (type === 'todo'
-          ? { id: makeNoteBlockId(), type: 'todo', text: initial.text || '', done: !!initial.done }
-          : { id: makeNoteBlockId(), type, text: initial.text || '' });
-    if (afterId) {
-      const idx = blks.findIndex(b => b.id === afterId);
-      if (idx >= 0) {
-        // If current block is an empty plain text block and user clicked a formatting button, convert in-place
-        if (blks[idx].type === 'text' && !blks[idx].text.trim() && type !== 'text' && !initial.forceAfter) {
-          blks[idx] = nb;
+    const makeBlock = t => (t === 'toggle'
+      ? { id: makeNoteBlockId(), type: 'toggle', title: initial.title || '', body: '', children: [{ id: makeNoteBlockId(), type: 'text', text: '' }], open: true }
+      : (t === 'todo'
+          ? { id: makeNoteBlockId(), type: 'todo', text: initial.text || '', html: initial.html || '', done: !!initial.done }
+          : { id: makeNoteBlockId(), type: t, text: initial.text || '', html: initial.html || '' }));
+
+    // Optional explicit insertion into a specific toggle's children
+    if (initial.intoToggleId) {
+      const ref = findNoteBlockRef(pg, initial.intoToggleId);
+      if (ref && ref.blk.type === 'toggle') {
+        ref.blk.open = true;
+        const ch = ensureToggleChildren(ref.blk);
+        const childType = type === 'toggle' ? 'text' : type;
+        const nb = makeBlock(childType);
+        const last = ch[ch.length - 1];
+        if (last && last.type === 'text' && !(last.text || '').trim() && childType !== 'text' && !initial.forceAfter) {
+          ch[ch.length - 1] = nb;
         } else {
-          blks.splice(idx + 1, 0, nb);
+          ch.push(nb);
         }
-      } else {
-        blks.push(nb);
+        pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); bdFocusedBlockId = nb.id; saveState();
+        return nb;
       }
+    }
+
+    const ref = afterId ? findNoteBlockRef(pg, afterId) : null;
+    if (ref) {
+      // Prevent nesting toggle inside toggle — insert top-level toggle after parent toggle instead
+      if (ref.parentToggle && type === 'toggle') {
+        const nb = makeBlock('toggle');
+        const pIdx = blks.findIndex(b => b.id === ref.parentToggle.id);
+        blks.splice(pIdx >= 0 ? pIdx + 1 : blks.length, 0, nb);
+        pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); bdFocusedBlockId = nb.id; saveState();
+        return nb;
+      }
+      const nb = makeBlock(type);
+      const targetList = ref.list;
+      if (targetList[ref.idx].type === 'text' && !(targetList[ref.idx].text || '').trim() && type !== 'text' && !initial.forceAfter) {
+        targetList[ref.idx] = nb;
+      } else {
+        targetList.splice(ref.idx + 1, 0, nb);
+      }
+      pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); bdFocusedBlockId = nb.id; saveState();
+      return nb;
+    }
+
+    const nb = makeBlock(type);
+    const last = blks[blks.length - 1];
+    if (last && last.type === 'text' && !(last.text || '').trim() && type !== 'text' && !initial.forceAfter) {
+      blks[blks.length - 1] = nb;
     } else {
-      const last = blks[blks.length - 1];
-      if (last && last.type === 'text' && !last.text.trim() && type !== 'text' && !initial.forceAfter) {
-        blks[blks.length - 1] = nb;
-      } else {
-        blks.push(nb);
-      }
+      blks.push(nb);
     }
     pg.updatedAt = Date.now();
     S.notesUpdatedAt = Date.now();
@@ -6053,7 +6362,7 @@ input, textarea, code,
         if (q) {
           const hay = [
             p.title, p.body, ...(p.tags || []),
-            ...(p.blocks || []).map(b => b.type === 'toggle' ? (b.title + ' ' + b.body) : (b.text || ''))
+            ...getAllPageBlocksFlat(p).map(b => b.type === 'toggle' ? (b.title || '') : (b.text || ''))
           ].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
@@ -6061,7 +6370,7 @@ input, textarea, code,
       }));
       sidebarHtml = matched.length ? matched.map(p => {
         const pathNames = getNoteAncestors(p.id).slice(0, -1).map(a => a.title || 'Untitled');
-        const todos = (p.blocks || []).filter(b => b.type === 'todo');
+        const todos = getAllPageBlocksFlat(p).filter(b => b.type === 'todo');
         const todoBadge = todos.length ? `${todos.filter(b => b.done).length}/${todos.length} ✓` : '';
         const subMeta = [pathNames.length ? 'in ' + pathNames.join(' / ') : '', (p.tags || []).map(t => '#' + t).join(' '), todoBadge].filter(Boolean).join(' · ');
         const childCount = getNoteChildren(p.id).length;
@@ -6084,7 +6393,7 @@ input, textarea, code,
           const isCollapsed = !!bdCollapsed[p.id];
           const indent = Math.min(depth, 5) * 14;
           const tagsStr = (p.tags || []).slice(0, 3).map(t => '#' + t).join(' ');
-          const todos = (p.blocks || []).filter(b => b.type === 'todo');
+          const todos = getAllPageBlocksFlat(p).filter(b => b.type === 'todo');
           const todoStr = todos.length ? `${todos.filter(b => b.done).length}/${todos.length} ✓` : '';
           const subStr = [tagsStr, todoStr].filter(Boolean).join(' · ');
           return `
@@ -6124,19 +6433,29 @@ input, textarea, code,
       const descendants = getNoteDescendantIds(cur.id);
       const moveTargets = pages.filter(p => p.id !== cur.id && !descendants.has(p.id));
       const updatedStr = cur.updatedAt ? new Date(cur.updatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-      const todoBlocks = blocks.filter(b => b.type === 'todo');
+      const todoBlocks = getAllPageBlocksFlat(cur).filter(b => b.type === 'todo');
       const todoSummary = todoBlocks.length ? `${todoBlocks.filter(b => b.done).length}/${todoBlocks.length} checked` : '';
 
-      const blocksHtml = blocks.map((b, idx) => {
-        if (b.type === 'toggle') {
+      const renderSingleBlock = (b, idx, siblingList, inToggle = false) => {
+        if (b.type === 'toggle' && !inToggle) {
+          const kids = ensureToggleChildren(b);
+          const kidsHtml = kids.map((ch, ci) => renderSingleBlock(ch, ci, kids, true)).join('');
           return `
             <div class="bd-toggle-block" data-bid="${esc(b.id)}">
               <div class="bd-toggle-head">
                 <button type="button" class="bd-twisty" data-act="bd-blk-flip-toggle" data-bid="${esc(b.id)}" aria-label="Expand toggle">${b.open ? '▾' : '▸'}</button>
-                <input type="text" class="bd-blk-toggle-title" data-bid="${esc(b.id)}" value="${esc(b.title || '')}" placeholder="Toggle heading...">
+                <input type="text" class="bd-blk-toggle-title" data-bid="${esc(b.id)}" value="${esc(b.title || '')}" placeholder="toggle heading...">
                 <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Remove toggle">×</button>
               </div>
-              ${b.open ? `<div class="bd-toggle-body"><textarea class="bd-blk-toggle-body bd-auto-grow" rows="2" data-bid="${esc(b.id)}" placeholder="Tucked details inside this toggle...">${esc(b.body || '')}</textarea></div>` : ''}
+              ${b.open ? `
+                <div class="bd-toggle-body">
+                  ${kidsHtml}
+                  <div class="bd-toggle-mini-bar">
+                    <button type="button" class="bd-toggle-mini-btn" data-act="bd-tog-ins" data-tid="${esc(b.id)}" data-btype="todo"><span class="bd-kbd">[]</span> checklist</button>
+                    <button type="button" class="bd-toggle-mini-btn" data-act="bd-tog-ins" data-tid="${esc(b.id)}" data-btype="bullet"><span class="bd-kbd">-</span> bullet</button>
+                    <button type="button" class="bd-toggle-mini-btn" data-act="bd-tog-ins" data-tid="${esc(b.id)}" data-btype="text">+ text</button>
+                  </div>
+                </div>` : ''}
             </div>`;
         }
         if (b.type === 'todo') {
@@ -6144,10 +6463,10 @@ input, textarea, code,
           return `
             <div class="bd-blk is-todo ${b.done ? 'is-done' : ''}" data-bid="${esc(b.id)}">
               <button type="button" class="task-chk ${b.done ? 'checked' : ''}" data-act="bd-blk-toggle-todo" data-bid="${esc(b.id)}" aria-label="Toggle checklist item">${b.done ? '✓' : ''}</button>
-              <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="todo" placeholder="To-do item...">${esc(b.text || '')}</textarea>
+              <div class="bd-blk-input" contenteditable="true" data-bid="${esc(b.id)}" data-btype="todo" data-placeholder="to-do item...">${renderEditableInner(b)}</div>
               <span class="bd-blk-acts" ${pinned ? 'style="opacity:1"' : ''}>
-                <button type="button" class="bd-blk-act-btn" data-act="bd-blk-pin-spot" data-bid="${esc(b.id)}" style="${pinned ? 'color:var(--accent);border-color:var(--accent)' : ''}" title="${pinned ? 'Unpin from Top 3 Today' : 'Pin to Top 3 Today'}">${pinned ? '★' : '☆'}</button>
-                <button type="button" class="bd-blk-act-btn" data-act="bd-blk-to-task" data-bid="${esc(b.id)}" title="Copy this item to your Tasks list">→ Task</button>
+                <button type="button" class="bd-blk-act-btn" data-act="bd-blk-pin-spot" data-bid="${esc(b.id)}" style="${pinned ? 'color:var(--accent);border-color:var(--accent)' : ''}" title="${pinned ? 'unpin from top 3 today' : 'pin to top 3 today'}">${pinned ? '★' : '☆'}</button>
+                <button type="button" class="bd-blk-act-btn" data-act="bd-blk-to-task" data-bid="${esc(b.id)}" title="copy this item to your tasks list">→ task</button>
                 <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete line">×</button>
               </span>
             </div>`;
@@ -6156,7 +6475,7 @@ input, textarea, code,
           return `
             <div class="bd-blk is-bullet" data-bid="${esc(b.id)}">
               <span class="bd-blk-bullet">•</span>
-              <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="bullet" placeholder="List item...">${esc(b.text || '')}</textarea>
+              <div class="bd-blk-input" contenteditable="true" data-bid="${esc(b.id)}" data-btype="bullet" data-placeholder="list item...">${renderEditableInner(b)}</div>
               <span class="bd-blk-acts">
                 <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete line">×</button>
               </span>
@@ -6165,21 +6484,23 @@ input, textarea, code,
         if (b.type === 'heading') {
           return `
             <div class="bd-blk is-heading" data-bid="${esc(b.id)}">
-              <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="heading" placeholder="Heading...">${esc(b.text || '')}</textarea>
+              <div class="bd-blk-input" contenteditable="true" data-bid="${esc(b.id)}" data-btype="heading" data-placeholder="heading...">${renderEditableInner(b)}</div>
               <span class="bd-blk-acts">
                 <button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete heading">×</button>
               </span>
             </div>`;
         }
-        const ph = idx === 0 && blocks.length === 1
-          ? 'Start typing... or type [] for a checklist, - for bullet, # for heading'
-          : 'Write a line...';
+        const ph = inToggle
+          ? (idx === 0 && siblingList.length === 1 ? 'type inside toggle... ([] checklist, - bullet, **bold**)' : 'write a line...')
+          : (idx === 0 && siblingList.length === 1 ? 'start typing... ([] checklist, - bullet, # heading, **bold**)' : 'write a line...');
         return `
           <div class="bd-blk is-text" data-bid="${esc(b.id)}">
-            <textarea class="bd-blk-input bd-auto-grow" rows="1" data-bid="${esc(b.id)}" data-btype="text" placeholder="${ph}">${esc(b.text || '')}</textarea>
-            ${blocks.length > 1 ? `<span class="bd-blk-acts"><button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete line">×</button></span>` : ''}
+            <div class="bd-blk-input" contenteditable="true" data-bid="${esc(b.id)}" data-btype="text" data-placeholder="${ph}">${renderEditableInner(b)}</div>
+            ${siblingList.length > 1 ? `<span class="bd-blk-acts"><button type="button" class="bd-blk-del-btn" data-act="bd-blk-del" data-bid="${esc(b.id)}" aria-label="Delete line">×</button></span>` : ''}
           </div>`;
-      }).join('');
+      };
+
+      const blocksHtml = blocks.map((b, idx) => renderSingleBlock(b, idx, blocks, false)).join('');
 
       const subPagesSectionHtml = subPages.length ? `
         <div class="bd-section">
@@ -6231,6 +6552,9 @@ input, textarea, code,
 
           <div class="bd-block-bar">
             <div class="row" style="gap:5px">
+              <button type="button" class="bd-ins-btn" data-act="bd-fmt" data-cmd="bold" onmousedown="event.preventDefault()" title="bold selected text (cmd+b or **word**)"><strong style="font-weight:900">b</strong> bold</button>
+              <button type="button" class="bd-ins-btn" data-act="bd-fmt" data-cmd="italic" onmousedown="event.preventDefault()" title="italic selected text (cmd+i)"><em style="font-style:italic">i</em></button>
+              <span class="bd-fmt-sep"></span>
               <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="todo" title="Insert inline checkbox (or type [] then space)"><span class="bd-kbd">[]</span> Checklist</button>
               <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="bullet" title="Insert bullet line (or type - then space)"><span class="bd-kbd">-</span> Bullet</button>
               <button type="button" class="bd-ins-btn" data-act="bd-ins-blk" data-btype="heading" title="Insert section heading (or type # then space)"><span class="bd-kbd">#</span> Heading</button>
@@ -6797,9 +7121,212 @@ input, textarea, code,
     `;
   }
 
+  // ========= CUTE DAILY SQUARES TRACKER + MOOD THINGY =========
+  const DC_ICONS = {
+    pill: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>',
+    sprout: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8Z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z"/></svg>',
+    dumbbell: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>',
+    drop: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7 5.6 10.6a7.5 7.5 0 1 0 12.8 0Z"/></svg>',
+    sun: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>',
+    moon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+    heart: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>',
+    spark: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8Z"/></svg>',
+    check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+  };
+  let dcJustCheckedId = null;
+  let draftDcItem = null;
+
+  function getEstTodayKey() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  }
+  function getDailyCheckDayLog(dayKey) {
+    if (!S.dailyCheck.logs) S.dailyCheck.logs = {};
+    if (!S.dailyCheck.logs[dayKey]) S.dailyCheck.logs[dayKey] = { done: {}, mood: '' };
+    if (!S.dailyCheck.logs[dayKey].done) S.dailyCheck.logs[dayKey].done = {};
+    return S.dailyCheck.logs[dayKey];
+  }
+  function spawnSquareSparks(btnEl) {
+    if (!btnEl) return;
+    const dirs = [
+      ['-26px', '-26px'], ['26px', '-24px'], ['-32px', '4px'],
+      ['32px', '6px'], ['-16px', '26px'], ['18px', '24px']
+    ];
+    dirs.forEach(([dx, dy]) => {
+      const sp = document.createElement('span');
+      sp.className = 'dc-spark';
+      sp.style.setProperty('--dx', dx);
+      sp.style.setProperty('--dy', dy);
+      btnEl.appendChild(sp);
+      setTimeout(() => sp.remove(), 600);
+    });
+  }
+
+  function renderDailyCheck() {
+    const el = document.getElementById('dailyCheckCard');
+    if (!el) return;
+    const dc = S.dailyCheck;
+    const todayEst = getEstTodayKey();
+    const log = getDailyCheckDayLog(todayEst);
+    const items = dc.items || [];
+    const moods = dc.moods || [];
+    const doneCnt = items.filter(it => !!(log.done && log.done[it.id])).length;
+    const activeMood = moods.find(m => m.id === log.mood) || null;
+
+    if (dc.collapsed) {
+      el.innerHTML = `
+        <div class="card-head" style="margin-bottom:0">
+          <div class="row" style="gap:8px">
+            <h2 class="card-title">daily check-in <span class="badge">${doneCnt}/${items.length}</span></h2>
+            ${activeMood ? `<span class="sh-item-tag"><span class="sh-tag-dot" style="background:${esc(activeMood.color)}"></span>${esc(activeMood.label)}</span>` : ''}
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="ghost sm" data-act="dc-customize">customize</button>
+            <button class="ghost sm" data-act="dc-toggle-collapse">expand ▾</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // Last 7 days ending today EST for cute tiny dot rhythm
+    const last7 = Array.from({ length: 7 }, (_, i) => addDays(todayEst, i - 6));
+
+    const squaresHtml = items.length ? items.map(it => {
+      const isDone = !!(log.done && log.done[it.id]);
+      const just = dcJustCheckedId === it.id && isDone;
+      const iconSvg = isDone ? DC_ICONS.check : (DC_ICONS[it.icon] || DC_ICONS.spark);
+      const dotsHtml = last7.map(dk => {
+        const dLog = dc.logs && dc.logs[dk];
+        const on = !!(dLog && dLog.done && dLog.done[it.id]);
+        return `<span class="dc-sq-dot ${on ? 'on' : ''} ${dk === todayEst ? 'today' : ''}" title="${dk}"></span>`;
+      }).join('');
+      return `
+        <button type="button" class="dc-sq ${isDone ? 'done' : ''} ${just ? 'just-done' : ''}" style="--dc-col:${esc(it.color || '#e47397')}" data-act="dc-toggle" data-id="${esc(it.id)}" aria-pressed="${isDone ? 'true' : 'false'}">
+          ${it.sub ? `<span class="dc-sq-sub">${esc(it.sub)}</span>` : '<span style="height:14px"></span>'}
+          <span class="dc-sq-icon">${iconSvg}</span>
+          <span class="dc-sq-name">${esc(it.name)}</span>
+          <span class="dc-sq-dots">${dotsHtml}</span>
+        </button>`;
+    }).join('') : `<div class="mute" style="padding:16px 8px;font-size:12.5px">no daily squares yet — tap <strong>customize</strong> to add some.</div>`;
+
+    const moodsHtml = moods.map(m => {
+      const isAct = log.mood === m.id;
+      return `
+        <button type="button" class="dc-mood-pill ${isAct ? 'active' : ''}" style="--m-col:${esc(m.color || '#e47397')}" data-act="dc-set-mood" data-id="${esc(m.id)}">
+          <span class="dc-mood-dot"></span>
+          <span>${esc(m.label)}</span>
+        </button>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="card-head" style="margin-bottom:10px">
+        <h2 class="card-title">daily check-in <span class="badge">${doneCnt}/${items.length}${items.length && doneCnt === items.length ? ' all done' : ''}</span></h2>
+        <div class="row" style="gap:6px">
+          <button class="ghost sm" data-act="dc-customize">customize</button>
+          <button class="ghost sm" data-act="dc-toggle-collapse">condense ▴</button>
+        </div>
+      </div>
+      <div class="dc-layout">
+        <div class="dc-squares">${squaresHtml}</div>
+        <div class="dc-mood-box">
+          <div class="dc-mood-head">
+            <span style="font-weight:800;font-size:12.5px;color:var(--mute)">mood today</span>
+            ${activeMood ? `<span class="badge" style="font-size:11px">${esc(activeMood.label)}</span>` : '<span class="mute" style="font-size:11px">tap one</span>'}
+          </div>
+          <div class="dc-mood-grid">${moodsHtml}</div>
+        </div>
+      </div>
+    `;
+    if (dcJustCheckedId) {
+      const btn = el.querySelector(`.dc-sq[data-id="${CSS.escape(dcJustCheckedId)}"]`);
+      if (btn) spawnSquareSparks(btn);
+      dcJustCheckedId = null;
+    }
+  }
+
+  function openDailyCheckModal(editId = null) {
+    const dc = S.dailyCheck;
+    const existing = editId ? (dc.items || []).find(x => x.id === editId) : null;
+    draftDcItem = existing
+      ? structuredClone(existing)
+      : { id: 'dc-' + Date.now(), name: '', sub: '', icon: 'spark', color: PALETTE_COLORS[(dc.items || []).length % PALETTE_COLORS.length], isNew: true };
+    const iconKeys = ['pill', 'sprout', 'dumbbell', 'drop', 'sun', 'moon', 'heart', 'spark'];
+    openModal(`
+      <div class="modal-head">
+        <h3>customize daily check-in</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>your daily squares (${(dc.items || []).length})</label>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+          ${(dc.items || []).map(it => `
+            <div class="drink-manage-row">
+              <div class="row" style="gap:8px">
+                <span class="color-pip" style="width:12px;height:12px;background:${esc(it.color)}"></span>
+                <strong>${esc(it.name)}</strong>
+                ${it.sub ? `<span class="mute" style="font-size:11.5px">· ${esc(it.sub)}</span>` : ''}
+              </div>
+              <div class="row" style="gap:5px">
+                <button class="sm ghost" data-act="dc-edit-item" data-id="${esc(it.id)}">edit</button>
+                <button class="sm danger" data-act="dc-del-item" data-id="${esc(it.id)}">remove</button>
+              </div>
+            </div>`).join('') || '<div class="mute" style="font-size:12px">no squares yet — add one below.</div>'}
+        </div>
+        <div class="drink-editor-box">
+          <div style="font-weight:800;font-size:13px;margin-bottom:8px">${existing ? 'edit square' : 'add a new square'}</div>
+          <div class="row" style="margin-bottom:8px">
+            <div class="field" style="flex:1.4;margin:0">
+              <label>name</label>
+              <input type="text" id="dcItemName" value="${esc(draftDcItem.name)}" placeholder="e.g., morning vitamins, skincare, stretch">
+            </div>
+            <div class="field" style="flex:1;margin:0">
+              <label>tiny label (optional)</label>
+              <input type="text" id="dcItemSub" value="${esc(draftDcItem.sub || '')}" placeholder="am, pm, probiotics">
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label>icon</label>
+            <div class="row" style="gap:6px">
+              ${iconKeys.map(k => `<button type="button" class="dc-icon-opt ${draftDcItem.icon === k ? 'active' : ''}" data-act="dc-pick-icon" data-val="${k}" title="${k}">${DC_ICONS[k]}</button>`).join('')}
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px">
+            <label>color</label>
+            <div class="swatch-row">
+              ${PALETTE_COLORS.map(c => `<button type="button" class="swatch ${draftDcItem.color.toLowerCase() === c.toLowerCase() ? 'active' : ''}" style="background:${c}" data-act="dc-pick-color" data-val="${c}"></button>`).join('')}
+              <label class="color-picker-wrap">custom <input type="color" id="dcColorPicker" value="${esc(draftDcItem.color)}"></label>
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            ${existing ? '<button class="sm ghost" data-act="dc-customize">cancel edit</button>' : ''}
+            <button class="primary sm" data-act="dc-save-item">${existing ? 'save square' : '+ add square'}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="border-top:2px dashed var(--line);padding-top:12px;margin-bottom:4px">
+        <label>mood options (${(dc.moods || []).length})</label>
+        <div class="row" style="gap:6px;margin-bottom:8px">
+          ${(dc.moods || []).map(m => `
+            <span class="bd-tag-chip" style="background:var(--bg);border:1.5px solid var(--line);color:var(--ink)">
+              <span class="sh-tag-dot" style="background:${esc(m.color)}"></span>
+              ${esc(m.label)}
+              <button type="button" data-act="dc-del-mood" data-id="${esc(m.id)}" aria-label="remove mood">×</button>
+            </span>`).join('')}
+        </div>
+        <div class="row">
+          <input type="text" id="dcNewMoodName" placeholder="add mood (e.g., locked in, sleepy)..." style="flex:1">
+          <input type="color" id="dcNewMoodColor" value="#e47397" style="width:34px;height:34px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;padding:2px">
+          <button class="ghost sm" data-act="dc-add-mood">+ add</button>
+        </div>
+      </div>
+    `);
+  }
+
   function renderAll() {
     renderHeader();
     renderSpotlight();
+    renderDailyCheck();
     renderGCal();
     renderNotes();
     renderShelf();
@@ -8315,6 +8842,97 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       return;
     }
 
+    // Cute Daily Squares Tracker + Mood Actions
+    if (act === 'dc-toggle') {
+      const todayEst = getEstTodayKey();
+      const log = getDailyCheckDayLog(todayEst);
+      const id = btn.dataset.id;
+      const next = !log.done[id];
+      if (next) { log.done[id] = true; dcJustCheckedId = id; }
+      else { delete log.done[id]; }
+      S.dailyCheckUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      return;
+    }
+    if (act === 'dc-set-mood') {
+      const todayEst = getEstTodayKey();
+      const log = getDailyCheckDayLog(todayEst);
+      const id = btn.dataset.id;
+      log.mood = log.mood === id ? '' : id;
+      S.dailyCheckUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      return;
+    }
+    if (act === 'dc-toggle-collapse') {
+      S.dailyCheck.collapsed = !S.dailyCheck.collapsed;
+      S.dailyCheckUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      return;
+    }
+    if (act === 'dc-customize') { openDailyCheckModal(null); return; }
+    if (act === 'dc-edit-item') { openDailyCheckModal(btn.dataset.id); return; }
+    if (act === 'dc-pick-icon' && draftDcItem) {
+      draftDcItem.icon = btn.dataset.val || 'spark';
+      document.querySelectorAll('[data-act="dc-pick-icon"]').forEach(elI => elI.classList.toggle('active', elI.dataset.val === draftDcItem.icon));
+      return;
+    }
+    if (act === 'dc-pick-color' && draftDcItem) {
+      draftDcItem.color = btn.dataset.val || '#e47397';
+      const cp = document.getElementById('dcColorPicker'); if (cp) cp.value = draftDcItem.color;
+      document.querySelectorAll('[data-act="dc-pick-color"]').forEach(sw => sw.classList.toggle('active', sw.dataset.val.toLowerCase() === draftDcItem.color.toLowerCase()));
+      return;
+    }
+    if (act === 'dc-save-item' && draftDcItem) {
+      const name = (document.getElementById('dcItemName')?.value || '').trim().toLowerCase();
+      if (!name) return showToast('enter a name first');
+      const sub = (document.getElementById('dcItemSub')?.value || '').trim().toLowerCase();
+      const cp = document.getElementById('dcColorPicker');
+      const color = (cp && /^#[0-9a-f]{6}$/i.test(cp.value)) ? cp.value : (draftDcItem.color || '#e47397');
+      const item = { id: draftDcItem.id, name, sub, icon: draftDcItem.icon || 'spark', color };
+      const idx = (S.dailyCheck.items || []).findIndex(x => x.id === item.id);
+      if (idx >= 0) S.dailyCheck.items[idx] = item;
+      else S.dailyCheck.items.push(item);
+      S.dailyCheckUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      openDailyCheckModal(null);
+      showToast(idx >= 0 ? 'square updated' : 'square added');
+      return;
+    }
+    if (act === 'dc-del-item') {
+      S.dailyCheck.items = (S.dailyCheck.items || []).filter(x => x.id !== btn.dataset.id);
+      S.dailyCheckUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      openDailyCheckModal(null);
+      showToast('square removed');
+      return;
+    }
+    if (act === 'dc-add-mood') {
+      const lbl = (document.getElementById('dcNewMoodName')?.value || '').trim().toLowerCase();
+      if (!lbl) return showToast('enter a mood label first');
+      const col = document.getElementById('dcNewMoodColor')?.value || '#e47397';
+      S.dailyCheck.moods.push({ id: 'm-' + Date.now(), label: lbl, color: col });
+      S.dailyCheckUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      openDailyCheckModal(null);
+      showToast('mood added');
+      return;
+    }
+    if (act === 'dc-del-mood') {
+      if ((S.dailyCheck.moods || []).length <= 1) return showToast('keep at least one mood');
+      S.dailyCheck.moods = S.dailyCheck.moods.filter(m => m.id !== btn.dataset.id);
+      S.dailyCheckUpdatedAt = Date.now();
+      saveState();
+      renderDailyCheck();
+      openDailyCheckModal(null);
+      return;
+    }
+
     // One Good Thing ("Tiny Daily Highlight") Actions
     if (act === 'hl-toggle-collapse') {
       S.highlightsCollapsed = !S.highlightsCollapsed;
@@ -8419,12 +9037,18 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       const list = ensureNoteTemplates();
       const tpl = list.find(t => t.id === btn.dataset.id);
       if (!tpl) return;
-      const blocks = (tpl.blocks || []).map(b => {
+      const cloneBlock = b => {
         const id = makeNoteBlockId();
-        if (b.type === 'toggle') return { id, type: 'toggle', title: (b.title || '').toLowerCase(), body: b.body || '', open: b.open !== false };
-        if (b.type === 'todo') return { id, type: 'todo', text: (b.text || '').toLowerCase(), done: false };
-        return { id, type: b.type || 'text', text: (b.text || '').toLowerCase() };
-      });
+        if (b.type === 'toggle') {
+          const kids = (Array.isArray(b.children) && b.children.length)
+            ? b.children.map(ch => cloneBlock(ch))
+            : (b.body && b.body.trim() ? parseLinesToBlocks(b.body) : [{ id: makeNoteBlockId(), type: 'text', text: '' }]);
+          return { id, type: 'toggle', title: (b.title || '').toLowerCase(), body: '', children: kids, open: b.open !== false };
+        }
+        if (b.type === 'todo') return { id, type: 'todo', text: (b.text || '').toLowerCase(), html: b.html || '', done: false };
+        return { id, type: b.type || 'text', text: (b.text || '').toLowerCase(), html: b.html || '' };
+      };
+      const blocks = (tpl.blocks || []).map(cloneBlock);
       createNotePage({
         title: (tpl.name || 'untitled').toLowerCase(),
         blocks,
@@ -8442,11 +9066,14 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       if (!pg) return;
       const list = ensureNoteTemplates();
       const tplName = ((pg.title || '').trim() || 'custom template').toLowerCase();
-      const blocks = ensurePageBlocks(pg).map(b => {
-        if (b.type === 'toggle') return { type: 'toggle', title: b.title || '', body: b.body || '', open: b.open !== false };
-        if (b.type === 'todo') return { type: 'todo', text: b.text || '', done: false };
-        return { type: b.type || 'text', text: b.text || '' };
-      });
+      const stripBlock = b => {
+        if (b.type === 'toggle') {
+          return { type: 'toggle', title: b.title || '', body: '', children: ensureToggleChildren(b).map(stripBlock), open: b.open !== false };
+        }
+        if (b.type === 'todo') return { type: 'todo', text: b.text || '', html: b.html || '', done: false };
+        return { type: b.type || 'text', text: b.text || '', html: b.html || '' };
+      };
+      const blocks = ensurePageBlocks(pg).map(stripBlock);
       list.unshift({
         id: 'ctpl-' + Date.now(),
         name: tplName,
@@ -8559,6 +9186,25 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       showToast(desc.size > 1 ? `Deleted page and ${desc.size - 1} sub-page(s)` : 'Page deleted');
       return;
     }
+    if (act === 'bd-fmt') {
+      const cmd = btn.dataset.cmd || 'bold';
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.classList && activeEl.classList.contains('bd-blk-input')) {
+        document.execCommand(cmd, false, null);
+        activeEl.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        showToast('highlight or click text in your note first');
+      }
+      return;
+    }
+    if (act === 'bd-tog-ins') {
+      const pg = getNoteById(bdSelectedId);
+      if (!pg) return;
+      const nb = insertNoteBlock(pg, btn.dataset.btype || 'text', null, { intoToggleId: btn.dataset.tid });
+      renderNotes();
+      focusNoteBlock(nb.id, 'end');
+      return;
+    }
     if (act === 'bd-ins-blk') {
       const pg = getNoteById(bdSelectedId);
       if (!pg) return;
@@ -8621,9 +9267,9 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
           if (tk) { tk.done = it.done; S.tasksUpdatedAt = Date.now(); }
         }
       } else if (it.sourceType === 'bd' && it.sourceId) {
-        const pg = it.sourcePageId ? getNoteById(it.sourcePageId) : getNotePages().find(p => (p.blocks || []).some(b => b.id === it.sourceId));
-        const blk = pg && (pg.blocks || []).find(b => b.id === it.sourceId);
-        if (blk) { blk.done = it.done; pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); }
+        const pg = it.sourcePageId ? getNoteById(it.sourcePageId) : getNotePages().find(p => getAllPageBlocksFlat(p).some(b => b.id === it.sourceId));
+        const ref = pg && findNoteBlockRef(pg, it.sourceId);
+        if (ref && ref.blk) { ref.blk.done = it.done; pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); }
       }
       saveState();
       renderSpotlight(); renderGCal(); renderNotes();
@@ -8663,17 +9309,19 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     }
     if (act === 'bd-blk-pin-spot') {
       const pg = getNoteById(bdSelectedId);
-      const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
+      const ref = pg && findNoteBlockRef(pg, btn.dataset.bid);
+      const blk = ref && ref.blk;
       if (blk && (blk.text || '').trim()) {
         pinToSpotlight({ text: blk.text.trim(), sourceType: 'bd', sourceId: blk.id, sourcePageId: pg.id, done: !!blk.done });
       } else {
-        showToast('Type a checklist item first');
+        showToast('type a checklist item first');
       }
       return;
     }
     if (act === 'bd-blk-toggle-todo') {
       const pg = getNoteById(bdSelectedId);
-      const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
+      const ref = pg && findNoteBlockRef(pg, btn.dataset.bid);
+      const blk = ref && ref.blk;
       if (blk) {
         blk.done = !blk.done;
         pg.updatedAt = Date.now();
@@ -8707,18 +9355,20 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     }
     if (act === 'bd-blk-to-task') {
       const pg = getNoteById(bdSelectedId);
-      const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
+      const ref = pg && findNoteBlockRef(pg, btn.dataset.bid);
+      const blk = ref && ref.blk;
       if (blk && (blk.text || '').trim()) {
         addTaskUnified(blk.text.trim());
-        showToast('Sent to Tasks');
+        showToast('sent to tasks');
       } else {
-        showToast('Type a checklist item first');
+        showToast('type a checklist item first');
       }
       return;
     }
     if (act === 'bd-blk-flip-toggle') {
       const pg = getNoteById(bdSelectedId);
-      const blk = pg && ensurePageBlocks(pg).find(b => b.id === btn.dataset.bid);
+      const ref = pg && findNoteBlockRef(pg, btn.dataset.bid);
+      const blk = ref && ref.blk;
       if (blk) {
         blk.open = !blk.open;
         S.notesUpdatedAt = Date.now();
@@ -8730,12 +9380,11 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     if (act === 'bd-blk-del') {
       const pg = getNoteById(bdSelectedId);
       if (!pg) return;
-      const blks = ensurePageBlocks(pg);
-      const idx = blks.findIndex(b => b.id === btn.dataset.bid);
-      if (idx >= 0) {
-        blks.splice(idx, 1);
-        if (!blks.length) blks.push({ id: makeNoteBlockId(), type: 'text', text: '' });
-        const focusTarget = blks[Math.max(0, idx - 1)];
+      const ref = findNoteBlockRef(pg, btn.dataset.bid);
+      if (ref) {
+        ref.list.splice(ref.idx, 1);
+        if (!ref.list.length) ref.list.push({ id: makeNoteBlockId(), type: 'text', text: '' });
+        const focusTarget = ref.list[Math.max(0, ref.idx - 1)];
         pg.updatedAt = Date.now();
         S.notesUpdatedAt = Date.now();
         saveState();
@@ -9741,33 +10390,35 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     }
     if (t.classList && t.classList.contains('bd-blk-input')) {
       const pg = getNoteById(bdSelectedId);
-      const blk = pg && ensurePageBlocks(pg).find(b => b.id === t.dataset.bid);
+      const ref = pg && findNoteBlockRef(pg, t.dataset.bid);
+      const blk = ref && ref.blk;
       if (!blk) return;
-      t.style.height = 'auto';
-      t.style.height = Math.max(24, t.scrollHeight) + 'px';
-      const val = t.value;
-      // Live Notion / Apple Notes markdown shortcuts inside plain text lines
+      const val = (t.innerText || t.textContent || '').replace(/\u00a0/g, ' ').replace(/\n$/, '');
+      // Live Notion / Apple Notes markdown shortcuts inside plain text lines (works inside toggles too!)
       if (blk.type === 'text') {
         const todoM = val.match(/^\[(x|X| )?\] (.*)$/);
         const bulM = val.match(/^- (.*)$/);
         const headM = val.match(/^#{1,3} (.*)$/);
-        const togM = val.match(/^> (.*)$/);
+        const togM = !ref.parentToggle ? val.match(/^> (.*)$/) : null;
         if (todoM) {
           blk.type = 'todo';
           blk.done = todoM[1] === 'x' || todoM[1] === 'X';
           blk.text = todoM[2] || '';
+          blk.html = '';
           pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'end');
           return;
         }
         if (bulM) {
           blk.type = 'bullet';
           blk.text = bulM[1] || '';
+          blk.html = '';
           pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'end');
           return;
         }
         if (headM) {
           blk.type = 'heading';
           blk.text = headM[1] || '';
+          blk.html = '';
           pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'end');
           return;
         }
@@ -9775,29 +10426,39 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
           blk.type = 'toggle';
           blk.title = togM[1] || '';
           blk.body = '';
+          blk.children = [{ id: makeNoteBlockId(), type: 'text', text: '' }];
           blk.open = true;
           delete blk.text;
+          delete blk.html;
           pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'end');
           return;
         }
       }
-      blk.text = val;
+      // Inline **bold** shortcut when user types a space after closing **
+      const rawHtml = t.innerHTML || '';
+      if (/\*\*([^*\n<>]+)\*\*(?:&nbsp;| )/.test(rawHtml)) {
+        const converted = sanitizeInlineHtml(rawHtml.replace(/\*\*([^*\n<>]+)\*\*(?:&nbsp;| )/g, '<strong>$1</strong>&nbsp;'));
+        t.innerHTML = converted;
+        setCaretOffset(t, 'end');
+      }
+      const cleanHtml = sanitizeInlineHtml(t.innerHTML || '');
+      const cleanText = (t.innerText || t.textContent || '').replace(/\u00a0/g, ' ').replace(/\n$/, '');
+      if (!cleanText.trim()) {
+        if (t.innerHTML !== '') t.innerHTML = '';
+        blk.text = '';
+        blk.html = '';
+      } else {
+        blk.text = cleanText;
+        blk.html = /<(strong|b|em|i|u|s|br)\b/i.test(cleanHtml) ? cleanHtml : '';
+      }
       pg.updatedAt = Date.now();
       scheduleNoteSave();
       return;
     }
     if (t.classList && t.classList.contains('bd-blk-toggle-title')) {
       const pg = getNoteById(bdSelectedId);
-      const blk = pg && ensurePageBlocks(pg).find(b => b.id === t.dataset.bid);
-      if (blk) { blk.title = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
-      return;
-    }
-    if (t.classList && t.classList.contains('bd-blk-toggle-body')) {
-      const pg = getNoteById(bdSelectedId);
-      const blk = pg && ensurePageBlocks(pg).find(b => b.id === t.dataset.bid);
-      t.style.height = 'auto';
-      t.style.height = Math.max(44, t.scrollHeight) + 'px';
-      if (blk) { blk.body = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
+      const ref = pg && findNoteBlockRef(pg, t.dataset.bid);
+      if (ref && ref.blk) { ref.blk.title = t.value; pg.updatedAt = Date.now(); scheduleNoteSave(); }
       return;
     }
     if (t.classList && t.classList.contains('sh-tag-color-input')) {
@@ -10298,36 +10959,65 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     }
   });
 
+  document.addEventListener('paste', e => {
+    const t = e.target && e.target.closest ? e.target.closest('.bd-blk-input') : null;
+    if (!t || !t.isContentEditable) return;
+    e.preventDefault();
+    const txt = (e.clipboardData || window.clipboardData).getData('text/plain') || '';
+    document.execCommand('insertText', false, txt.replace(/\r?\n/g, ' '));
+  });
+
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal();
     if (e.target && e.target.classList && e.target.classList.contains('bd-blk-input')) {
       const t = e.target;
       const pg = getNoteById(bdSelectedId);
       if (pg) {
-        const blks = ensurePageBlocks(pg);
-        const idx = blks.findIndex(b => b.id === t.dataset.bid);
-        const blk = idx >= 0 ? blks[idx] : null;
+        const ref = findNoteBlockRef(pg, t.dataset.bid);
+        const blk = ref && ref.blk;
+        const list = ref && ref.list;
+        const idx = ref ? ref.idx : -1;
+        // Cmd+B / Ctrl+B bold, Cmd+I italic, Cmd+U underline
+        if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+          const k = (e.key || '').toLowerCase();
+          if (k === 'b' || k === 'i' || k === 'u') {
+            e.preventDefault();
+            document.execCommand(k === 'b' ? 'bold' : (k === 'i' ? 'italic' : 'underline'), false, null);
+            t.dispatchEvent(new Event('input', { bubbles: true }));
+            return;
+          }
+        }
+        const caret = getCaretOffset(t);
+        const plainVal = (t.innerText || t.textContent || '').replace(/\u00a0/g, ' ').replace(/\n$/, '');
         if (blk && e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
           // Pressing Enter on an empty checklist or bullet exits back to plain text
-          if ((blk.type === 'todo' || blk.type === 'bullet') && !t.value.trim()) {
+          if ((blk.type === 'todo' || blk.type === 'bullet') && !plainVal.trim()) {
             blk.type = 'text';
             delete blk.done;
             blk.text = '';
+            blk.html = '';
             pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(blk.id, 'start');
             return;
           }
-          const pos = t.selectionStart ?? t.value.length;
-          const before = t.value.slice(0, pos);
-          const after = t.value.slice(t.selectionEnd ?? pos);
-          blk.text = before;
+          let afterText = '';
+          if (caret.offset < plainVal.length) {
+            // Split plain text at caret when splitting mid-line
+            blk.text = plainVal.slice(0, caret.offset);
+            blk.html = '';
+            afterText = plainVal.slice(caret.offset);
+          } else {
+            blk.text = plainVal;
+            const cHtml = sanitizeInlineHtml(t.innerHTML || '');
+            blk.html = /<(strong|b|em|i|u|s|br)\b/i.test(cHtml) ? cHtml : '';
+          }
           const nextType = (blk.type === 'todo' || blk.type === 'bullet') ? blk.type : 'text';
-          const nb = insertNoteBlock(pg, nextType, blk.id, { text: after, done: false, forceAfter: true });
+          const nb = insertNoteBlock(pg, nextType, blk.id, { text: afterText, done: false, forceAfter: true });
           renderNotes();
           focusNoteBlock(nb.id, 'start');
           return;
         }
-        if (blk && e.key === 'Backspace' && t.selectionStart === 0 && t.selectionEnd === 0) {
+        if (blk && e.key === 'Backspace' && caret.collapsed && caret.offset === 0) {
           if (blk.type === 'todo' || blk.type === 'bullet' || blk.type === 'heading') {
             e.preventDefault();
             blk.type = 'text';
@@ -10336,23 +11026,26 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
             return;
           }
           if (blk.type === 'text' && idx > 0) {
-            const prev = blks[idx - 1];
+            const prev = list[idx - 1];
             if (prev && prev.type !== 'toggle') {
               e.preventDefault();
               const prevLen = (prev.text || '').length;
-              prev.text = (prev.text || '') + (blk.text || '');
-              blks.splice(idx, 1);
+              prev.text = (prev.text || '') + plainVal;
+              if (prev.html || blk.html) {
+                prev.html = sanitizeInlineHtml((prev.html || esc(prev.text.slice(0, prevLen))) + (blk.html || esc(plainVal)));
+              }
+              list.splice(idx, 1);
               pg.updatedAt = Date.now(); S.notesUpdatedAt = Date.now(); saveState(); renderNotes(); focusNoteBlock(prev.id, prevLen);
               return;
             }
           }
         }
-        if (blk && e.key === 'ArrowUp' && t.selectionStart === 0 && t.selectionEnd === 0 && idx > 0) {
-          const prev = blks[idx - 1];
+        if (blk && e.key === 'ArrowUp' && caret.collapsed && caret.offset === 0 && idx > 0) {
+          const prev = list[idx - 1];
           if (prev) { e.preventDefault(); focusNoteBlock(prev.id, 'end'); return; }
         }
-        if (blk && e.key === 'ArrowDown' && t.selectionStart === t.value.length && t.selectionEnd === t.value.length && idx < blks.length - 1) {
-          const next = blks[idx + 1];
+        if (blk && e.key === 'ArrowDown' && caret.collapsed && caret.offset >= caret.len && idx < list.length - 1) {
+          const next = list[idx + 1];
           if (next) { e.preventDefault(); focusNoteBlock(next.id, 'start'); return; }
         }
       }
