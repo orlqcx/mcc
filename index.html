@@ -8120,7 +8120,7 @@ input, textarea, code,
     { month: 6, id: 'otter', name: 'river otter', kind: 'special', tag: 'july mood friend', defaultName: 'pebble' },
     { month: 7, id: 'tiger', name: 'baby tiger', kind: 'special', tag: 'august mood friend', defaultName: 'tangerine' },
     { month: 8, id: 'bear', name: 'honey bear', kind: 'special', tag: 'september mood friend', defaultName: 'teddy' },
-    { month: 9, id: 'owl', name: 'cozy owl', kind: 'special', tag: 'october mood friend', defaultName: 'olive' },
+    { month: 9, id: 'capybara', name: 'yuzu capybara', kind: 'special', tag: 'october mood friend', defaultName: 'mikan' },
     { month: 10, id: 'hedgehog', name: 'sweet hedgehog', kind: 'special', tag: 'november mood friend', defaultName: 'chestnut' },
     { month: 11, id: 'deer', name: 'winter fawn', kind: 'special', tag: 'december mood friend', defaultName: 'bambi' }
   ];
@@ -8341,16 +8341,17 @@ input, textarea, code,
         <ellipse cx="32" cy="38" rx="20" ry="16.5" fill="#d1a079" stroke="#b07f59" stroke-width="1.3"/>
         <ellipse cx="32" cy="43" rx="9.5" ry="6.8" fill="#f7e7d5"/>
         ${eyes('#3b2a22')}${blush}${dogMouth}`;
-    } else if (b === 'owl') {
+    } else if (b === 'capybara' || b === 'owl') {
       body = `
-        <path d="M15 24 L13 12 L24 20 Z" fill="#a88b79"/><path d="M49 24 L51 12 L40 20 Z" fill="#a88b79"/>
-        <ellipse cx="32" cy="37" rx="20" ry="17.5" fill="#b89b89" stroke="#967a68" stroke-width="1.3"/>
-        <ellipse cx="32" cy="46" rx="13" ry="8" fill="#f2e6dc"/>
-        <circle cx="24" cy="35" r="7.5" fill="#fffaf5" stroke="#e2d2c6" stroke-width="1.2"/>
-        <circle cx="40" cy="35" r="7.5" fill="#fffaf5" stroke="#e2d2c6" stroke-width="1.2"/>
-        <circle cx="24" cy="35" r="3.5" fill="#3a2c29"/><circle cx="40" cy="35" r="3.5" fill="#3a2c29"/>
-        <circle cx="25.2" cy="33.8" r="1.2" fill="#fff"/><circle cx="41.2" cy="33.8" r="1.2" fill="#fff"/>
-        <path d="M29.5 39 L32 44 L34.5 39 Z" fill="#f0a848"/>${blush}`;
+        <ellipse cx="16" cy="25" rx="5.2" ry="6.2" transform="rotate(-18 16 25)" fill="#a87b56" stroke="#8a6140" stroke-width="1.2"/>
+        <ellipse cx="48" cy="25" rx="5.2" ry="6.2" transform="rotate(18 48 25)" fill="#a87b56" stroke="#8a6140" stroke-width="1.2"/>
+        <rect x="12" y="21" width="40" height="33" rx="16.5" fill="#c79a72" stroke="#a67a54" stroke-width="1.4"/>
+        <ellipse cx="32" cy="43" rx="11.5" ry="7.5" fill="#b3845d" opacity="0.55"/>
+        <circle cx="32" cy="14.5" r="6" fill="#f5a23a" stroke="#d4811e" stroke-width="1.1"/>
+        <path d="M32 9 Q36 5.5 39 8.5 Q36 10.5 32 9 Z" fill="#689e64"/>
+        <path d="M20.5 36.5 Q24 34 27.5 36.5 M36.5 36.5 Q40 34 43.5 36.5" fill="none" stroke="#3d2b22" stroke-width="2.1" stroke-linecap="round"/>
+        ${blush}
+        <path d="M29 41 L32 43.5 L35 41 M32 43.5 L32 46.2" fill="none" stroke="#463126" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
     } else if (b === 'hedgehog') {
       body = `
         <path d="M11 36 L8 29 L14 25 L13 18 L20 18 L24 12 L32 15 L40 12 L44 18 L51 18 L50 25 L56 29 L53 36 Z" fill="#9c7a64" stroke="#7d5e4a" stroke-width="1.2" stroke-linejoin="round"/>
@@ -8863,21 +8864,16 @@ input, textarea, code,
         { d: 30, path: 'M236,264 L258,266 Q260,286 236,284 Z', tx: 247, ty: 275 },
         { d: 31, path: 'M252,240 Q272,226 276,246 Q274,264 258,266 Z', tx: 264, ty: 249 }
       ];
-    } else if (animalId === 'penguin' || animalId === 'duckling' || animalId === 'owl') {
+    } else if (animalId === 'penguin' || animalId === 'duckling') {
       if (animalId === 'penguin') {
         ears = [
           { d: 1, path: 'M98,72 Q122,42 150,42 L150,62 L124,62 Z', tx: 126, ty: 54 },
           { d: 2, path: 'M202,72 Q178,42 150,42 L150,62 L176,62 Z', tx: 174, ty: 54 }
         ];
-      } else if (animalId === 'duckling') {
+      } else {
         ears = [
           { d: 1, path: 'M126,60 Q122,26 146,34 Q152,44 150,56 Z', tx: 139, ty: 44 },
           { d: 2, path: 'M150,56 Q156,22 178,36 Q180,50 172,60 Z', tx: 165, ty: 44 }
-        ];
-      } else {
-        ears = [
-          { d: 1, path: 'M88,88 L74,26 L124,58 Z', tx: 93, ty: 60 },
-          { d: 2, path: 'M212,88 L226,26 L176,58 Z', tx: 207, ty: 60 }
         ];
       }
       tail = [
@@ -8935,11 +8931,16 @@ input, textarea, code,
         { d: 30, path: 'M224,262 L246,268 Q246,284 224,282 Z', tx: 234, ty: 273 },
         { d: 31, path: 'M246,268 Q268,266 266,282 Q250,286 244,276 Z', tx: 255, ty: 276 }
       ];
-    } else if (animalId === 'bear' || animalId === 'hedgehog') {
-      ears = [
-        { d: 1, path: 'M86,86 Q64,46 96,36 Q122,34 126,60 Z', tx: 96, ty: 56 },
-        { d: 2, path: 'M214,86 Q236,46 204,36 Q178,34 174,60 Z', tx: 204, ty: 56 }
-      ];
+    } else if (animalId === 'bear' || animalId === 'hedgehog' || animalId === 'capybara') {
+      ears = animalId === 'capybara'
+        ? [
+            { d: 1, path: 'M86,96 Q64,74 78,60 Q98,58 108,76 Z', tx: 88, ty: 74 },
+            { d: 2, path: 'M214,96 Q236,74 222,60 Q202,58 192,76 Z', tx: 212, ty: 74 }
+          ]
+        : [
+            { d: 1, path: 'M86,86 Q64,46 96,36 Q122,34 126,60 Z', tx: 96, ty: 56 },
+            { d: 2, path: 'M214,86 Q236,46 204,36 Q178,34 174,60 Z', tx: 204, ty: 56 }
+          ];
       tail = [
         { d: 27, path: 'M218,196 Q244,186 254,204 L228,216 Z', tx: 236, ty: 202 },
         { d: 28, path: 'M228,216 L254,204 Q266,222 256,238 L228,236 Z', tx: 244, ty: 222 },
@@ -8993,13 +8994,14 @@ input, textarea, code,
     if (animalId === 'duckling') {
       return `${stdEyes}<ellipse cx="150" cy="124" rx="13" ry="7" fill="#f49b42" stroke="#c97720" stroke-width="1.5"/><path d="M141,124 Q150,128 159,124" fill="none" stroke="#b36214" stroke-width="1.4" stroke-linecap="round"/>`;
     }
-    if (animalId === 'owl') {
+    if (animalId === 'capybara') {
       return `
-        <circle cx="124" cy="112" r="15" fill="rgba(255,252,248,0.68)" stroke="#3a2d37" stroke-width="1.4"/>
-        <circle cx="176" cy="112" r="15" fill="rgba(255,252,248,0.68)" stroke="#3a2d37" stroke-width="1.4"/>
-        <circle cx="124" cy="112" r="5.2" fill="#3a2d37"/><circle cx="176" cy="112" r="5.2" fill="#3a2d37"/>
-        <circle cx="125.8" cy="110.2" r="1.7" fill="#fff"/><circle cx="177.8" cy="110.2" r="1.7" fill="#fff"/>
-        <path d="M144,119 L150,130 L156,119 Z" fill="#f0a848" stroke="#c98020" stroke-width="1.3"/>`;
+        <circle cx="150" cy="34" r="17" fill="#f5a23a" stroke="#d4811e" stroke-width="2"/>
+        <path d="M150,18 Q162,8 172,18 Q161,24 150,18 Z" fill="#689e64" stroke="#4f804c" stroke-width="1.3"/>
+        <path d="M112,113 Q122,105 132,113 M168,113 Q178,105 188,113" fill="none" stroke="#3a2d37" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="104" cy="123" rx="7.5" ry="4.2" fill="#f7a8be" opacity="0.58"/>
+        <ellipse cx="196" cy="123" rx="7.5" ry="4.2" fill="#f7a8be" opacity="0.58"/>
+        <path d="M142,121 L150,127 L158,121 M150,127 L150,134" fill="none" stroke="#3a2d37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
     if (animalId === 'tiger') {
       return `
