@@ -249,11 +249,12 @@ body {
   min-width: 0;
   flex: 1;
 }
+.mascot-wrap { position: relative; flex-shrink: 0; }
 .mascot-btn {
-  width: 54px;
-  height: 54px;
-  border-radius: 18px;
-  border: 2px dashed var(--line);
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  border: 2px dashed var(--pink);
   background: var(--accent-soft);
   display: grid;
   place-items: center;
@@ -261,10 +262,28 @@ body {
   overflow: hidden;
   cursor: pointer;
   flex-shrink: 0;
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), border-color 0.18s ease, box-shadow 0.18s ease;
   position: relative;
 }
-.mascot-btn:hover { transform: scale(1.06) rotate(-2deg); border-color: var(--accent); }
+.mascot-btn:hover { transform: scale(1.08) rotate(-3deg); border-color: var(--accent); box-shadow: 0 4px 14px -4px var(--shadow); }
+.mascot-btn:active { transform: scale(0.92) rotate(2deg); }
+.mascot-btn.petted { animation: dcSquishPop 0.48s cubic-bezier(.34,1.56,.64,1); }
+.mascot-bubble {
+  position: absolute; left: 50%; top: -14px; transform: translate(-50%, -100%);
+  background: var(--card); border: 2px solid var(--accent); color: var(--ink);
+  font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  white-space: nowrap; box-shadow: 0 5px 14px -4px var(--shadow);
+  pointer-events: none; z-index: 20; animation: dcSquishPop 0.34s cubic-bezier(.34,1.56,.64,1);
+}
+.mascot-bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%) rotate(45deg);
+  width: 9px; height: 9px; background: var(--card); border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+}
+.greet-pill {
+  font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+  background: var(--bg-soft); border: 1.5px solid var(--line); color: var(--mute);
+  vertical-align: middle;
+}
 .mascot-btn img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
 .mascot-btn .emoji-mascot { font-size: 30px; line-height: 1; }
 .brand-text { min-width: 0; }
@@ -2361,6 +2380,61 @@ textarea { resize: vertical; width: 100%; }
 .pet-breed-card:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
 .pet-breed-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 3px 0 var(--line); }
 
+/* Cozy Ambient Floating Starlight Motes & Tactile Micro-Particles */
+.cozy-motes {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.app { position: relative; z-index: 1; }
+@keyframes moteFloat {
+  0%, 100% { transform: translateY(0px) translateX(0px) scale(1); opacity: 0.32; }
+  50% { transform: translateY(-16px) translateX(8px) scale(1.18); opacity: 0.62; }
+}
+.cozy-mote {
+  position: absolute; border-radius: 50%; background: var(--pink);
+  animation: moteFloat var(--dur, 7s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+}
+:root[data-theme="dark"] .cozy-mote { background: var(--accent); opacity: 0.25; }
+.cozy-mote.star {
+  border-radius: 0; background: transparent; color: var(--pink);
+}
+:root[data-theme="dark"] .cozy-mote.star { color: var(--accent); }
+
+@keyframes cuteParticleFly {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.45) rotate(0deg); }
+  75% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--px)), calc(-50% + var(--py))) scale(1.15) rotate(var(--pr, 35deg)); }
+}
+.cute-particle {
+  position: fixed; pointer-events: none; z-index: 120;
+  animation: cuteParticleFly var(--pd, 0.72s) cubic-bezier(.18,.82,.32,1) forwards;
+}
+@keyframes floatTextUp {
+  0% { opacity: 0; transform: translate(-50%, 4px) scale(0.8); }
+  25% { opacity: 1; transform: translate(-50%, -8px) scale(1.06); }
+  100% { opacity: 0; transform: translate(-50%, -34px) scale(0.95); }
+}
+.cute-float-txt {
+  position: fixed; pointer-events: none; z-index: 125;
+  font-size: 12px; font-weight: 900; color: var(--accent-deep);
+  background: var(--card); border: 1.5px solid var(--accent); border-radius: 999px;
+  padding: 2px 9px; box-shadow: 0 4px 12px var(--shadow);
+  animation: floatTextUp 0.95s cubic-bezier(.2,.8,.3,1) forwards;
+}
+:root[data-theme="dark"] .cute-float-txt { color: var(--accent); }
+@keyframes progShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.pet-prog-bar > i, .cd-bar > i {
+  background: linear-gradient(90deg, var(--pink), var(--accent), var(--pink));
+  background-size: 200% 100%;
+  animation: progShimmer 3.8s linear infinite;
+}
+.card:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); }
+.desk-sticker { cursor: pointer; }
+.desk-sticker.boop { animation: dcSquishPop 0.44s cubic-bezier(.34,1.56,.64,1); }
+
 /* Cozy Soft Lowercase Aesthetic (UI chrome lowercase; user-typed notes/inputs/URLs keep exact casing) */
 body,
 h1, h2, h3, button, select, label, .badge, .mute, .toast,
@@ -2381,6 +2455,14 @@ input, textarea, code,
 </style>
 </head>
 <body>
+<div class="cozy-motes" aria-hidden="true">
+  <span class="cozy-mote" style="left:6%;top:14%;width:9px;height:9px;--dur:8s;--del:0s"></span>
+  <span class="cozy-mote star" style="left:91%;top:18%;--dur:7s;--del:1.2s"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></span>
+  <span class="cozy-mote" style="left:84%;top:48%;width:7px;height:7px;--dur:9s;--del:2.4s"></span>
+  <span class="cozy-mote star" style="left:4%;top:56%;--dur:8.5s;--del:0.8s"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></span>
+  <span class="cozy-mote" style="left:94%;top:78%;width:10px;height:10px;--dur:7.5s;--del:1.8s"></span>
+  <span class="cozy-mote star" style="left:8%;top:84%;--dur:9.2s;--del:3.1s"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
+</div>
 <div class="app">
   <!-- Optional Custom PNG Cover Banner -->
   <div class="cover-banner" id="coverBanner">
@@ -2394,7 +2476,9 @@ input, textarea, code,
   <!-- Top Header Bar -->
   <header class="topbar">
     <div class="brand">
-      <button class="mascot-btn" id="mascotBtn" data-act="open-theme" title="Customize mascot PNG & theme" aria-label="Customize mascot PNG and theme"></button>
+      <div class="mascot-wrap" id="mascotWrap">
+        <button class="mascot-btn" id="mascotBtn" data-act="pet-mascot" title="tap to pet mewo!" aria-label="Pet mewo mascot"></button>
+      </div>
       <div class="brand-text">
         <h1 id="nestTitle">mcc</h1>
         <p id="nestSubtitle"></p>
@@ -2403,6 +2487,7 @@ input, textarea, code,
     </div>
     <div class="sticker-shelf" id="stickerShelf"></div>
     <div class="top-actions">
+      <button class="ghost sm" id="soundBtn" data-act="toggle-sounds" title="toggle cozy tap chimes">sound on</button>
       <button class="ghost sm" id="syncStatusBtn" data-act="open-sync">Cloud Sync</button>
       <button class="ghost sm" id="themeBtn" data-act="open-theme" title="Customize PNGs & Theme" aria-label="Customize PNGs and Theme">Theme</button>
       <button class="ghost sm" id="darkBtn" data-act="toggle-dark" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">Dark</button>
@@ -2950,6 +3035,7 @@ input, textarea, code,
     if (typeof s.profile.autoTheme !== 'boolean') s.profile.autoTheme = true;
     if (typeof s.profile.manualThemePeriod !== 'string') s.profile.manualThemePeriod = '';
     if (typeof s.profile.dailyMantra !== 'string') s.profile.dailyMantra = '';
+    if (typeof s.profile.cozySounds !== 'boolean') s.profile.cozySounds = true;
     if (!Array.isArray(s.profile.stickers)) s.profile.stickers = [];
     if (!s.gcal) s.gcal = {};
     if (s.gcal.tasksMode !== 'cloud') s.gcal.tasksMode = 'google';
@@ -3455,6 +3541,99 @@ input, textarea, code,
     return `<span class="color-pip" style="background:${esc(color || 'var(--accent)')}"></span>`;
   }
 
+  // ========= COZY WEB AUDIO CHIMES & PASTEL SPARKLE ENGINE =========
+  let cozyAudioCtx = null;
+  function playCozySound(kind = 'pop') {
+    if (!S.profile || S.profile.cozySounds === false) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!cozyAudioCtx) cozyAudioCtx = new AC();
+      if (cozyAudioCtx.state === 'suspended') cozyAudioCtx.resume();
+      const now = cozyAudioCtx.currentTime;
+      const playTone = (freq, start, dur, vol = 0.055, type = 'sine') => {
+        const osc = cozyAudioCtx.createOscillator();
+        const gain = cozyAudioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(gain);
+        gain.connect(cozyAudioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      };
+      if (kind === 'pop') {
+        playTone(587.33, now, 0.11, 0.048, 'sine');
+        playTone(880, now + 0.035, 0.12, 0.035, 'triangle');
+      } else if (kind === 'pet') {
+        playTone(523.25, now, 0.12, 0.042, 'sine');
+        playTone(659.25, now + 0.055, 0.14, 0.042, 'sine');
+      } else if (kind === 'chime') {
+        playTone(523.25, now, 0.16, 0.048, 'triangle');
+        playTone(659.25, now + 0.07, 0.18, 0.048, 'triangle');
+        playTone(783.99, now + 0.14, 0.24, 0.042, 'sine');
+      } else if (kind === 'celebrate') {
+        [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
+          playTone(f, now + i * 0.065, 0.28, 0.05, 'triangle');
+        });
+      }
+    } catch (_) {}
+  }
+
+  function spawnCuteBurst(targetEl, count = 8, style = 'mixed') {
+    if (!targetEl || !targetEl.getBoundingClientRect) return;
+    const rect = targetEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const colors = ['#f48fb1', '#f6c756', '#82c8a0', '#8bb8f1', '#b697e8', '#f4a582'];
+    const heartSvg = c => `<svg width="11" height="11" viewBox="0 0 24 24" fill="${c}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+    const starSvg = c => `<svg width="11" height="11" viewBox="0 0 24 24" fill="${c}"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>`;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'cute-particle';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const dist = 26 + Math.random() * (style === 'confetti' ? 70 : 34);
+      const dx = Math.round(Math.cos(angle) * dist);
+      const dy = Math.round(Math.sin(angle) * dist - (style === 'hearts' ? 22 : 10));
+      const col = colors[i % colors.length];
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.setProperty('--px', dx + 'px');
+      p.style.setProperty('--py', dy + 'px');
+      p.style.setProperty('--pr', Math.round((Math.random() - 0.5) * 90) + 'deg');
+      p.style.setProperty('--pd', (0.62 + Math.random() * 0.35).toFixed(2) + 's');
+      if (style === 'hearts' || (style !== 'dots' && i % 3 === 0)) p.innerHTML = heartSvg(col);
+      else if (i % 3 === 1) p.innerHTML = starSvg(col);
+      else p.innerHTML = `<span style="display:block;width:7px;height:7px;border-radius:50%;background:${col}"></span>`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1050);
+    }
+  }
+
+  function spawnFloatingLabel(targetEl, text) {
+    if (!targetEl || !targetEl.getBoundingClientRect) return;
+    const rect = targetEl.getBoundingClientRect();
+    const el = document.createElement('span');
+    el.className = 'cute-float-txt';
+    el.textContent = text;
+    el.style.left = (rect.left + rect.width / 2) + 'px';
+    el.style.top = (rect.top + 4) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 980);
+  }
+
+  function getEstCozyGreeting() {
+    const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }).format(new Date())) % 24;
+    if (h >= 5 && h < 12) return 'good morning~';
+    if (h >= 12 && h < 17) return 'good afternoon~';
+    if (h >= 17 && h < 21) return 'cozy evening~';
+    return 'late night vibes~';
+  }
+
+  let mascotBubbleTimer = null;
+
   // 1. Header + Banner + Stickers
   function renderHeader() {
     applyTheme();
@@ -3472,7 +3651,7 @@ input, textarea, code,
       ? `<img src="${S.profile.mascotPng}" alt="Mascot">`
       : `<img src="icon-192.png" alt="Mascot">`;
 
-    document.getElementById('nestTitle').textContent = S.profile.title || 'mcc';
+    document.getElementById('nestTitle').innerHTML = `${esc(S.profile.title || 'mcc')} <span class="greet-pill">${esc(getEstCozyGreeting())}</span>`;
     const dtText = new Date().toLocaleDateString('en-US', {
       timeZone: 'America/New_York',
       weekday: 'long',
@@ -3492,8 +3671,11 @@ input, textarea, code,
 
     const shelf = document.getElementById('stickerShelf');
     shelf.innerHTML = (S.profile.stickers || []).map(st =>
-      `<div class="desk-sticker" title="${esc(st.label || 'Custom sticker')}"><img src="${st.png}" alt=""></div>`
+      `<div class="desk-sticker" data-act="boop-sticker" title="${esc(st.label || 'Custom sticker')}"><img src="${st.png}" alt=""></div>`
     ).join('');
+
+    const soundBtn = document.getElementById('soundBtn');
+    if (soundBtn) soundBtn.textContent = S.profile.cozySounds !== false ? 'sound on' : 'sound off';
 
     const syncBtn = document.getElementById('syncStatusBtn');
     const sbAuthed = typeof getSbAuthSession === 'function' && !!getSbAuthSession();
@@ -9354,6 +9536,55 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       return;
     }
 
+    // Interactive Mewo Mascot, Sound Toggle & Sticker Boops
+    if (act === 'pet-mascot') {
+      const wrap = document.getElementById('mascotWrap');
+      const mBtn = document.getElementById('mascotBtn');
+      const lines = [
+        'mew~ u got this!',
+        'purr... proud of u!',
+        'soft paws cheering~',
+        'cozy vibes only~',
+        'take a little sip of water~',
+        'one tiny step at a time~',
+        'mewo loves u~'
+      ];
+      if (mBtn) {
+        mBtn.classList.remove('petted');
+        void mBtn.offsetWidth;
+        mBtn.classList.add('petted');
+        spawnCuteBurst(mBtn, 7, 'hearts');
+      }
+      playCozySound('pet');
+      if (wrap) {
+        const old = wrap.querySelector('.mascot-bubble');
+        if (old) old.remove();
+        const bub = document.createElement('span');
+        bub.className = 'mascot-bubble';
+        bub.textContent = lines[Math.floor(Math.random() * lines.length)];
+        wrap.appendChild(bub);
+        clearTimeout(mascotBubbleTimer);
+        mascotBubbleTimer = setTimeout(() => bub.remove(), 2400);
+      }
+      return;
+    }
+    if (act === 'toggle-sounds') {
+      S.profile.cozySounds = S.profile.cozySounds === false;
+      saveState();
+      renderHeader();
+      if (S.profile.cozySounds) playCozySound('chime');
+      showToast(S.profile.cozySounds ? 'cozy tap chimes on' : 'cozy tap chimes muted');
+      return;
+    }
+    if (act === 'boop-sticker') {
+      btn.classList.remove('boop');
+      void btn.offsetWidth;
+      btn.classList.add('boop');
+      playCozySound('pop');
+      spawnCuteBurst(btn, 5, 'hearts');
+      return;
+    }
+
     // Cute Pet House & Nursery Actions
     if (act === 'pet-open-house') { openPetHouseModal(); return; }
     if (act === 'pet-pat') {
@@ -9364,6 +9595,8 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
         : ['purr... u got this!', 'mrrp~ cozy vibes', 'soft paws cheering!', 'proud of u today!'];
       petBubbleText = lines[Math.floor(Math.random() * lines.length)];
       petJustBounced = true;
+      playCozySound('pet');
+      spawnCuteBurst(btn, 6, 'hearts');
       renderDailyCheck();
       clearTimeout(petBubbleTimer);
       petBubbleTimer = setTimeout(() => { petBubbleText = ''; renderDailyCheck(); }, 2200);
@@ -9481,6 +9714,9 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
         const title = allDoneNow
           ? `all daily check-ins done today!!`
           : `yay! ${itemObj ? itemObj.name : 'check-in'} done~`;
+        playCozySound(allDoneNow ? 'celebrate' : 'chime');
+        spawnCuteBurst(btn, allDoneNow ? 14 : 7, allDoneNow ? 'confetti' : 'mixed');
+        spawnFloatingLabel(btn, '+1 heart');
         creditPetHeart(`${todayEst}:${id}`, 1, title);
       } else {
         creditPetHeart(`${todayEst}:${id}`, -1, '');
@@ -9497,6 +9733,8 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       S.dailyCheckUpdatedAt = Date.now();
       saveState();
       if (!wasSame) {
+        playCozySound('pop');
+        spawnCuteBurst(btn, 6, 'hearts');
         const moodObj = (S.dailyCheck.moods || []).find(m => m.id === id);
         const mLabel = moodObj ? moodObj.label : 'checked in';
         const gentleMap = {
@@ -9602,6 +9840,8 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       S.highlights.unshift({ id: 'hl-' + Date.now(), day, text: txt, createdAt: Date.now() });
       S.highlightsUpdatedAt = Date.now();
       saveState();
+      playCozySound('chime');
+      spawnCuteBurst(btn, 8, 'hearts');
       renderHighlights();
       setTimeout(() => document.getElementById('hlInput')?.focus(), 20);
       showToast('Memory saved');
@@ -9944,6 +10184,8 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       if (it.done) {
         const doneNow = (S.spotlight.items || []).filter(x => x.done).length;
         const totNow = (S.spotlight.items || []).length;
+        playCozySound(doneNow === totNow ? 'celebrate' : 'chime');
+        spawnCuteBurst(btn, doneNow === totNow ? 16 : 8, doneNow === totNow ? 'confetti' : 'mixed');
         showCutePopup(doneNow === totNow ? 'all top 3 priorities done!!' : `checked off "${it.text}"!`, 'ur pet is so proud of u~');
       }
       renderSpotlight(); renderGCal(); renderNotes();
@@ -9998,6 +10240,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       const blk = ref && ref.blk;
       if (blk) {
         blk.done = !blk.done;
+        if (blk.done) { playCozySound('pop'); spawnCuteBurst(btn, 6, 'mixed'); }
         pg.updatedAt = Date.now();
         S.notesUpdatedAt = Date.now();
         syncSpotlightFromSource('bd', blk.id, blk.done);
@@ -10277,6 +10520,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       if (!isCloudTasksMode() && (isGTasksConnected() || hasCachedGTasks())) {
         const gt = gtasksState.items.find(x => x.id === btn.dataset.id);
         gtasksToggle(btn.dataset.id);
+        if (gt && gt.done) { playCozySound('pop'); spawnCuteBurst(btn, 6, 'mixed'); }
         if (gt) syncSpotlightFromSource('task', gt.id, gt.done);
         return;
       }
@@ -10284,6 +10528,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       const tk = S.tasks.find(t => t.id === btn.dataset.id);
       if (tk) {
         tk.done = !tk.done;
+        if (tk.done) { playCozySound('pop'); spawnCuteBurst(btn, 6, 'mixed'); }
         S.tasksUpdatedAt = Date.now();
         syncSpotlightFromSource('task', tk.id, tk.done);
         saveState();
