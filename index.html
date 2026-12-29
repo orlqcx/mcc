@@ -2046,14 +2046,6 @@ textarea { resize: vertical; width: 100%; }
 }
 .pet-house-mini.is-special {
   position: relative;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 35%, transparent));
-}
-.pet-house-mini.is-special::after {
-  content: "★";
-  position: absolute; top: -4px; right: -2px;
-  font-size: 9px; line-height: 1; color: #e5a93c;
-  text-shadow: 0 0 2px var(--card);
-  pointer-events: none;
 }
 .mood-cat-tile {
   cursor: pointer; transition: opacity 0.16s ease, filter 0.16s ease;
@@ -8393,11 +8385,7 @@ input, textarea, code,
     const crown = !isSpecial && stage >= 3
       ? `<path d="M25 14 L27 7 L32 11 L37 7 L39 14 Z" fill="#f6c756" stroke="#d4982a" stroke-width="1.1"/>`
       : '';
-    const specialStar = isSpecial
-      ? `<path d="M53 8 L54.8 12.2 L59 14 L54.8 15.8 L53 20 L51.2 15.8 L47 14 L51.2 12.2 Z" fill="#f6c756" stroke="#d4982a" stroke-width="0.9"/>`
-      : '';
-
-    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${nest}${body}${ribbon}${crown}${specialStar}</svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${nest}${body}${ribbon}${crown}</svg>`;
   }
 
   let cutePopTimer = null;
