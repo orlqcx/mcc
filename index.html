@@ -235,8 +235,7 @@
 /* Soft Frosted Glass Card Mode */
 :root[data-cards="glass"] .card,
 :root[data-cards="glass"] .topbar,
-:root[data-cards="glass"] .ql-bar,
-:root[data-cards="glass"] .ytm-drawer {
+:root[data-cards="glass"] .ql-bar {
   background: color-mix(in srgb, var(--card) 74%, transparent);
   backdrop-filter: blur(14px) saturate(135%);
   -webkit-backdrop-filter: blur(14px) saturate(135%);
@@ -245,59 +244,9 @@
 }
 :root[data-theme="dark"][data-cards="glass"] .card,
 :root[data-theme="dark"][data-cards="glass"] .topbar,
-:root[data-theme="dark"][data-cards="glass"] .ql-bar,
-:root[data-theme="dark"][data-cards="glass"] .ytm-drawer {
+:root[data-theme="dark"][data-cards="glass"] .ql-bar {
   background: color-mix(in srgb, var(--card) 72%, transparent);
   box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* Washi-Tape Card Accents */
-:root[data-washi="on"] .card { position: relative; }
-:root[data-washi="on"] .card::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  width: 72px;
-  height: 15px;
-  border-radius: 3px;
-  transform: translateX(-50%) rotate(-1.6deg);
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--pink) 68%, transparent) 0 6px,
-    color-mix(in srgb, var(--pink-soft) 72%, transparent) 6px 12px
-  );
-  border: 1px solid color-mix(in srgb, var(--pink) 45%, transparent);
-  opacity: 0.78;
-  pointer-events: none;
-  z-index: 2;
-}
-:root[data-washi="on"] .card:nth-of-type(even)::before {
-  transform: translateX(-50%) rotate(1.7deg);
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--mint) 68%, transparent) 0 6px,
-    color-mix(in srgb, var(--card) 58%, transparent) 6px 12px
-  );
-  border-color: color-mix(in srgb, var(--mint) 55%, transparent);
-}
-:root[data-washi="on"] .card:nth-of-type(3n)::before {
-  transform: translateX(-50%) rotate(-0.9deg);
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--butter) 72%, transparent) 0 6px,
-    color-mix(in srgb, var(--card) 55%, transparent) 6px 12px
-  );
-  border-color: color-mix(in srgb, var(--butter) 55%, transparent);
-}
-:root[data-washi="on"] .card:nth-of-type(4n)::before {
-  transform: translateX(-50%) rotate(1.2deg);
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--sky) 68%, transparent) 0 6px,
-    color-mix(in srgb, var(--card) 55%, transparent) 6px 12px
-  );
-  border-color: color-mix(in srgb, var(--sky) 55%, transparent);
 }
 
 * { box-sizing: border-box; }
@@ -2633,73 +2582,6 @@ textarea { resize: vertical; width: 100%; }
   .cozy-mote, .cozy-petal, .cozy-snow, .cozy-rain { animation: none !important; opacity: 0.18; }
 }
 
-/* Mini Spinning Vinyl & YouTube Music Drawer */
-@keyframes vinylSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-.ytm-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-}
-.ytm-pill.active {
-  background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep);
-}
-:root[data-theme="dark"] .ytm-pill.active { color: var(--accent); }
-.ytm-vinyl-mini {
-  width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; position: relative;
-  background: radial-gradient(circle at center, var(--card) 0 18%, var(--accent) 19% 42%, var(--ink) 43% 62%, color-mix(in srgb, var(--ink) 78%, var(--accent)) 63% 72%, var(--ink) 73% 100%);
-  box-shadow: 0 0 0 1px var(--line);
-}
-.ytm-vinyl-mini.spinning, .ytm-vinyl-disc.spinning {
-  animation: vinylSpin 4.6s linear infinite;
-}
-.ytm-drawer {
-  display: none;
-  background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 20px;
-  padding: 12px 15px;
-  box-shadow: 0 5px 0 var(--line), 0 12px 24px -16px var(--shadow);
-  flex-direction: column;
-  gap: 10px;
-}
-.ytm-drawer.open { display: flex; }
-.ytm-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-}
-.ytm-left {
-  display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;
-}
-.ytm-vinyl-disc {
-  width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; position: relative;
-  background:
-    radial-gradient(circle at center, var(--card) 0 11%, var(--accent) 12% 35%, var(--ink) 36% 40%, color-mix(in srgb, var(--ink) 82%, var(--pink)) 41% 44%, var(--ink) 45% 63%, color-mix(in srgb, var(--ink) 84%, var(--pink)) 64% 66%, var(--ink) 67% 84%, color-mix(in srgb, var(--ink) 86%, var(--pink)) 85% 87%, var(--ink) 88% 100%);
-  box-shadow: 0 4px 12px var(--shadow), 0 0 0 2px var(--line);
-  cursor: pointer;
-}
-.ytm-vinyl-disc::after {
-  content: "";
-  position: absolute; inset: 4px; border-radius: 50%;
-  background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, transparent 45%, rgba(255,255,255,0.12) 100%);
-  pointer-events: none;
-}
-.ytm-presets {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-}
-.ytm-preset-pill {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
-  background: var(--bg); border: 1.5px solid var(--line); color: var(--mute);
-}
-.ytm-preset-pill:hover { border-color: var(--accent); color: var(--ink); }
-.ytm-preset-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
-:root[data-theme="dark"] .ytm-preset-pill.active { color: var(--accent); }
-.ytm-embed-wrap {
-  border-radius: 14px; overflow: hidden; border: 1.5px solid var(--line); background: var(--bg-soft);
-}
-.ytm-embed-wrap iframe {
-  width: 100%; height: 182px; border: 0; display: block;
-}
 .theme-seg-row {
   display: flex; flex-wrap: wrap; gap: 6px;
 }
@@ -2790,7 +2672,6 @@ input, textarea, code,
     </div>
     <div class="sticker-shelf" id="stickerShelf"></div>
     <div class="top-actions">
-      <button class="ghost sm ytm-pill" id="ytmPillBtn" data-act="ytm-toggle-drawer" title="youtube music mini vinyl player"><span class="ytm-vinyl-mini" id="ytmMiniVinyl"></span><span>yt music</span></button>
       <button class="ghost sm focus-pill" id="focusPillBtn" data-act="open-focus" title="mini focus timer (+1 pet heart when finished)">focus 25:00</button>
       <button class="ghost sm" id="soundBtn" data-act="toggle-sounds" title="toggle cozy tap chimes">sound on</button>
       <button class="ghost sm" id="syncStatusBtn" data-act="open-sync">Cloud Sync</button>
@@ -2801,9 +2682,6 @@ input, textarea, code,
 
   <!-- Customizable Quick-Links Pill Bar -->
   <nav class="ql-bar" id="linksBar" aria-label="Quick links"></nav>
-
-  <!-- Mini Spinning Vinyl / YouTube Music Drawer -->
-  <section class="ytm-drawer" id="ytmDrawer" aria-label="YouTube Music player"></section>
 
   <!-- Top 3 Today Spotlight -->
   <section class="card spot-card" id="spotlightCard"></section>
@@ -3350,7 +3228,6 @@ input, textarea, code,
     if (!['rounded', 'serif', 'mono', 'sans'].includes(s.profile.font)) s.profile.font = 'rounded';
     if (!['dots', 'grid', 'gingham', 'clean'].includes(s.profile.bgPattern)) s.profile.bgPattern = 'dots';
     if (!['paper', 'glass'].includes(s.profile.cardStyle)) s.profile.cardStyle = 'paper';
-    if (typeof s.profile.washiTape !== 'boolean') s.profile.washiTape = true;
     if (!['sparkles', 'petals', 'snow', 'rain', 'off'].includes(s.profile.ambientSky)) s.profile.ambientSky = 'sparkles';
     if (!Array.isArray(s.profile.stickers)) s.profile.stickers = [];
     if (!s.gcal) s.gcal = {};
@@ -3606,34 +3483,6 @@ input, textarea, code,
         color: (q && q.color) || PALETTE_COLORS[idx % PALETTE_COLORS.length]
       })).filter(q => q.label && q.url);
     }
-    if (!s.ytMusic || typeof s.ytMusic !== 'object') {
-      s.ytMusic = {
-        open: false,
-        showEmbed: true,
-        spinning: true,
-        activeId: 'ytm-lofi',
-        items: [
-          { id: 'ytm-lofi', label: 'lofi study beats', url: 'https://music.youtube.com/watch?v=jfKfPfyJRdk' },
-          { id: 'ytm-cafe', label: 'cozy cafe jazz', url: 'https://music.youtube.com/watch?v=Dx5qFachd3A' }
-        ]
-      };
-    } else {
-      s.ytMusic.open = !!s.ytMusic.open;
-      s.ytMusic.showEmbed = s.ytMusic.showEmbed !== false;
-      s.ytMusic.spinning = s.ytMusic.spinning !== false;
-      if (!Array.isArray(s.ytMusic.items)) s.ytMusic.items = [];
-      s.ytMusic.items = s.ytMusic.items.map((it, idx) => ({
-        id: (it && it.id) || ('ytm-' + Date.now() + '-' + idx),
-        label: String((it && it.label) || 'playlist').trim().toLowerCase(),
-        url: String((it && it.url) || '').trim()
-      })).filter(it => it.label && it.url);
-      if (!s.ytMusic.items.length) {
-        s.ytMusic.items = [{ id: 'ytm-lofi', label: 'lofi study beats', url: 'https://music.youtube.com/watch?v=jfKfPfyJRdk' }];
-      }
-      if (!s.ytMusic.items.some(it => it.id === s.ytMusic.activeId)) {
-        s.ytMusic.activeId = s.ytMusic.items[0].id;
-      }
-    }
     return s;
   }
 
@@ -3818,7 +3667,6 @@ input, textarea, code,
     pickSection('dailyCheck', 'dailyCheckUpdatedAt');
     pickSection('pets', 'petsUpdatedAt');
     pickSection('quickLinks', 'quickLinksUpdatedAt');
-    pickSection('ytMusic', 'ytMusicUpdatedAt');
     // Merge dailyCheck per-day logs from both devices so checking vitamins on phone & gym on Mac never overwrite each other
     if (local.dailyCheck && local.dailyCheck.logs && remote.dailyCheck && remote.dailyCheck.logs && base.dailyCheck) {
       const mergedLogs = structuredClone(base.dailyCheck.logs || {});
@@ -3948,7 +3796,6 @@ input, textarea, code,
     root.dataset.font = S.profile.font || 'rounded';
     root.dataset.bg = S.profile.bgPattern || 'dots';
     root.dataset.cards = S.profile.cardStyle || 'paper';
-    root.dataset.washi = S.profile.washiTape ? 'on' : 'off';
     renderAmbientSky();
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
@@ -4200,149 +4047,6 @@ input, textarea, code,
           <div class="row" style="justify-content:flex-end">
             ${existing ? '<button class="sm ghost" data-act="ql-open-modal">cancel edit</button>' : ''}
             <button class="primary sm" data-act="ql-save">${existing ? 'save link' : '+ add link'}</button>
-          </div>
-        </div>
-      </div>
-    `);
-  }
-
-  // ========= MINI SPINNING VINYL · YOUTUBE MUSIC PLAYER =========
-  function parseYtMusicUrl(rawUrl) {
-    const raw = String(rawUrl || '').trim();
-    if (!raw) return null;
-    try {
-      const normalized = /^https?:\/\//i.test(raw) ? raw : ('https://' + raw);
-      const u = new URL(normalized);
-      const listId = u.searchParams.get('list');
-      let videoId = u.searchParams.get('v');
-      if (!videoId && u.hostname.includes('youtu.be')) {
-        videoId = u.pathname.replace(/^\/+/, '').split('/')[0];
-      }
-      if (!videoId && u.pathname.startsWith('/embed/')) {
-        videoId = u.pathname.replace('/embed/', '').split('/')[0];
-      }
-      if (!videoId && u.pathname.startsWith('/shorts/')) {
-        videoId = u.pathname.replace('/shorts/', '').split('/')[0];
-      }
-      if (listId && !videoId) {
-        return { kind: 'playlist', embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}`, openUrl: normalized };
-      }
-      if (videoId && listId) {
-        return { kind: 'video-list', embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?list=${encodeURIComponent(listId)}`, openUrl: normalized };
-      }
-      if (videoId) {
-        return { kind: 'video', embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`, openUrl: normalized };
-      }
-      return { kind: 'link', embedUrl: '', openUrl: normalized };
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function getYtMusicAccountUrl(baseUrl = 'https://music.youtube.com/') {
-    const email = (S.gcal && (S.gcal.accountEmail || S.gcal.tasksAccount)) || '';
-    try {
-      const u = new URL(baseUrl);
-      if (email && u.hostname.includes('youtube.com') && !u.searchParams.has('authuser')) {
-        u.searchParams.set('authuser', email);
-      }
-      return u.toString();
-    } catch (_) {
-      return baseUrl;
-    }
-  }
-
-  function renderYtMusic() {
-    const drawer = document.getElementById('ytmDrawer');
-    const pill = document.getElementById('ytmPillBtn');
-    const miniVinyl = document.getElementById('ytmMiniVinyl');
-    if (!drawer || !S.ytMusic) return;
-    const isOpen = !!S.ytMusic.open;
-    const isSpinning = isOpen && S.ytMusic.spinning !== false;
-    if (pill) pill.classList.toggle('active', isOpen);
-    if (miniVinyl) miniVinyl.classList.toggle('spinning', isSpinning);
-    drawer.classList.toggle('open', isOpen);
-    if (!isOpen) {
-      drawer.innerHTML = '';
-      return;
-    }
-    const items = S.ytMusic.items || [];
-    const active = items.find(it => it.id === S.ytMusic.activeId) || items[0] || null;
-    const parsed = active ? parseYtMusicUrl(active.url) : null;
-    const openHref = getYtMusicAccountUrl((parsed && parsed.openUrl) || 'https://music.youtube.com/');
-    const homeHref = getYtMusicAccountUrl('https://music.youtube.com/');
-    const accLbl = (S.gcal && (S.gcal.accountEmail || S.gcal.tasksAccount)) || '';
-
-    drawer.innerHTML = `
-      <div class="ytm-top">
-        <div class="ytm-left">
-          <div class="ytm-vinyl-disc ${isSpinning ? 'spinning' : ''}" data-act="ytm-toggle-spin" title="tap to pause or spin vinyl"></div>
-          <div style="min-width:0;flex:1">
-            <div style="font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${active ? esc(active.label) : 'youtube music'}</div>
-            <div class="mute" style="font-size:11.5px">yt music${accLbl ? ` · ${esc(accLbl)}` : ''}</div>
-          </div>
-        </div>
-        <div class="row" style="gap:6px">
-          ${parsed && parsed.embedUrl ? `<button type="button" class="ghost sm" data-act="ytm-toggle-embed">${S.ytMusic.showEmbed ? 'hide player' : 'show player'}</button>` : ''}
-          <button type="button" class="ghost sm" data-act="ytm-open-modal">+ playlists</button>
-          <a class="sh-link-pill" href="${esc(openHref)}" target="_blank" rel="noopener noreferrer" style="padding:5px 10px;font-size:12px">open yt music ↗</a>
-          <button type="button" class="ghost sm" data-act="ytm-toggle-drawer" title="close music drawer">✕</button>
-        </div>
-      </div>
-      <div class="ytm-presets">
-        ${items.map(it => `
-          <button type="button" class="ytm-preset-pill ${active && active.id === it.id ? 'active' : ''}" data-act="ytm-pick" data-id="${esc(it.id)}">
-            <span>♪</span><span>${esc(it.label)}</span>
-          </button>`).join('')}
-        <a class="ytm-preset-pill" href="${esc(homeHref)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">library ↗</a>
-      </div>
-      ${S.ytMusic.showEmbed && parsed && parsed.embedUrl ? `
-        <div class="ytm-embed-wrap">
-          <iframe src="${esc(parsed.embedUrl)}" title="${esc(active ? active.label : 'youtube music')}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-        </div>` : (S.ytMusic.showEmbed && active ? `<div class="mute" style="font-size:12px">paste a youtube music playlist or track link in <strong>+ playlists</strong> to play it right here, or tap <strong>open yt music ↗</strong>.</div>` : '')}
-    `;
-  }
-
-  function openYtMusicModal() {
-    const items = (S.ytMusic && S.ytMusic.items) || [];
-    openModal(`
-      <div class="modal-head">
-        <h3>youtube music playlists</h3>
-        <button class="icon-btn sm" data-act="close-modal">✕</button>
-      </div>
-      <div class="callout" style="margin-bottom:12px">
-        paste any <strong>music.youtube.com</strong> playlist or song link (e.g. a study mix, album, or playlist set to public/unlisted) and it’ll play right inside your mini vinyl player.
-      </div>
-      <div class="field">
-        <label>saved playlists &amp; tracks (${items.length})</label>
-        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
-          ${items.map(it => `
-            <div class="drink-manage-row">
-              <div class="row" style="gap:8px;min-width:0;flex:1">
-                <span style="color:var(--accent);font-weight:900">♪</span>
-                <strong>${esc(it.label)}</strong>
-                <span class="mute" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.url.replace(/^https?:\/\//i, ''))}</span>
-              </div>
-              <div class="row" style="gap:5px;flex-shrink:0">
-                <button class="sm ${S.ytMusic.activeId === it.id ? 'primary' : 'ghost'}" data-act="ytm-pick-modal" data-id="${esc(it.id)}">${S.ytMusic.activeId === it.id ? 'playing' : 'play'}</button>
-                <button class="sm danger" data-act="ytm-del" data-id="${esc(it.id)}">remove</button>
-              </div>
-            </div>`).join('')}
-        </div>
-        <div class="drink-editor-box">
-          <div style="font-weight:800;font-size:13px;margin-bottom:8px">add a youtube music playlist or song</div>
-          <div class="row" style="margin-bottom:8px">
-            <div class="field" style="flex:1;margin:0">
-              <label>name</label>
-              <input type="text" id="ytmLabelInput" placeholder="e.g., late night study, matcha jazz">
-            </div>
-            <div class="field" style="flex:1.6;margin:0">
-              <label>youtube music url</label>
-              <input type="url" id="ytmUrlInput" placeholder="https://music.youtube.com/playlist?list=...">
-            </div>
-          </div>
-          <div class="row" style="justify-content:flex-end">
-            <button class="primary sm" data-act="ytm-add">+ add playlist</button>
           </div>
         </div>
       </div>
@@ -8951,7 +8655,6 @@ input, textarea, code,
   function renderAll() {
     renderHeader();
     renderQuickLinks();
-    renderYtMusic();
     renderSpotlight();
     renderDailyCheck();
     renderGCal();
@@ -9252,13 +8955,6 @@ input, textarea, code,
           ${skies.map(sk => `<button type="button" class="theme-seg-btn ${(S.profile.ambientSky || 'sparkles') === sk.id ? 'active' : ''}" data-act="set-ambient-sky" data-val="${sk.id}">${sk.name}</button>`).join('')}
         </div>
       </div>
-      <label class="toggle-row">
-        <div>
-          <div style="font-weight:800;font-size:13.5px">Washi-Tape Card Accents</div>
-          <div class="mute" style="font-size:12px">Adds subtle pastel striped washi-tape strips along the tops of cards for a cozy scrapbook feel.</div>
-        </div>
-        <input type="checkbox" id="toggleWashiTape" ${S.profile.washiTape ? 'checked' : ''}>
-      </label>
       <label class="toggle-row">
         <div>
           <div style="font-weight:800;font-size:13.5px">Auto Dark Mode (8:30 PM – 8:00 AM EST)</div>
@@ -12340,86 +12036,6 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       openThemeModal();
       return;
     }
-    if (act === 'ytm-toggle-drawer') {
-      S.ytMusic.open = !S.ytMusic.open;
-      S.ytMusicUpdatedAt = Date.now();
-      saveState();
-      renderYtMusic();
-      playCozySound('pop');
-      return;
-    }
-    if (act === 'ytm-toggle-spin') {
-      S.ytMusic.spinning = !S.ytMusic.spinning;
-      S.ytMusicUpdatedAt = Date.now();
-      saveState();
-      renderYtMusic();
-      playCozySound('pop');
-      return;
-    }
-    if (act === 'ytm-toggle-embed') {
-      S.ytMusic.showEmbed = !S.ytMusic.showEmbed;
-      S.ytMusicUpdatedAt = Date.now();
-      saveState();
-      renderYtMusic();
-      return;
-    }
-    if (act === 'ytm-pick') {
-      S.ytMusic.activeId = btn.dataset.id;
-      S.ytMusic.showEmbed = true;
-      S.ytMusic.spinning = true;
-      S.ytMusicUpdatedAt = Date.now();
-      saveState();
-      renderYtMusic();
-      playCozySound('pop');
-      return;
-    }
-    if (act === 'ytm-open-modal') {
-      openYtMusicModal();
-      return;
-    }
-    if (act === 'ytm-pick-modal') {
-      S.ytMusic.activeId = btn.dataset.id;
-      S.ytMusic.open = true;
-      S.ytMusic.showEmbed = true;
-      S.ytMusic.spinning = true;
-      S.ytMusicUpdatedAt = Date.now();
-      saveState();
-      renderYtMusic();
-      closeModal();
-      playCozySound('pop');
-      return;
-    }
-    if (act === 'ytm-add') {
-      const label = (document.getElementById('ytmLabelInput')?.value || '').trim().toLowerCase();
-      const url = (document.getElementById('ytmUrlInput')?.value || '').trim();
-      if (!label || !url) return showToast('enter both a name and youtube music url');
-      const id = 'ytm-' + Date.now();
-      S.ytMusic.items.push({ id, label, url });
-      S.ytMusic.activeId = id;
-      S.ytMusic.open = true;
-      S.ytMusic.showEmbed = true;
-      S.ytMusic.spinning = true;
-      S.ytMusicUpdatedAt = Date.now();
-      saveState();
-      renderYtMusic();
-      openYtMusicModal();
-      playCozySound('chime');
-      showToast('playlist added~');
-      return;
-    }
-    if (act === 'ytm-del') {
-      const id = btn.dataset.id;
-      S.ytMusic.items = (S.ytMusic.items || []).filter(x => x.id !== id);
-      if (!S.ytMusic.items.length) {
-        S.ytMusic.items = [{ id: 'ytm-lofi', label: 'lofi study beats', url: 'https://music.youtube.com/watch?v=jfKfPfyJRdk' }];
-      }
-      if (S.ytMusic.activeId === id) S.ytMusic.activeId = S.ytMusic.items[0].id;
-      S.ytMusicUpdatedAt = Date.now();
-      saveState();
-      renderYtMusic();
-      openYtMusicModal();
-      return;
-    }
     if (act === 'recrop-mascot' && S.profile.mascotPng) {
       openImageCropper(S.profile.mascotPng, {
         title: 'Crop Mascot / Avatar',
@@ -12737,14 +12353,6 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     }
     if (t.id === 'focusNoiseToggle') {
       setBrownNoise(!!t.checked);
-      return;
-    }
-    if (t.id === 'toggleWashiTape') {
-      S.profile.washiTape = !!t.checked;
-      saveState();
-      applyTheme();
-      playCozySound('pop');
-      showToast(S.profile.washiTape ? 'washi-tape accents on~' : 'washi-tape accents off');
       return;
     }
     if (t.id === 'toggleAutoTheme') {
