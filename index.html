@@ -2014,9 +2014,47 @@ textarea { resize: vertical; width: 100%; }
 .mood-cat-stage {
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 12px; border-radius: 20px; background: var(--bg-soft); border: 1.5px solid var(--line);
-  margin-bottom: 12px;
+  margin-bottom: 12px; position: relative; overflow: hidden;
+}
+.mood-cat-stage.completed {
+  border-color: var(--accent);
+  background: radial-gradient(circle at 50% 38%, var(--accent-soft), var(--bg-soft) 72%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+@keyframes moodAnimalCelebrate {
+  0% { transform: scale(0.92) rotate(-3deg); }
+  35% { transform: scale(1.07) rotate(3deg); }
+  65% { transform: scale(0.98) rotate(-1.5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes moodStarTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.22) rotate(18deg); }
 }
 .mood-cat-svg { width: min(295px, 100%); height: auto; display: block; }
+.mood-cat-stage.just-completed .mood-cat-svg {
+  animation: moodAnimalCelebrate 0.85s cubic-bezier(.34,1.56,.64,1);
+}
+.mood-spark-dec {
+  position: absolute; pointer-events: none; color: var(--accent);
+  animation: moodStarTwinkle 2.1s ease-in-out infinite;
+}
+.mood-reward-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  width: 100%; padding: 9px 12px; border-radius: 14px;
+  background: var(--card); border: 1.5px solid var(--accent);
+}
+.pet-house-mini.is-special {
+  position: relative;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 35%, transparent));
+}
+.pet-house-mini.is-special::after {
+  content: "★";
+  position: absolute; top: -4px; right: -2px;
+  font-size: 9px; line-height: 1; color: #e5a93c;
+  text-shadow: 0 0 2px var(--card);
+  pointer-events: none;
+}
 .mood-cat-tile {
   cursor: pointer; transition: opacity 0.16s ease, filter 0.16s ease;
 }
@@ -8063,7 +8101,23 @@ input, textarea, code,
     { id: 'shiba', name: 'shiba inu', kind: 'dog', tag: 'toasted cinnamon fox', defaultName: 'yuzu' },
     { id: 'pomeranian', name: 'pomeranian', kind: 'dog', tag: 'tiny teddy-bear fluff', defaultName: 'puff' }
   ];
-  const getPetBreed = id => PET_BREEDS.find(b => b.id === id) || PET_BREEDS[0];
+  // 12 Special Monthly Mood Animals (Jan–Dec, zero house cats or dogs!)
+  const MOOD_ANIMALS = [
+    { month: 0, id: 'penguin', name: 'snowy penguin', kind: 'special', tag: 'january mood friend', defaultName: 'pip' },
+    { month: 1, id: 'bunny', name: 'pastel bunny', kind: 'special', tag: 'february mood friend', defaultName: 'clover' },
+    { month: 2, id: 'redpanda', name: 'red panda', kind: 'special', tag: 'march mood friend', defaultName: 'cinnamon' },
+    { month: 3, id: 'duckling', name: 'spring duckling', kind: 'special', tag: 'april mood friend', defaultName: 'peep' },
+    { month: 4, id: 'fox', name: 'meadow fox', kind: 'special', tag: 'may mood friend', defaultName: 'ember' },
+    { month: 5, id: 'lion', name: 'little lion', kind: 'special', tag: 'june mood friend', defaultName: 'sunny' },
+    { month: 6, id: 'otter', name: 'river otter', kind: 'special', tag: 'july mood friend', defaultName: 'pebble' },
+    { month: 7, id: 'tiger', name: 'baby tiger', kind: 'special', tag: 'august mood friend', defaultName: 'tangerine' },
+    { month: 8, id: 'bear', name: 'honey bear', kind: 'special', tag: 'september mood friend', defaultName: 'teddy' },
+    { month: 9, id: 'owl', name: 'cozy owl', kind: 'special', tag: 'october mood friend', defaultName: 'olive' },
+    { month: 10, id: 'hedgehog', name: 'sweet hedgehog', kind: 'special', tag: 'november mood friend', defaultName: 'chestnut' },
+    { month: 11, id: 'deer', name: 'winter fawn', kind: 'special', tag: 'december mood friend', defaultName: 'bambi' }
+  ];
+  const getMoodAnimalForMonth = mo => MOOD_ANIMALS[((mo % 12) + 12) % 12] || MOOD_ANIMALS[0];
+  const getPetBreed = id => PET_BREEDS.find(b => b.id === id) || MOOD_ANIMALS.find(a => a.id === id) || PET_BREEDS[0];
   function getPetStage(hearts) {
     const h = Number(hearts) || 0;
     if (h >= PET_GOAL_HEARTS) return { stage: 3, lvl: 3, label: 'lvl 3 · adult', short: 'adult', scale: 1.04 };
@@ -8197,6 +8251,116 @@ input, textarea, code,
         <ellipse cx="25" cy="31" rx="2.4" ry="1.4" fill="#fff8ee"/>
         <ellipse cx="39" cy="31" rx="2.4" ry="1.4" fill="#fff8ee"/>
         ${eyes('#3d2c25')}${blush}${dogMouth}`;
+    } else if (b === 'penguin') {
+      body = `
+        <ellipse cx="14" cy="40" rx="5.5" ry="11" transform="rotate(16 14 40)" fill="#52657d"/>
+        <ellipse cx="50" cy="40" rx="5.5" ry="11" transform="rotate(-16 50 40)" fill="#52657d"/>
+        <ellipse cx="32" cy="36" rx="19" ry="18" fill="#5e738d" stroke="#475a72" stroke-width="1.3"/>
+        <path d="M18 39 Q18 25 26 27 Q32 30 38 27 Q46 25 46 39 Q46 53 32 53 Q18 53 18 39 Z" fill="#fffdf9"/>
+        ${eyes('#2e3440')}${blush}
+        <path d="M27.5 40.5 L32 45.5 L36.5 40.5 Q32 38.5 27.5 40.5 Z" fill="#f2a649" stroke="#d48426" stroke-width="1"/>`;
+    } else if (b === 'bunny') {
+      body = `
+        <ellipse cx="22" cy="16" rx="5.6" ry="13.5" transform="rotate(-10 22 16)" fill="#fff6f8" stroke="#e4cfd6" stroke-width="1.3"/>
+        <ellipse cx="42" cy="16" rx="5.6" ry="13.5" transform="rotate(10 42 16)" fill="#fff6f8" stroke="#e4cfd6" stroke-width="1.3"/>
+        <ellipse cx="22" cy="17" rx="3" ry="9" transform="rotate(-10 22 17)" fill="#f7c4d3"/>
+        <ellipse cx="42" cy="17" rx="3" ry="9" transform="rotate(10 42 17)" fill="#f7c4d3"/>
+        <ellipse cx="32" cy="39" rx="19.5" ry="16" fill="#fff8fa" stroke="#e4cfd6" stroke-width="1.4"/>
+        ${eyes('#46323e')}${blush}
+        <path d="M30 41 L32 43 L34 41 Z" fill="#ee8aa5"/>
+        <path d="M28 45 Q32 47.5 36 45" fill="none" stroke="#4a3843" stroke-width="1.5" stroke-linecap="round"/>`;
+    } else if (b === 'redpanda') {
+      body = `
+        <circle cx="15" cy="21" r="7" fill="#c95b37"/><circle cx="49" cy="21" r="7" fill="#c95b37"/>
+        <circle cx="15" cy="21" r="4.2" fill="#fff6ee"/><circle cx="49" cy="21" r="4.2" fill="#fff6ee"/>
+        <ellipse cx="32" cy="38" rx="20" ry="16.5" fill="#d8683f" stroke="#b54d29" stroke-width="1.3"/>
+        <ellipse cx="21" cy="43" rx="7" ry="5" fill="#fff7f0"/>
+        <ellipse cx="43" cy="43" rx="7" ry="5" fill="#fff7f0"/>
+        <ellipse cx="32" cy="44" rx="8.5" ry="5.5" fill="#fff7f0"/>
+        <ellipse cx="24" cy="31.5" rx="2.7" ry="1.6" fill="#fff7f0"/>
+        <ellipse cx="40" cy="31.5" rx="2.7" ry="1.6" fill="#fff7f0"/>
+        ${eyes('#36231c')}${blush}${dogMouth}`;
+    } else if (b === 'duckling') {
+      body = `
+        <path d="M29 19 Q31 11 35 16 Q38 12 37 19" fill="#ffe17d" stroke="#e2ba44" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="13" cy="41" rx="5" ry="8.5" transform="rotate(20 13 41)" fill="#f8d463"/>
+        <ellipse cx="51" cy="41" rx="5" ry="8.5" transform="rotate(-20 51 41)" fill="#f8d463"/>
+        <ellipse cx="32" cy="37" rx="19" ry="17" fill="#ffe588" stroke="#e2be4e" stroke-width="1.4"/>
+        ${eyes('#3c3127')}${blush}
+        <ellipse cx="32" cy="43" rx="6.2" ry="3.6" fill="#f49b42" stroke="#d47d26" stroke-width="1.1"/>
+        <path d="M27.5 43.2 Q32 45.2 36.5 43.2" fill="none" stroke="#c06c1c" stroke-width="1.2" stroke-linecap="round"/>`;
+    } else if (b === 'fox') {
+      body = `
+        <path d="M13 28 L9 9 L26 20 Z" fill="#e67e45"/><path d="M51 28 L55 9 L38 20 Z" fill="#e67e45"/>
+        <path d="M11 14 L9 9 L15 13 Z" fill="#4f3831"/><path d="M53 14 L55 9 L49 13 Z" fill="#4f3831"/>
+        <path d="M15 24 L13 14 L23 20.5 Z" fill="#fff6ec"/><path d="M49 24 L51 14 L41 20.5 Z" fill="#fff6ec"/>
+        <ellipse cx="32" cy="38" rx="20" ry="16" fill="#ec8950" stroke="#cc6b35" stroke-width="1.3"/>
+        <path d="M13 41 Q22 36 32 41 Q42 36 51 41 Q47 53 32 54 Q17 53 13 41 Z" fill="#fff8f0"/>
+        ${eyes('#3c2924')}${blush}${dogMouth}`;
+    } else if (b === 'lion') {
+      body = `
+        <circle cx="32" cy="17" r="8.5" fill="#d9873d"/><circle cx="19" cy="22" r="8.5" fill="#d9873d"/>
+        <circle cx="45" cy="22" r="8.5" fill="#d9873d"/><circle cx="14" cy="35" r="8.5" fill="#d9873d"/>
+        <circle cx="50" cy="35" r="8.5" fill="#d9873d"/><circle cx="19" cy="47" r="8.5" fill="#d9873d"/>
+        <circle cx="45" cy="47" r="8.5" fill="#d9873d"/><circle cx="32" cy="50" r="8.5" fill="#d9873d"/>
+        <circle cx="19" cy="24" r="5" fill="#f3c46e"/><circle cx="45" cy="24" r="5" fill="#f3c46e"/>
+        <ellipse cx="32" cy="36" rx="16.5" ry="14.5" fill="#f7cf80" stroke="#dea94f" stroke-width="1.2"/>
+        <ellipse cx="32" cy="42.5" rx="8.5" ry="5.5" fill="#fff4dc"/>
+        ${eyes('#3e2d22')}${blush}${catMouth}`;
+    } else if (b === 'otter') {
+      body = `
+        <circle cx="15" cy="26" r="5.5" fill="#9a775f"/><circle cx="49" cy="26" r="5.5" fill="#9a775f"/>
+        <ellipse cx="32" cy="38" rx="20.5" ry="16" fill="#ad886e" stroke="#8c6951" stroke-width="1.4"/>
+        <ellipse cx="32" cy="42" rx="13.5" ry="9.5" fill="#e9d8c8"/>
+        <ellipse cx="32" cy="39.5" rx="3.4" ry="2.2" fill="#46332c"/>
+        <path d="M27.5 43.8 Q30 46 32 43.2 Q34 46 36.5 43.8" fill="none" stroke="#46332c" stroke-width="1.5" stroke-linecap="round"/>
+        ${eyes('#362620')}${blush}`;
+    } else if (b === 'tiger') {
+      body = `
+        <circle cx="16" cy="22" r="6.8" fill="#f29b4b" stroke="#d47b2c" stroke-width="1.2"/>
+        <circle cx="48" cy="22" r="6.8" fill="#f29b4b" stroke="#d47b2c" stroke-width="1.2"/>
+        <circle cx="16" cy="22" r="3.6" fill="#fbe0c8"/><circle cx="48" cy="22" r="3.6" fill="#fbe0c8"/>
+        <ellipse cx="32" cy="38" rx="20" ry="16.5" fill="#f7a454" stroke="#d98130" stroke-width="1.3"/>
+        <path d="M28 22 L29 28 M32 21.5 L32 28.5 M36 22 L35 28" stroke="#523528" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M13 35 L19 36.5 M13 40 L18.5 40.5 M51 35 L45 36.5 M51 40 L45.5 40.5" stroke="#523528" stroke-width="1.9" stroke-linecap="round"/>
+        <ellipse cx="32" cy="44" rx="9" ry="6" fill="#fff6eb"/>
+        ${eyes('#3c2920')}${blush}${catMouth}`;
+    } else if (b === 'bear') {
+      body = `
+        <circle cx="16" cy="21" r="7.2" fill="#c7956d" stroke="#a6754f" stroke-width="1.3"/>
+        <circle cx="48" cy="21" r="7.2" fill="#c7956d" stroke="#a6754f" stroke-width="1.3"/>
+        <circle cx="16" cy="21" r="4" fill="#efd2bc"/><circle cx="48" cy="21" r="4" fill="#efd2bc"/>
+        <ellipse cx="32" cy="38" rx="20" ry="16.5" fill="#d1a079" stroke="#b07f59" stroke-width="1.3"/>
+        <ellipse cx="32" cy="43" rx="9.5" ry="6.8" fill="#f7e7d5"/>
+        ${eyes('#3b2a22')}${blush}${dogMouth}`;
+    } else if (b === 'owl') {
+      body = `
+        <path d="M15 24 L13 12 L24 20 Z" fill="#a88b79"/><path d="M49 24 L51 12 L40 20 Z" fill="#a88b79"/>
+        <ellipse cx="32" cy="37" rx="20" ry="17.5" fill="#b89b89" stroke="#967a68" stroke-width="1.3"/>
+        <ellipse cx="32" cy="46" rx="13" ry="8" fill="#f2e6dc"/>
+        <circle cx="24" cy="35" r="7.5" fill="#fffaf5" stroke="#e2d2c6" stroke-width="1.2"/>
+        <circle cx="40" cy="35" r="7.5" fill="#fffaf5" stroke="#e2d2c6" stroke-width="1.2"/>
+        <circle cx="24" cy="35" r="3.5" fill="#3a2c29"/><circle cx="40" cy="35" r="3.5" fill="#3a2c29"/>
+        <circle cx="25.2" cy="33.8" r="1.2" fill="#fff"/><circle cx="41.2" cy="33.8" r="1.2" fill="#fff"/>
+        <path d="M29.5 39 L32 44 L34.5 39 Z" fill="#f0a848"/>${blush}`;
+    } else if (b === 'hedgehog') {
+      body = `
+        <path d="M11 36 L8 29 L14 25 L13 18 L20 18 L24 12 L32 15 L40 12 L44 18 L51 18 L50 25 L56 29 L53 36 Z" fill="#9c7a64" stroke="#7d5e4a" stroke-width="1.2" stroke-linejoin="round"/>
+        <ellipse cx="32" cy="39" rx="19" ry="15" fill="#f5e3d1" stroke="#dfc6ae" stroke-width="1.4"/>
+        <circle cx="15" cy="31" r="4.2" fill="#f5e3d1" stroke="#dfc6ae" stroke-width="1.2"/>
+        <circle cx="49" cy="31" r="4.2" fill="#f5e3d1" stroke="#dfc6ae" stroke-width="1.2"/>
+        ${eyes('#3e2d26')}${blush}
+        <ellipse cx="32" cy="41.5" rx="2.8" ry="2.1" fill="#4f3930"/>
+        <path d="M28.5 45.2 Q32 47.4 35.5 45.2" fill="none" stroke="#4f3930" stroke-width="1.4" stroke-linecap="round"/>`;
+    } else if (b === 'deer') {
+      body = `
+        <path d="M22 22 L19 10 M19 15 L14 12 M19 13 L23 10 M42 22 L45 10 M45 15 L50 12 M45 13 L41 10" stroke="#9d7354" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="14" cy="27" rx="6.5" ry="3.8" transform="rotate(-24 14 27)" fill="#d6a074"/>
+        <ellipse cx="50" cy="27" rx="6.5" ry="3.8" transform="rotate(24 50 27)" fill="#d6a074"/>
+        <ellipse cx="32" cy="38" rx="19" ry="16" fill="#dfb086" stroke="#c29166" stroke-width="1.3"/>
+        <circle cx="24" cy="26" r="1.8" fill="#fff7ee"/><circle cx="32" cy="24.5" r="1.5" fill="#fff7ee"/><circle cx="40" cy="26" r="1.8" fill="#fff7ee"/>
+        <ellipse cx="32" cy="44" rx="8.5" ry="5.5" fill="#fff5e9"/>
+        ${eyes('#3d2b22')}${blush}${dogMouth}`;
     } else {
       // pomeranian
       body = `
@@ -8209,18 +8373,22 @@ input, textarea, code,
         ${eyes('#3f2f2b')}${blush}${dogMouth}`;
     }
 
-    // Stage accessories: lvl 1 baby nest, lvl 2 kid ribbon, lvl 3 adult crown!
-    const nest = stage <= 1
+    // Stage accessories: lvl 1 baby nest, lvl 2 kid ribbon, lvl 3 adult crown, stage 4 special monthly star!
+    const isSpecial = stage === 4;
+    const nest = !isSpecial && stage <= 1
       ? `<ellipse cx="32" cy="54" rx="21" ry="6" fill="var(--pink-soft)" stroke="var(--pink)" stroke-width="1.5"/>`
       : '';
-    const ribbon = stage >= 2
+    const ribbon = !isSpecial && stage >= 2
       ? `<path d="M26 52 L32 55 L38 52 L38 58 L32 55 L26 58 Z" fill="var(--accent)"/><circle cx="32" cy="55" r="2.2" fill="#fff"/>`
       : '';
-    const crown = stage >= 3
+    const crown = !isSpecial && stage >= 3
       ? `<path d="M25 14 L27 7 L32 11 L37 7 L39 14 Z" fill="#f6c756" stroke="#d4982a" stroke-width="1.1"/>`
       : '';
+    const specialStar = isSpecial
+      ? `<path d="M53 8 L54.8 12.2 L59 14 L54.8 15.8 L53 20 L51.2 15.8 L47 14 L51.2 12.2 Z" fill="#f6c756" stroke="#d4982a" stroke-width="0.9"/>`
+      : '';
 
-    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${nest}${body}${ribbon}${crown}</svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${nest}${body}${ribbon}${crown}${specialStar}</svg>`;
   }
 
   let cutePopTimer = null;
@@ -8302,17 +8470,20 @@ input, textarea, code,
       ? `<div class="pet-breed-grid" style="margin-bottom:14px">
           ${house.map(p => {
             const br = getPetBreed(p.breed);
+            const isSpec = !!p.special;
             const hts = typeof p.hearts === 'number' ? p.hearts : PET_GOAL_HEARTS;
             const st = getPetStage(hts);
-            const canLvlUp = hts < PET_GOAL_HEARTS;
+            const canLvlUp = !isSpec && hts < PET_GOAL_HEARTS;
             return `
               <div class="pet-breed-card" style="cursor:default">
-                ${renderPetSvg(p.breed, 54, st.stage)}
+                ${renderPetSvg(p.breed, 54, isSpec ? 4 : st.stage)}
                 <strong style="font-size:13px">${esc(p.name || br.name)}</strong>
-                <span class="mute" style="font-size:10.5px">${esc(br.name)} · ${esc(st.label)}</span>
-                ${canLvlUp
-                  ? `<button type="button" class="primary sm" data-act="pet-bring-out" data-id="${esc(p.id)}" style="padding:2px 9px;font-size:11px;margin-top:2px">level up (${hts}/${PET_GOAL_HEARTS})</button>`
-                  : `<span class="badge" style="font-size:10px;margin-top:2px">maxed · ${PET_GOAL_HEARTS}/${PET_GOAL_HEARTS}</span>`}
+                <span class="mute" style="font-size:10.5px">${esc(br.name)}${isSpec ? '' : ' · ' + esc(st.label)}</span>
+                ${isSpec
+                  ? `<span class="badge" style="font-size:10px;margin-top:2px">★ ${esc(p.specialLabel || 'monthly special')}</span>`
+                  : (canLvlUp
+                      ? `<button type="button" class="primary sm" data-act="pet-bring-out" data-id="${esc(p.id)}" style="padding:2px 9px;font-size:11px;margin-top:2px">level up (${hts}/${PET_GOAL_HEARTS})</button>`
+                      : `<span class="badge" style="font-size:10px;margin-top:2px">maxed · ${PET_GOAL_HEARTS}/${PET_GOAL_HEARTS}</span>`)}
               </div>`;
           }).join('')}
         </div>`
@@ -8460,11 +8631,15 @@ input, textarea, code,
     }).join('');
 
     const houseRoomHtml = housePets.length
-      ? `${housePets.slice(0, 6).map(p => {
+      ? `${housePets.slice(-8).map(p => {
+          const isSpec = !!p.special;
           const ph = typeof p.hearts === 'number' ? p.hearts : PET_GOAL_HEARTS;
           const pst = getPetStage(ph);
-          return `<span class="pet-house-mini" title="${esc(p.name || p.breed)} (${esc(getPetBreed(p.breed).name)} · ${esc(pst.label)})">${renderPetSvg(p.breed, 34, pst.stage)}</span>`;
-        }).join('')}${housePets.length > 6 ? `<span class="badge" style="font-size:10px">+${housePets.length - 6}</span>` : ''}`
+          const tip = isSpec
+            ? `${p.name || getPetBreed(p.breed).name} (${getPetBreed(p.breed).name} · ★ ${p.specialLabel || 'monthly special'})`
+            : `${p.name || p.breed} (${getPetBreed(p.breed).name} · ${pst.label})`;
+          return `<span class="pet-house-mini ${isSpec ? 'is-special' : ''}" title="${esc(tip)}">${renderPetSvg(p.breed, 34, isSpec ? 4 : pst.stage)}</span>`;
+        }).join('')}${housePets.length > 8 ? `<span class="badge" style="font-size:10px">+${housePets.length - 8}</span>` : ''}`
       : `<div class="mute" style="font-size:11px;text-align:center;line-height:1.35">reach lvl 2 · kid (${PET_KID_HEARTS} hearts) to move ${esc(actPet.name || actBreed.name)} in!</div>`;
 
     const petSize = Math.round(74 * actStage.scale);
@@ -8474,7 +8649,7 @@ input, textarea, code,
       <div class="card-head" style="margin-bottom:10px">
         <h2 class="card-title">daily check-in <span class="badge">${doneCnt}/${items.length}${items.length && doneCnt === items.length ? ' all done' : ''}</span></h2>
         <div class="row" style="gap:6px">
-          <button class="ghost sm" data-act="dc-mood-cat">mood cat</button>
+          <button class="ghost sm" data-act="dc-mood-cat">mood animal</button>
           <button class="ghost sm" data-act="pet-open-house">breeds &amp; house</button>
           <button class="ghost sm" data-act="dc-customize">customize</button>
           <button class="ghost sm" data-act="dc-toggle-collapse">condense ▴</button>
@@ -8615,11 +8790,8 @@ input, textarea, code,
     `);
   }
 
-  // ========= MONTHLY MOOD CAT MOSAIC (31 PAINTABLE CAT TILES) =========
-  const MOOD_CAT_REGIONS = [
-    // 1-2: ears
-    { d: 1, path: 'M88,88 L72,26 L124,58 Z', tx: 92, ty: 60 },
-    { d: 2, path: 'M212,88 L228,26 L176,58 Z', tx: 208, ty: 60 },
+  // ========= MONTHLY MOOD ANIMAL MOSAIC (12 NON-DOG/NON-CAT ANIMALS · 1 PER MONTH) =========
+  const MOOD_BASE_BODY = [
     // 3-5: forehead
     { d: 3, path: 'M88,88 L124,58 L130,92 L84,104 Z', tx: 108, ty: 82 },
     { d: 4, path: 'M124,58 Q150,48 176,58 L170,92 L130,92 Z', tx: 150, ty: 72 },
@@ -8643,46 +8815,241 @@ input, textarea, code,
     { d: 18, path: 'M118,208 L150,210 L150,240 L114,238 Z', tx: 133, ty: 224 },
     { d: 19, path: 'M150,210 L182,208 L186,238 L150,240 Z', tx: 167, ty: 224 },
     { d: 20, path: 'M182,208 L226,204 Q232,218 230,234 L186,238 Z', tx: 206, ty: 222 },
-    // 21-24: lower haunches & sitting base
+    // 21-24: lower sitting base
     { d: 21, path: 'M70,234 L114,238 L108,266 Q80,264 70,234 Z', tx: 94, ty: 251 },
     { d: 22, path: 'M114,238 L150,240 L148,268 L108,266 Z', tx: 131, ty: 254 },
     { d: 23, path: 'M150,240 L186,238 L192,266 L148,268 Z', tx: 169, ty: 254 },
     { d: 24, path: 'M186,238 L230,234 Q220,264 192,266 Z', tx: 206, ty: 251 },
-    // 25-26: cute front paws
+    // 25-26: cute feet/paws
     { d: 25, path: 'M108,266 L148,268 Q144,288 124,288 Q106,288 108,266 Z', tx: 127, ty: 277 },
-    { d: 26, path: 'M148,268 L192,266 Q194,288 176,288 Q156,288 148,268 Z', tx: 171, ty: 277 },
-    // 27-31: curled fluffy tail wrapping up the right side
-    { d: 27, path: 'M218,256 Q244,258 258,244 L244,228 Q232,238 224,238 Z', tx: 238, ty: 245 },
-    { d: 28, path: 'M244,228 L258,244 Q278,226 280,202 L260,200 Q258,216 244,228 Z', tx: 264, ty: 220 },
-    { d: 29, path: 'M260,200 L280,202 Q284,176 272,156 L254,166 Q262,182 260,200 Z', tx: 270, ty: 180 },
-    { d: 30, path: 'M254,166 L272,156 Q262,134 240,132 L238,150 Q248,152 254,166 Z', tx: 254, ty: 147 },
-    { d: 31, path: 'M238,150 L240,132 Q220,130 220,148 Q222,156 238,150 Z', tx: 229, ty: 143 }
+    { d: 26, path: 'M148,268 L192,266 Q194,288 176,288 Q156,288 148,268 Z', tx: 171, ty: 277 }
   ];
+
+  function getMoodAnimalRegions(animalId) {
+    let ears = [
+      { d: 1, path: 'M86,88 Q68,54 96,42 Q122,40 124,62 Z', tx: 98, ty: 60 },
+      { d: 2, path: 'M214,88 Q232,54 204,42 Q178,40 176,62 Z', tx: 202, ty: 60 }
+    ];
+    let tail = [
+      { d: 27, path: 'M218,256 Q244,258 258,244 L244,228 Q232,238 224,238 Z', tx: 238, ty: 245 },
+      { d: 28, path: 'M244,228 L258,244 Q278,226 280,202 L260,200 Q258,216 244,228 Z', tx: 264, ty: 220 },
+      { d: 29, path: 'M260,200 L280,202 Q284,176 272,156 L254,166 Q262,182 260,200 Z', tx: 270, ty: 180 },
+      { d: 30, path: 'M254,166 L272,156 Q262,134 240,132 L238,150 Q248,152 254,166 Z', tx: 254, ty: 147 },
+      { d: 31, path: 'M238,150 L240,132 Q220,130 220,148 Q222,156 238,150 Z', tx: 229, ty: 143 }
+    ];
+
+    if (animalId === 'bunny') {
+      ears = [
+        { d: 1, path: 'M98,74 Q80,14 106,12 Q132,12 126,64 Z', tx: 108, ty: 40 },
+        { d: 2, path: 'M202,74 Q220,14 194,12 Q168,12 174,64 Z', tx: 192, ty: 40 }
+      ];
+      tail = [
+        { d: 27, path: 'M222,234 Q244,222 252,240 L232,250 Z', tx: 237, ty: 237 },
+        { d: 28, path: 'M232,250 L252,240 Q268,246 258,266 L236,264 Z', tx: 249, ty: 254 },
+        { d: 29, path: 'M218,256 L236,264 Q246,282 222,282 Q210,274 218,256 Z', tx: 228, ty: 270 },
+        { d: 30, path: 'M236,264 L258,266 Q260,286 236,284 Z', tx: 247, ty: 275 },
+        { d: 31, path: 'M252,240 Q272,226 276,246 Q274,264 258,266 Z', tx: 264, ty: 249 }
+      ];
+    } else if (animalId === 'penguin' || animalId === 'duckling' || animalId === 'owl') {
+      if (animalId === 'penguin') {
+        ears = [
+          { d: 1, path: 'M98,72 Q122,42 150,42 L150,62 L124,62 Z', tx: 126, ty: 54 },
+          { d: 2, path: 'M202,72 Q178,42 150,42 L150,62 L176,62 Z', tx: 174, ty: 54 }
+        ];
+      } else if (animalId === 'duckling') {
+        ears = [
+          { d: 1, path: 'M126,60 Q122,26 146,34 Q152,44 150,56 Z', tx: 139, ty: 44 },
+          { d: 2, path: 'M150,56 Q156,22 178,36 Q180,50 172,60 Z', tx: 165, ty: 44 }
+        ];
+      } else {
+        ears = [
+          { d: 1, path: 'M88,88 L74,26 L124,58 Z', tx: 93, ty: 60 },
+          { d: 2, path: 'M212,88 L226,26 L176,58 Z', tx: 207, ty: 60 }
+        ];
+      }
+      tail = [
+        { d: 27, path: 'M86,174 Q54,186 48,214 L72,216 L76,196 Z', tx: 65, ty: 198 },
+        { d: 28, path: 'M48,214 Q48,244 70,254 L76,232 L72,216 Z', tx: 62, ty: 232 },
+        { d: 29, path: 'M214,174 Q246,186 252,214 L228,216 L224,196 Z', tx: 235, ty: 198 },
+        { d: 30, path: 'M252,214 Q252,244 230,254 L224,232 L228,216 Z', tx: 238, ty: 232 },
+        { d: 31, path: 'M222,256 Q252,258 264,244 Q266,266 244,274 Q226,274 222,256 Z', tx: 244, ty: 262 }
+      ];
+    } else if (animalId === 'fox') {
+      ears = [
+        { d: 1, path: 'M86,90 L62,18 L126,58 Z', tx: 90, ty: 58 },
+        { d: 2, path: 'M214,90 L238,18 L174,58 Z', tx: 210, ty: 58 }
+      ];
+      tail = [
+        { d: 27, path: 'M216,258 Q250,264 266,244 L244,224 Q230,238 220,238 Z', tx: 242, ty: 245 },
+        { d: 28, path: 'M244,224 L266,244 Q290,220 288,188 L256,192 Q256,210 244,224 Z', tx: 268, ty: 214 },
+        { d: 29, path: 'M256,192 L288,188 Q288,154 268,136 L246,158 Q256,174 256,192 Z', tx: 268, ty: 168 },
+        { d: 30, path: 'M246,158 L268,136 Q254,118 228,124 L232,148 Q242,148 246,158 Z', tx: 247, ty: 138 },
+        { d: 31, path: 'M232,148 L228,124 Q208,132 214,154 Q222,158 232,148 Z', tx: 222, ty: 141 }
+      ];
+    } else if (animalId === 'redpanda') {
+      ears = [
+        { d: 1, path: 'M86,88 Q62,48 92,36 Q120,34 126,60 Z', tx: 95, ty: 58 },
+        { d: 2, path: 'M214,88 Q238,48 208,36 Q180,34 174,60 Z', tx: 205, ty: 58 }
+      ];
+      tail = [
+        { d: 27, path: 'M216,258 Q252,262 268,242 L246,222 Q232,236 220,236 Z', tx: 244, ty: 244 },
+        { d: 28, path: 'M246,222 L268,242 Q288,218 286,188 L258,192 Q256,210 246,222 Z', tx: 268, ty: 212 },
+        { d: 29, path: 'M258,192 L286,188 Q288,158 270,140 L248,158 Q258,174 258,192 Z', tx: 268, ty: 168 },
+        { d: 30, path: 'M248,158 L270,140 Q254,122 232,128 L234,150 Q244,150 248,158 Z', tx: 249, ty: 141 },
+        { d: 31, path: 'M234,150 L232,128 Q212,134 216,154 Q224,158 234,150 Z', tx: 224, ty: 143 }
+      ];
+    } else if (animalId === 'lion') {
+      ears = [
+        { d: 1, path: 'M88,82 Q68,46 96,36 Q120,36 124,60 Z', tx: 98, ty: 56 },
+        { d: 2, path: 'M212,82 Q232,46 204,36 Q180,36 176,60 Z', tx: 202, ty: 56 }
+      ];
+      tail = [
+        { d: 27, path: 'M222,252 Q246,252 258,238 L246,228 Q236,238 226,238 Z', tx: 241, ty: 242 },
+        { d: 28, path: 'M246,228 L258,238 Q276,220 276,198 L262,198 Q260,214 246,228 Z', tx: 264, ty: 216 },
+        { d: 29, path: 'M262,198 L276,198 Q278,174 266,158 L254,166 Q262,180 262,198 Z', tx: 266, ty: 179 },
+        { d: 30, path: 'M254,166 Q244,142 264,132 Q284,136 274,160 Z', tx: 264, ty: 147 },
+        { d: 31, path: 'M264,132 Q272,114 252,118 Q238,126 250,144 Z', tx: 256, ty: 129 }
+      ];
+    } else if (animalId === 'deer') {
+      ears = [
+        { d: 1, path: 'M88,88 Q54,66 64,52 Q92,48 118,68 Z', tx: 84, ty: 66 },
+        { d: 2, path: 'M212,88 Q246,66 236,52 Q208,48 182,68 Z', tx: 216, ty: 66 }
+      ];
+      tail = [
+        { d: 27, path: 'M222,236 Q248,224 256,240 L232,252 Z', tx: 240, ty: 239 },
+        { d: 28, path: 'M232,252 L256,240 Q268,256 246,268 L224,262 Z', tx: 245, ty: 256 },
+        { d: 29, path: 'M250,228 Q266,208 272,228 Q268,244 254,242 Z', tx: 261, ty: 229 },
+        { d: 30, path: 'M224,262 L246,268 Q246,284 224,282 Z', tx: 234, ty: 273 },
+        { d: 31, path: 'M246,268 Q268,266 266,282 Q250,286 244,276 Z', tx: 255, ty: 276 }
+      ];
+    } else if (animalId === 'bear' || animalId === 'hedgehog') {
+      ears = [
+        { d: 1, path: 'M86,86 Q64,46 96,36 Q122,34 126,60 Z', tx: 96, ty: 56 },
+        { d: 2, path: 'M214,86 Q236,46 204,36 Q178,34 174,60 Z', tx: 204, ty: 56 }
+      ];
+      tail = [
+        { d: 27, path: 'M218,196 Q244,186 254,204 L228,216 Z', tx: 236, ty: 202 },
+        { d: 28, path: 'M228,216 L254,204 Q266,222 256,238 L228,236 Z', tx: 244, ty: 222 },
+        { d: 29, path: 'M228,236 L256,238 Q266,256 246,266 L222,258 Z', tx: 242, ty: 251 },
+        { d: 30, path: 'M222,258 L246,266 Q248,284 224,282 Z', tx: 234, ty: 272 },
+        { d: 31, path: 'M246,266 Q268,264 268,280 Q252,288 242,276 Z', tx: 255, ty: 275 }
+      ];
+    } else if (animalId === 'otter') {
+      ears = [
+        { d: 1, path: 'M86,102 Q64,86 76,72 Q94,68 104,84 Z', tx: 85, ty: 84 },
+        { d: 2, path: 'M214,102 Q236,86 224,72 Q206,68 196,84 Z', tx: 215, ty: 84 }
+      ];
+    }
+    return [...ears, ...MOOD_BASE_BODY, ...tail];
+  }
+
+  function getMoodAnimalBackdrop(animalId) {
+    if (animalId === 'lion') {
+      return `
+        <g fill="var(--butter)" fill-opacity="0.48" stroke="var(--line)" stroke-width="1.4">
+          <circle cx="150" cy="48" r="24"/><circle cx="110" cy="58" r="24"/><circle cx="190" cy="58" r="24"/>
+          <circle cx="80" cy="92" r="24"/><circle cx="220" cy="92" r="24"/>
+          <circle cx="78" cy="134" r="23"/><circle cx="222" cy="134" r="23"/>
+          <circle cx="106" cy="158" r="21"/><circle cx="194" cy="158" r="21"/>
+        </g>`;
+    }
+    if (animalId === 'deer') {
+      return `
+        <g stroke="#9d7354" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.82">
+          <path d="M122,56 L108,18 M112,34 L94,24 M114,28 L124,16"/>
+          <path d="M178,56 L192,18 M188,34 L206,24 M186,28 L176,16"/>
+        </g>`;
+    }
+    if (animalId === 'hedgehog') {
+      return `<path d="M74,102 L58,82 L78,70 L72,48 L96,48 L112,30 L132,42 L150,24 L168,42 L188,30 L204,48 L228,48 L222,70 L242,82 L226,102 Z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.6" stroke-linejoin="round"/>`;
+    }
+    return '';
+  }
+
+  function getMoodAnimalFaceOverlay(animalId) {
+    const stdEyes = `
+      <circle cx="122" cy="112" r="4.3" fill="#3a2d37"/>
+      <circle cx="178" cy="112" r="4.3" fill="#3a2d37"/>
+      <circle cx="123.5" cy="110.5" r="1.5" fill="#fff"/>
+      <circle cx="179.5" cy="110.5" r="1.5" fill="#fff"/>
+      <ellipse cx="104" cy="122" rx="7" ry="4" fill="#f7a8be" opacity="0.5"/>
+      <ellipse cx="196" cy="122" rx="7" ry="4" fill="#f7a8be" opacity="0.5"/>`;
+    if (animalId === 'penguin') {
+      return `${stdEyes}<path d="M141,118 L150,131 L159,118 Q150,114 141,118 Z" fill="#f2a649" stroke="#c97a1e" stroke-width="1.4"/>`;
+    }
+    if (animalId === 'duckling') {
+      return `${stdEyes}<ellipse cx="150" cy="124" rx="13" ry="7" fill="#f49b42" stroke="#c97720" stroke-width="1.5"/><path d="M141,124 Q150,128 159,124" fill="none" stroke="#b36214" stroke-width="1.4" stroke-linecap="round"/>`;
+    }
+    if (animalId === 'owl') {
+      return `
+        <circle cx="124" cy="112" r="15" fill="rgba(255,252,248,0.68)" stroke="#3a2d37" stroke-width="1.4"/>
+        <circle cx="176" cy="112" r="15" fill="rgba(255,252,248,0.68)" stroke="#3a2d37" stroke-width="1.4"/>
+        <circle cx="124" cy="112" r="5.2" fill="#3a2d37"/><circle cx="176" cy="112" r="5.2" fill="#3a2d37"/>
+        <circle cx="125.8" cy="110.2" r="1.7" fill="#fff"/><circle cx="177.8" cy="110.2" r="1.7" fill="#fff"/>
+        <path d="M144,119 L150,130 L156,119 Z" fill="#f0a848" stroke="#c98020" stroke-width="1.3"/>`;
+    }
+    if (animalId === 'tiger') {
+      return `
+        <g stroke="#3a2d37" stroke-width="2.6" stroke-linecap="round" opacity="0.65">
+          <path d="M140,60 L143,74 M150,58 L150,76 M160,60 L157,74"/>
+          <path d="M84,108 L98,112 M84,118 L97,119 M216,108 L202,112 M216,118 L203,119"/>
+        </g>
+        ${stdEyes}
+        <path d="M145,120 L150,125 L155,120 Z" fill="#e889a2"/>
+        <path d="M140,127 Q145,132 150,126 Q155,132 160,127" fill="none" stroke="#3a2d37" stroke-width="1.9" stroke-linecap="round"/>`;
+    }
+    if (animalId === 'bunny') {
+      return `
+        ${stdEyes}
+        <path d="M146,119 L150,123.5 L154,119 Z" fill="#ee8aa5"/>
+        <path d="M142,126 Q146,131 150,125 Q154,131 158,126" fill="none" stroke="#3a2d37" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M78,116 L94,118 M78,123 L93,122 M222,116 L206,118 M222,123 L207,122" stroke="#3a2d37" stroke-width="1.4" stroke-linecap="round" opacity="0.45"/>`;
+    }
+    if (animalId === 'deer') {
+      return `
+        <g fill="#ffffff" opacity="0.72">
+          <circle cx="132" cy="74" r="3"/><circle cx="150" cy="68" r="2.6"/><circle cx="168" cy="74" r="3"/>
+        </g>
+        ${stdEyes}
+        <ellipse cx="150" cy="122" rx="5.5" ry="3.8" fill="#46332c"/>
+        <path d="M142,129 Q150,134 158,129" fill="none" stroke="#3a2d37" stroke-width="1.8" stroke-linecap="round"/>`;
+    }
+    return `
+      ${stdEyes}
+      <ellipse cx="150" cy="121" rx="5.5" ry="3.8" fill="#3a2d37"/>
+      <path d="M141,127 Q146,132 150,126 Q154,132 159,127" fill="none" stroke="#3a2d37" stroke-width="1.9" stroke-linecap="round"/>`;
+  }
+
   let moodCatYear = new Date().getFullYear();
   let moodCatMonth = new Date().getMonth();
   let moodCatSelectedDay = null;
+  let moodJustCompletedMonth = '';
 
   function openMoodCatModal(yr = moodCatYear, mo = moodCatMonth, pickDay = moodCatSelectedDay) {
     moodCatYear = yr;
     moodCatMonth = mo;
     const daysInMonth = new Date(yr, mo + 1, 0).getDate();
     const estToday = getEstTodayKey();
-    const monthPrefix = `${yr}-${pad2(mo + 1)}-`;
+    const monthKey = `${yr}-${pad2(mo + 1)}`;
+    const monthPrefix = `${monthKey}-`;
     if (!pickDay || !pickDay.startsWith(monthPrefix)) {
       pickDay = estToday.startsWith(monthPrefix) ? estToday : `${monthPrefix}01`;
     }
     moodCatSelectedDay = pickDay;
+    const animal = getMoodAnimalForMonth(mo);
+    const regions = getMoodAnimalRegions(animal.id);
     const dc = S.dailyCheck || { items: [], moods: [], logs: {} };
     const moods = dc.moods || [];
     const moodMap = new Map(moods.map(m => [m.id, m]));
     const monthLabel = new Date(yr, mo, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const monthShort = new Date(yr, mo, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toLowerCase();
 
     let paintedCnt = 0;
-    const tilesHtml = MOOD_CAT_REGIONS.map(r => {
+    const tilesHtml = regions.map(r => {
       if (r.d > daysInMonth) {
         return `<path d="${r.path}" fill="var(--bg-soft)" stroke="var(--line)" stroke-width="1.2" opacity="0.45"/>`;
       }
-      const dk = `${yr}-${pad2(mo + 1)}-${pad2(r.d)}`;
+      const dk = `${monthKey}-${pad2(r.d)}`;
       const log = dc.logs && dc.logs[dk];
       const moodObj = log && log.mood ? moodMap.get(log.mood) : null;
       if (moodObj) paintedCnt++;
@@ -8698,14 +9065,42 @@ input, textarea, code,
         </g>`;
     }).join('');
 
+    const isComplete = paintedCnt >= daysInMonth;
+    const justFinished = isComplete && moodJustCompletedMonth === monthKey;
+    if (justFinished) moodJustCompletedMonth = '';
+    const alreadyClaimed = (S.pets && Array.isArray(S.pets.house)) && S.pets.house.some(p => p.specialMonth === monthKey);
+
     const selLog = (dc.logs && dc.logs[moodCatSelectedDay]) || { done: {}, mood: '' };
     const selMood = selLog.mood ? moodMap.get(selLog.mood) : null;
     const selDoneN = selLog.done ? Object.keys(selLog.done).filter(k => selLog.done[k]).length : 0;
     const selNice = parseKey(moodCatSelectedDay).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
+    const rewardHtml = isComplete ? `
+      <div class="mood-reward-bar">
+        <div class="row" style="gap:8px;min-width:0;flex:1">
+          ${renderPetSvg(animal.id, 38, 4)}
+          <div style="min-width:0">
+            <div style="font-weight:900;font-size:13px">${alreadyClaimed ? `${esc(animal.name)} is in your pet nook!` : `${esc(monthLabel)} complete!`}</div>
+            <div class="mute" style="font-size:11.5px">${alreadyClaimed ? `special ${esc(monthShort)} keepsake unlocked ★` : `add ${esc(animal.name)} to your pet pen as a special addition~`}</div>
+          </div>
+        </div>
+        ${alreadyClaimed
+          ? `<span class="badge">★ in pet nook</span>`
+          : `<button type="button" class="primary sm" data-act="mood-claim-pet" data-month="${esc(monthKey)}" data-animal="${esc(animal.id)}" data-mlabel="${esc(monthShort)}">★ add to pet nook</button>`}
+      </div>` : '';
+
+    const sparkDecs = isComplete ? `
+      <svg class="mood-spark-dec" style="left:16px;top:16px;animation-delay:0s" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+      <svg class="mood-spark-dec" style="right:18px;top:22px;animation-delay:0.6s" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+      <svg class="mood-spark-dec" style="left:24px;bottom:74px;animation-delay:1.1s" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <svg class="mood-spark-dec" style="right:22px;bottom:78px;animation-delay:0.3s" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>` : '';
+
     openModal(`
       <div class="modal-head">
-        <h3>monthly mood cat <span class="badge">${paintedCnt}/${daysInMonth} painted</span></h3>
+        <div class="row" style="gap:8px">
+          ${renderPetSvg(animal.id, 32, 4)}
+          <h3 style="margin:0">${esc(animal.name)} <span class="badge">${paintedCnt}/${daysInMonth} painted</span></h3>
+        </div>
         <button class="icon-btn sm" data-act="close-modal">✕</button>
       </div>
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
@@ -8713,19 +9108,15 @@ input, textarea, code,
         <strong style="font-size:14px">${esc(monthLabel)}</strong>
         <button class="ghost sm" data-act="mood-cat-nav" data-dir="1">next ›</button>
       </div>
-      <div class="mood-cat-stage">
-        <svg class="mood-cat-svg" viewBox="48 16 244 282" role="img" aria-label="monthly mood cat mosaic">
+      <div class="mood-cat-stage ${isComplete ? 'completed' : ''} ${justFinished ? 'just-completed' : ''}" id="moodAnimalStage">
+        ${sparkDecs}
+        <svg class="mood-cat-svg" viewBox="42 8 256 286" role="img" aria-label="monthly mood ${esc(animal.name)} mosaic">
+          ${getMoodAnimalBackdrop(animal.id)}
           ${tilesHtml}
-          <!-- Cute cat facial features overlaid cleanly on top -->
-          <circle cx="122" cy="112" r="4.2" fill="#3a2d37"/>
-          <circle cx="178" cy="112" r="4.2" fill="#3a2d37"/>
-          <circle cx="123.5" cy="110.5" r="1.4" fill="#fff"/>
-          <circle cx="179.5" cy="110.5" r="1.4" fill="#fff"/>
-          <path d="M146,120 L150,124 L154,120 Z" fill="#e889a2"/>
-          <path d="M141,126 Q146,131 150,125 Q154,131 159,126" fill="none" stroke="#3a2d37" stroke-width="1.9" stroke-linecap="round"/>
-          <path d="M74,114 L92,116 M72,122 L90,121 M226,114 L208,116 M228,122 L210,121" stroke="#3a2d37" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+          ${getMoodAnimalFaceOverlay(animal.id)}
         </svg>
-        <div class="mute" style="font-size:11.5px;text-align:center">tap any numbered patch on the cat to view or paint that day's mood~</div>
+        ${rewardHtml}
+        <div class="mute" style="font-size:11.5px;text-align:center">${isComplete ? 'every day painted! browse other months with ‹ prev / next ›' : `finish all ${daysInMonth} days to unlock ${esc(animal.name)} as a special pet nook friend~`}</div>
       </div>
       <div style="padding:10px 12px;border-radius:15px;background:var(--bg);border:1.5px solid var(--line)">
         <div class="row" style="justify-content:space-between;margin-bottom:8px">
@@ -8740,6 +9131,12 @@ input, textarea, code,
         </div>
       </div>
     `);
+    if (justFinished) {
+      setTimeout(() => {
+        const stg = document.getElementById('moodAnimalStage');
+        if (stg) spawnCuteBurst(stg, 18, 'confetti');
+      }, 80);
+    }
   }
 
   function renderAll() {
@@ -10424,17 +10821,63 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       const dk = btn.dataset.day;
       const mid = btn.dataset.mood;
       if (dk && mid) {
+        const monthKey = dk.slice(0, 7);
+        const daysInMo = new Date(moodCatYear, moodCatMonth + 1, 0).getDate();
+        const countPainted = () => {
+          let c = 0;
+          const validIds = new Set((S.dailyCheck.moods || []).map(m => m.id));
+          for (let d = 1; d <= daysInMo; d++) {
+            const k = `${monthKey}-${pad2(d)}`;
+            const lg = S.dailyCheck.logs && S.dailyCheck.logs[k];
+            if (lg && lg.mood && validIds.has(lg.mood)) c++;
+          }
+          return c;
+        };
+        const beforeCnt = countPainted();
         const log = getDailyCheckDayLog(dk);
         const wasSame = log.mood === mid;
         log.mood = wasSame ? '' : mid;
         S.dailyCheckUpdatedAt = Date.now();
         saveState();
-        if (!wasSame) {
+        const afterCnt = countPainted();
+        if (!wasSame && afterCnt >= daysInMo && beforeCnt < daysInMo) {
+          moodJustCompletedMonth = monthKey;
+          playCozySound('celebrate');
+          const an = getMoodAnimalForMonth(moodCatMonth);
+          showCutePopup(`${an.name} mosaic complete!`, `add ${an.defaultName} to your pet nook as a special friend~`, an.id, 4);
+        } else if (!wasSame) {
           playCozySound('pop');
           spawnCuteBurst(btn, 6, 'hearts');
         }
         renderDailyCheck();
         openMoodCatModal(moodCatYear, moodCatMonth, dk);
+      }
+      return;
+    }
+    if (act === 'mood-claim-pet') {
+      const monthKey = btn.dataset.month;
+      const animalId = btn.dataset.animal;
+      const mLabel = btn.dataset.mlabel || monthKey;
+      const an = MOOD_ANIMALS.find(a => a.id === animalId) || getMoodAnimalForMonth(moodCatMonth);
+      if (!Array.isArray(S.pets.house)) S.pets.house = [];
+      if (!S.pets.house.some(p => p.specialMonth === monthKey)) {
+        S.pets.house.push({
+          id: 'pet-mood-' + monthKey,
+          breed: an.id,
+          name: an.defaultName,
+          hearts: PET_GOAL_HEARTS,
+          special: true,
+          specialMonth: monthKey,
+          specialLabel: mLabel,
+          movedInAt: Date.now()
+        });
+        S.petsUpdatedAt = Date.now();
+        saveState();
+        playCozySound('celebrate');
+        spawnCuteBurst(btn, 18, 'confetti');
+        showCutePopup(`${an.defaultName} moved into your pet nook!`, `special ${mLabel} ${an.name} keepsake ★`, an.id, 4);
+        renderDailyCheck();
+        openMoodCatModal(moodCatYear, moodCatMonth, moodCatSelectedDay);
       }
       return;
     }
