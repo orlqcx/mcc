@@ -1909,8 +1909,11 @@ textarea { resize: vertical; width: 100%; }
 }
 .bd-sidebar {
   background: var(--bg); border: 1.5px solid var(--line); border-radius: 18px;
-  padding: 10px; max-height: 580px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+  padding: 10px; max-height: 580px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 5px;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
 }
+.bd-sidebar > * { flex-shrink: 0; }
 .bd-sidebar-search {
   display: flex; gap: 5px; align-items: center; margin-bottom: 4px;
 }
@@ -1988,9 +1991,11 @@ textarea { resize: vertical; width: 100%; }
 :root[data-theme="dark"] .bd-kbd { color: var(--accent); }
 
 .bd-blocks {
-  display: flex; flex-direction: column; gap: 6px; min-height: 210px; max-height: 410px;
-  overflow-y: auto; cursor: text; padding: 6px 4px 44px 0;
+  display: flex; flex-direction: column; gap: 6px; min-height: 210px; max-height: 430px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; cursor: text; padding: 6px 6px 48px 0;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
 }
+.bd-blocks > *, .bd-toggle-body > * { flex-shrink: 0; }
 .bd-undo-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 7px 11px; border-radius: 12px; margin-bottom: 10px;
@@ -6773,6 +6778,7 @@ input, textarea, code,
           inp.setSelectionRange(pos, pos);
         } catch (_) {}
       }
+      try { inp.scrollIntoView({ block: 'nearest' }); } catch (_) {}
     }, 15);
   }
   function insertNoteBlock(pg, type = 'text', afterId = null, initial = {}) {
@@ -7132,14 +7138,20 @@ input, textarea, code,
     setTimeout(() => document.getElementById('tplNameInput')?.focus(), 30);
   }
 
+  let bdLastRenderedPageId = null;
   function renderNotes() {
     const el = document.getElementById('notesCard');
     if (!el) return;
+    const prevCanvas = document.getElementById('bdBlocksCanvas');
+    const prevSidebar = el.querySelector('.bd-sidebar');
+    const savedCanvasScroll = prevCanvas ? prevCanvas.scrollTop : 0;
+    const savedSidebarScroll = prevSidebar ? prevSidebar.scrollTop : 0;
     const pages = getNotePages();
     if (!bdSelectedId || !getNoteById(bdSelectedId)) {
       const roots = sortNoteList(getNoteChildren(null));
       bdSelectedId = roots[0] ? roots[0].id : (pages[0] ? pages[0].id : null);
     }
+    const samePage = bdSelectedId && bdSelectedId === bdLastRenderedPageId;
 
     // Collect tag counts (Apple Notes style)
     const tagCounts = new Map();
@@ -7456,6 +7468,11 @@ input, textarea, code,
       </div>
     `;
     autoResizeNoteFields();
+    bdLastRenderedPageId = bdSelectedId;
+    const newCanvas = document.getElementById('bdBlocksCanvas');
+    const newSidebar = el.querySelector('.bd-sidebar');
+    if (newCanvas && samePage && savedCanvasScroll > 0) newCanvas.scrollTop = savedCanvasScroll;
+    if (newSidebar && savedSidebarScroll > 0) newSidebar.scrollTop = savedSidebarScroll;
   }
 
   // ========= 4. THINGS TO TRY / WISHLIST SHELF (TAGS + NESTED LAYERS) =========
