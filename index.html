@@ -1914,8 +1914,30 @@ textarea { resize: vertical; width: 100%; }
 :root[data-theme="dark"] .bd-kbd { color: var(--accent); }
 
 .bd-blocks {
-  display: flex; flex-direction: column; gap: 6px; min-height: 230px; cursor: text; padding: 6px 0 54px;
+  display: flex; flex-direction: column; gap: 6px; min-height: 210px; max-height: 410px;
+  overflow-y: auto; cursor: text; padding: 6px 4px 44px 0;
 }
+.bd-undo-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 11px; border-radius: 12px; margin-bottom: 10px;
+  background: var(--accent-soft); border: 1.5px dashed var(--accent); font-size: 12.5px; font-weight: 800;
+}
+.mood-cat-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 12px; border-radius: 20px; background: var(--bg-soft); border: 1.5px solid var(--line);
+  margin-bottom: 12px;
+}
+.mood-cat-svg { width: min(295px, 100%); height: auto; display: block; }
+.mood-cat-tile {
+  cursor: pointer; transition: opacity 0.16s ease, filter 0.16s ease;
+}
+.mood-cat-tile:hover { filter: brightness(0.95); }
+.mood-cat-tile.selected { stroke: var(--ink) !important; stroke-width: 2.6 !important; }
+.mood-cat-num {
+  font-size: 8.5px; font-weight: 900; fill: var(--ink); pointer-events: none;
+  text-anchor: middle; dominant-baseline: central; opacity: 0.72;
+}
+.mood-cat-num.painted { fill: #ffffff; opacity: 0.95; }
 .bd-blk {
   display: flex; align-items: flex-start; gap: 10px; padding: 6px 9px; min-height: 36px; border-radius: 12px;
   transition: background 0.14s ease, box-shadow 0.14s ease; position: relative; cursor: text;
@@ -2380,6 +2402,37 @@ textarea { resize: vertical; width: 100%; }
 .pet-breed-card:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
 .pet-breed-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 3px 0 var(--line); }
 
+/* Quick-Links Pill Dock */
+.ql-bar {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  padding: 9px 14px; border-radius: 18px;
+  background: var(--card); border: 2px solid var(--line);
+  box-shadow: 0 4px 0 var(--line);
+}
+.ql-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px; text-decoration: none;
+  background: var(--bg); border: 1.5px solid var(--line); color: var(--ink);
+  font-size: 12.5px; font-weight: 800;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), border-color 0.16s ease, background 0.16s ease;
+}
+.ql-pill:hover { transform: translateY(-2px); border-color: var(--ql-col, var(--accent)); background: var(--accent-soft); }
+.ql-pill-ico { display: inline-flex; align-items: center; color: var(--ql-col, var(--accent)); }
+.ql-edit-btn {
+  margin-left: auto; padding: 4px 10px; font-size: 11.5px; border-radius: 999px;
+}
+
+/* Focus Timer Pill */
+.focus-pill.running {
+  background: var(--accent); border-color: var(--accent-deep); color: #fff;
+  box-shadow: 0 2px 0 var(--accent-deep); font-variant-numeric: tabular-nums;
+}
+.focus-big-clock {
+  font-size: 46px; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+  text-align: center; padding: 14px 10px; border-radius: 18px;
+  background: var(--bg-soft); border: 2px solid var(--line); margin-bottom: 12px; color: var(--ink);
+}
+
 /* Cozy Ambient Floating Starlight Motes & Tactile Micro-Particles */
 .cozy-motes {
   position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
@@ -2487,12 +2540,16 @@ input, textarea, code,
     </div>
     <div class="sticker-shelf" id="stickerShelf"></div>
     <div class="top-actions">
+      <button class="ghost sm focus-pill" id="focusPillBtn" data-act="open-focus" title="mini focus timer (+1 pet heart when finished)">focus 25:00</button>
       <button class="ghost sm" id="soundBtn" data-act="toggle-sounds" title="toggle cozy tap chimes">sound on</button>
       <button class="ghost sm" id="syncStatusBtn" data-act="open-sync">Cloud Sync</button>
       <button class="ghost sm" id="themeBtn" data-act="open-theme" title="Customize PNGs & Theme" aria-label="Customize PNGs and Theme">Theme</button>
       <button class="ghost sm" id="darkBtn" data-act="toggle-dark" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">Dark</button>
     </div>
   </header>
+
+  <!-- Customizable Quick-Links Pill Bar -->
+  <nav class="ql-bar" id="linksBar" aria-label="Quick links"></nav>
 
   <!-- Top 3 Today Spotlight -->
   <section class="card spot-card" id="spotlightCard"></section>
@@ -3275,6 +3332,21 @@ input, textarea, code,
         if (!s.pets.active.name) s.pets.active.name = s.pets.active.breed;
       }
     }
+    if (!Array.isArray(s.quickLinks)) {
+      s.quickLinks = [
+        { id: 'ql-mail', label: 'gmail', url: 'https://mail.google.com', icon: 'mail', color: '#e47397' },
+        { id: 'ql-drive', label: 'drive', url: 'https://drive.google.com', icon: 'cloud', color: '#5d8fe0' },
+        { id: 'ql-music', label: 'spotify', url: 'https://open.spotify.com', icon: 'music', color: '#689e64' }
+      ];
+    } else {
+      s.quickLinks = s.quickLinks.map((q, idx) => ({
+        id: (q && q.id) || ('ql-' + Date.now() + '-' + idx),
+        label: String((q && q.label) || 'link').trim().toLowerCase(),
+        url: String((q && q.url) || '').trim(),
+        icon: (q && q.icon) || 'globe',
+        color: (q && q.color) || PALETTE_COLORS[idx % PALETTE_COLORS.length]
+      })).filter(q => q.label && q.url);
+    }
     return s;
   }
 
@@ -3458,6 +3530,7 @@ input, textarea, code,
     pickSection('highlights', 'highlightsUpdatedAt');
     pickSection('dailyCheck', 'dailyCheckUpdatedAt');
     pickSection('pets', 'petsUpdatedAt');
+    pickSection('quickLinks', 'quickLinksUpdatedAt');
     // Merge dailyCheck per-day logs from both devices so checking vitamins on phone & gym on Mac never overwrite each other
     if (local.dailyCheck && local.dailyCheck.logs && remote.dailyCheck && remote.dailyCheck.logs && base.dailyCheck) {
       const mergedLogs = structuredClone(base.dailyCheck.logs || {});
@@ -3651,7 +3724,7 @@ input, textarea, code,
       ? `<img src="${S.profile.mascotPng}" alt="Mascot">`
       : `<img src="icon-192.png" alt="Mascot">`;
 
-    document.getElementById('nestTitle').innerHTML = `${esc(S.profile.title || 'mcc')} <span class="greet-pill">${esc(getEstCozyGreeting())}</span>`;
+    document.getElementById('nestTitle').textContent = S.profile.title || 'mcc';
     const dtText = new Date().toLocaleDateString('en-US', {
       timeZone: 'America/New_York',
       weekday: 'long',
@@ -3690,6 +3763,190 @@ input, textarea, code,
     }
 
     document.getElementById('darkBtn').textContent = S.profile.darkMode ? 'Light' : 'Dark';
+    updateFocusPillUi();
+  }
+
+  // ========= CUSTOMIZABLE QUICK-LINKS BAR =========
+  const QL_ICONS = {
+    globe: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    book: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+    mail: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+    cloud: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>',
+    music: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    film: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4V8Z"/></svg>',
+    doc: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    cart: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    chat: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    coffee: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>',
+    star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    heart: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>'
+  };
+  let draftQuickLink = null;
+
+  function renderQuickLinks() {
+    const el = document.getElementById('linksBar');
+    if (!el) return;
+    const links = Array.isArray(S.quickLinks) ? S.quickLinks : [];
+    const pillsHtml = links.length
+      ? links.map(lk => {
+          const href = /^https?:\/\//i.test(lk.url) ? lk.url : ('https://' + lk.url);
+          return `<a class="ql-pill" href="${esc(href)}" target="_blank" rel="noopener noreferrer" style="--ql-col:${esc(lk.color || 'var(--accent)')}"><span class="ql-pill-ico">${QL_ICONS[lk.icon] || QL_ICONS.globe}</span><span>${esc(lk.label)}</span></a>`;
+        }).join('')
+      : `<span class="mute" style="font-size:12px">pin your favorite everyday links here~</span>`;
+    el.innerHTML = `${pillsHtml}<button type="button" class="ghost sm ql-edit-btn" data-act="ql-open-modal">${links.length ? 'edit links' : '+ add links'}</button>`;
+  }
+
+  function openQuickLinksModal(editId = null) {
+    const links = Array.isArray(S.quickLinks) ? S.quickLinks : [];
+    const existing = editId ? links.find(x => x.id === editId) : null;
+    draftQuickLink = existing
+      ? structuredClone(existing)
+      : { id: 'ql-' + Date.now(), label: '', url: '', icon: 'globe', color: PALETTE_COLORS[links.length % PALETTE_COLORS.length] };
+    const iconKeys = Object.keys(QL_ICONS);
+    openModal(`
+      <div class="modal-head">
+        <h3>quick links bar</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="field">
+        <label>your links (${links.length})</label>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+          ${links.map(lk => `
+            <div class="drink-manage-row">
+              <div class="row" style="gap:8px;min-width:0;flex:1">
+                <span style="color:${esc(lk.color)};display:inline-flex">${QL_ICONS[lk.icon] || QL_ICONS.globe}</span>
+                <strong>${esc(lk.label)}</strong>
+                <span class="mute" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(lk.url.replace(/^https?:\/\//i, ''))}</span>
+              </div>
+              <div class="row" style="gap:5px;flex-shrink:0">
+                <button class="sm ghost" data-act="ql-edit" data-id="${esc(lk.id)}">edit</button>
+                <button class="sm danger" data-act="ql-del" data-id="${esc(lk.id)}">remove</button>
+              </div>
+            </div>`).join('') || '<div class="mute" style="font-size:12px">no links yet — add one below.</div>'}
+        </div>
+        <div class="drink-editor-box">
+          <div style="font-weight:800;font-size:13px;margin-bottom:8px">${existing ? 'edit link' : 'add a quick link'}</div>
+          <div class="row" style="margin-bottom:8px">
+            <div class="field" style="flex:1;margin:0">
+              <label>name</label>
+              <input type="text" id="qlLabelInput" value="${esc(draftQuickLink.label)}" placeholder="e.g., canvas, gmail, docs">
+            </div>
+            <div class="field" style="flex:1.5;margin:0">
+              <label>url</label>
+              <input type="url" id="qlUrlInput" value="${esc(draftQuickLink.url)}" placeholder="https://...">
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label>icon</label>
+            <div class="row" style="gap:5px">
+              ${iconKeys.map(k => `<button type="button" class="dc-icon-opt ${draftQuickLink.icon === k ? 'active' : ''}" data-act="ql-pick-icon" data-val="${k}" title="${k}">${QL_ICONS[k]}</button>`).join('')}
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px">
+            <label>color</label>
+            <div class="swatch-row">
+              ${PALETTE_COLORS.map(c => `<button type="button" class="swatch ${draftQuickLink.color.toLowerCase() === c.toLowerCase() ? 'active' : ''}" style="background:${c}" data-act="ql-pick-color" data-val="${c}"></button>`).join('')}
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            ${existing ? '<button class="sm ghost" data-act="ql-open-modal">cancel edit</button>' : ''}
+            <button class="primary sm" data-act="ql-save">${existing ? 'save link' : '+ add link'}</button>
+          </div>
+        </div>
+      </div>
+    `);
+  }
+
+  // ========= MINI FOCUS TIMER + SOFT BROWN NOISE =========
+  let focusTimer = { running: false, totalSec: 25 * 60, remainSec: 25 * 60, endAt: 0, noiseOn: false };
+  let brownNoiseNodes = null;
+
+  function fmtFocusMMSS(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${pad2(m)}:${pad2(s)}`;
+  }
+  function setBrownNoise(on) {
+    focusTimer.noiseOn = !!on;
+    try {
+      if (brownNoiseNodes) {
+        brownNoiseNodes.src.stop();
+        brownNoiseNodes.src.disconnect();
+        brownNoiseNodes.gain.disconnect();
+        brownNoiseNodes = null;
+      }
+      if (!on) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!cozyAudioCtx) cozyAudioCtx = new AC();
+      if (cozyAudioCtx.state === 'suspended') cozyAudioCtx.resume();
+      const bufSize = cozyAudioCtx.sampleRate * 2;
+      const buf = cozyAudioCtx.createBuffer(1, bufSize, cozyAudioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 2.8;
+      }
+      const src = cozyAudioCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const filter = cozyAudioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 420;
+      const gain = cozyAudioCtx.createGain();
+      gain.gain.value = 0.075;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(cozyAudioCtx.destination);
+      src.start();
+      brownNoiseNodes = { src, gain };
+    } catch (_) {}
+  }
+  function getFocusRemainingSec() {
+    if (!focusTimer.running) return focusTimer.remainSec;
+    return Math.max(0, Math.ceil((focusTimer.endAt - Date.now()) / 1000));
+  }
+  function updateFocusPillUi() {
+    const btn = document.getElementById('focusPillBtn');
+    const rem = getFocusRemainingSec();
+    if (btn) {
+      btn.classList.toggle('running', focusTimer.running);
+      btn.textContent = focusTimer.running ? `focus ${fmtFocusMMSS(rem)}` : `focus ${fmtFocusMMSS(rem)}`;
+    }
+    const big = document.getElementById('focusBigClock');
+    if (big) big.textContent = fmtFocusMMSS(rem);
+  }
+  function openFocusModal() {
+    const rem = getFocusRemainingSec();
+    const curMin = Math.round(focusTimer.totalSec / 60);
+    openModal(`
+      <div class="modal-head">
+        <h3>mini focus timer</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="focus-big-clock" id="focusBigClock">${fmtFocusMMSS(rem)}</div>
+      <div class="row" style="justify-content:center;margin-bottom:12px;gap:6px">
+        ${[15, 25, 45, 50].map(m => `<button type="button" class="sm ${curMin === m ? 'primary' : 'ghost'}" data-act="focus-preset" data-min="${m}">${m}m</button>`).join('')}
+        <input type="number" id="focusCustomMin" min="1" max="180" value="${curMin}" style="width:62px;padding:4px 7px;font-size:12.5px;text-align:center" aria-label="custom minutes">
+        <button type="button" class="ghost sm" data-act="focus-set-custom">set</button>
+      </div>
+      <div class="row" style="justify-content:center;gap:8px;margin-bottom:14px">
+        <button type="button" class="primary" data-act="focus-toggle-run">${focusTimer.running ? 'pause' : 'start focus'}</button>
+        <button type="button" class="ghost" data-act="focus-reset">reset</button>
+      </div>
+      <label class="toggle-row" style="margin-bottom:8px">
+        <div>
+          <div style="font-weight:800;font-size:13px">soft rain / brown noise</div>
+          <div class="mute" style="font-size:11.5px">gentle built-in cozy background sound (works offline).</div>
+        </div>
+        <input type="checkbox" id="focusNoiseToggle" ${focusTimer.noiseOn ? 'checked' : ''}>
+      </label>
+      <div class="mute" style="font-size:11.5px;text-align:center">finishing a session gives your pet +1 heart~</div>
+    `);
   }
 
   function fmtEstTime() {
@@ -6151,6 +6408,30 @@ input, textarea, code,
   let bdMobileEditing = false;
   let bdFocusedBlockId = null;
   let bdSaveTimer = null;
+  let bdLastDeleted = null;
+  let bdUndoTimer = null;
+
+  function pageToPlainText(pg) {
+    if (!pg) return '';
+    const out = [];
+    if ((pg.title || '').trim()) out.push(pg.title.trim(), '');
+    const fmtBlk = (b, indent = '') => {
+      if (b.type === 'toggle') {
+        out.push(`${indent}> ${b.title || 'toggle'}`);
+        ensureToggleChildren(b).forEach(ch => fmtBlk(ch, indent + '  '));
+      } else if (b.type === 'todo') {
+        out.push(`${indent}[${b.done ? 'x' : ' '}] ${b.text || ''}`);
+      } else if (b.type === 'bullet') {
+        out.push(`${indent}- ${b.text || ''}`);
+      } else if (b.type === 'heading') {
+        out.push(`${indent}# ${b.text || ''}`);
+      } else {
+        out.push(`${indent}${b.text || ''}`);
+      }
+    };
+    ensurePageBlocks(pg).forEach(b => fmtBlk(b, ''));
+    return out.join('\n').trim();
+  }
 
   const makeNoteBlockId = () => 'blk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
   function sanitizeInlineHtml(raw) {
@@ -6858,6 +7139,7 @@ input, textarea, code,
             </div>
             <div class="row" style="gap:5px">
               <span class="mute" id="bdSaveStatus" style="font-size:11px"></span>
+              <button type="button" class="sm ghost" data-act="bd-copy-page" title="copy page text to clipboard">copy</button>
               <button type="button" class="sm ghost" data-act="bd-save-as-tpl" title="Save this page layout as a reusable template">Save Template</button>
               <button type="button" class="sm ${cur.pinned ? 'primary' : 'ghost'}" data-act="bd-toggle-pin" title="Pin to top">${cur.pinned ? 'Pinned' : 'Pin'}</button>
               <button type="button" class="sm danger" data-act="bd-delete-page" title="Delete page">Delete</button>
@@ -6913,6 +7195,31 @@ input, textarea, code,
       `;
     }
 
+    if (S.notes && S.notes.collapsed) {
+      el.innerHTML = `
+        <div class="card-head" style="margin-bottom:0">
+          <div class="row" style="gap:8px;min-width:0;flex:1">
+            <h2 class="card-title">Brain Dump <span class="badge">${pages.length} ${pages.length === 1 ? 'page' : 'pages'}</span></h2>
+            ${cur ? `<span class="mute" style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title || 'untitled')}</span>` : ''}
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="primary sm" data-act="bd-new-page">+ new page</button>
+            <button class="ghost sm" data-act="bd-toggle-collapse">expand ▾</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const undoBarHtml = bdLastDeleted ? `
+      <div class="bd-undo-bar">
+        <span>deleted "${esc(bdLastDeleted.title || 'untitled')}"</span>
+        <div class="row" style="gap:6px">
+          <button type="button" class="primary sm" data-act="bd-undo-delete" style="padding:3px 10px;font-size:11.5px">undo</button>
+          <button type="button" class="task-del" data-act="bd-dismiss-undo" aria-label="dismiss">×</button>
+        </div>
+      </div>` : '';
+
     el.innerHTML = `
       <div class="card-head">
         <h2 class="card-title">Brain Dump <span class="badge">${pages.length} ${pages.length === 1 ? 'page' : 'pages'}</span></h2>
@@ -6925,8 +7232,10 @@ input, textarea, code,
           </select>
           <button class="ghost sm" data-act="bd-open-templates">Templates</button>
           <button class="primary sm" data-act="bd-new-page">+ New Page</button>
+          <button class="ghost sm" data-act="bd-toggle-collapse">condense ▴</button>
         </div>
       </div>
+      ${undoBarHtml}
 
       <div class="bd-quick-row">
         <input type="text" id="bdQuickInput" placeholder="quick dump a thought... (add #tags like #school #ideas)" aria-label="Quick dump a thought">
@@ -7877,6 +8186,7 @@ input, textarea, code,
       <div class="card-head" style="margin-bottom:10px">
         <h2 class="card-title">daily check-in <span class="badge">${doneCnt}/${items.length}${items.length && doneCnt === items.length ? ' all done' : ''}</span></h2>
         <div class="row" style="gap:6px">
+          <button class="ghost sm" data-act="dc-mood-cat">mood cat</button>
           <button class="ghost sm" data-act="pet-open-house">breeds &amp; house</button>
           <button class="ghost sm" data-act="dc-customize">customize</button>
           <button class="ghost sm" data-act="dc-toggle-collapse">condense ▴</button>
@@ -8017,8 +8327,136 @@ input, textarea, code,
     `);
   }
 
+  // ========= MONTHLY MOOD CAT MOSAIC (31 PAINTABLE CAT TILES) =========
+  const MOOD_CAT_REGIONS = [
+    // 1-2: ears
+    { d: 1, path: 'M88,88 L72,26 L124,58 Z', tx: 92, ty: 60 },
+    { d: 2, path: 'M212,88 L228,26 L176,58 Z', tx: 208, ty: 60 },
+    // 3-5: forehead
+    { d: 3, path: 'M88,88 L124,58 L130,92 L84,104 Z', tx: 108, ty: 82 },
+    { d: 4, path: 'M124,58 Q150,48 176,58 L170,92 L130,92 Z', tx: 150, ty: 72 },
+    { d: 5, path: 'M176,58 L212,88 L216,104 L170,92 Z', tx: 192, ty: 82 },
+    // 6-9: face & cheeks
+    { d: 6, path: 'M84,104 L130,92 L124,132 L82,126 Q78,115 84,104 Z', tx: 102, ty: 114 },
+    { d: 7, path: 'M130,92 L170,92 L176,132 L124,132 Z', tx: 150, ty: 118 },
+    { d: 8, path: 'M170,92 L216,104 Q222,115 218,126 L176,132 Z', tx: 198, ty: 114 },
+    { d: 9, path: 'M82,126 L124,132 L176,132 L218,126 Q204,152 150,154 Q96,152 82,126 Z', tx: 150, ty: 144 },
+    // 10-12: neck / collar fluff
+    { d: 10, path: 'M98,148 L132,154 L126,178 L86,174 Z', tx: 110, ty: 164 },
+    { d: 11, path: 'M132,154 L168,154 L174,178 L126,178 Z', tx: 150, ty: 166 },
+    { d: 12, path: 'M168,154 L202,148 L214,174 L174,178 Z', tx: 190, ty: 164 },
+    // 13-16: upper body quilt
+    { d: 13, path: 'M86,174 L126,178 L118,208 L74,204 Q78,186 86,174 Z', tx: 100, ty: 192 },
+    { d: 14, path: 'M126,178 L150,178 L150,210 L118,208 Z', tx: 135, ty: 194 },
+    { d: 15, path: 'M150,178 L174,178 L182,208 L150,210 Z', tx: 165, ty: 194 },
+    { d: 16, path: 'M174,178 L214,174 Q222,186 226,204 L182,208 Z', tx: 200, ty: 192 },
+    // 17-20: mid belly quilt
+    { d: 17, path: 'M74,204 L118,208 L114,238 L70,234 Q68,218 74,204 Z', tx: 94, ty: 222 },
+    { d: 18, path: 'M118,208 L150,210 L150,240 L114,238 Z', tx: 133, ty: 224 },
+    { d: 19, path: 'M150,210 L182,208 L186,238 L150,240 Z', tx: 167, ty: 224 },
+    { d: 20, path: 'M182,208 L226,204 Q232,218 230,234 L186,238 Z', tx: 206, ty: 222 },
+    // 21-24: lower haunches & sitting base
+    { d: 21, path: 'M70,234 L114,238 L108,266 Q80,264 70,234 Z', tx: 94, ty: 251 },
+    { d: 22, path: 'M114,238 L150,240 L148,268 L108,266 Z', tx: 131, ty: 254 },
+    { d: 23, path: 'M150,240 L186,238 L192,266 L148,268 Z', tx: 169, ty: 254 },
+    { d: 24, path: 'M186,238 L230,234 Q220,264 192,266 Z', tx: 206, ty: 251 },
+    // 25-26: cute front paws
+    { d: 25, path: 'M108,266 L148,268 Q144,288 124,288 Q106,288 108,266 Z', tx: 127, ty: 277 },
+    { d: 26, path: 'M148,268 L192,266 Q194,288 176,288 Q156,288 148,268 Z', tx: 171, ty: 277 },
+    // 27-31: curled fluffy tail wrapping up the right side
+    { d: 27, path: 'M218,256 Q244,258 258,244 L244,228 Q232,238 224,238 Z', tx: 238, ty: 245 },
+    { d: 28, path: 'M244,228 L258,244 Q278,226 280,202 L260,200 Q258,216 244,228 Z', tx: 264, ty: 220 },
+    { d: 29, path: 'M260,200 L280,202 Q284,176 272,156 L254,166 Q262,182 260,200 Z', tx: 270, ty: 180 },
+    { d: 30, path: 'M254,166 L272,156 Q262,134 240,132 L238,150 Q248,152 254,166 Z', tx: 254, ty: 147 },
+    { d: 31, path: 'M238,150 L240,132 Q220,130 220,148 Q222,156 238,150 Z', tx: 229, ty: 143 }
+  ];
+  let moodCatYear = new Date().getFullYear();
+  let moodCatMonth = new Date().getMonth();
+  let moodCatSelectedDay = null;
+
+  function openMoodCatModal(yr = moodCatYear, mo = moodCatMonth, pickDay = moodCatSelectedDay) {
+    moodCatYear = yr;
+    moodCatMonth = mo;
+    const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+    const estToday = getEstTodayKey();
+    const monthPrefix = `${yr}-${pad2(mo + 1)}-`;
+    if (!pickDay || !pickDay.startsWith(monthPrefix)) {
+      pickDay = estToday.startsWith(monthPrefix) ? estToday : `${monthPrefix}01`;
+    }
+    moodCatSelectedDay = pickDay;
+    const dc = S.dailyCheck || { items: [], moods: [], logs: {} };
+    const moods = dc.moods || [];
+    const moodMap = new Map(moods.map(m => [m.id, m]));
+    const monthLabel = new Date(yr, mo, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+    let paintedCnt = 0;
+    const tilesHtml = MOOD_CAT_REGIONS.map(r => {
+      if (r.d > daysInMonth) {
+        return `<path d="${r.path}" fill="var(--bg-soft)" stroke="var(--line)" stroke-width="1.2" opacity="0.45"/>`;
+      }
+      const dk = `${yr}-${pad2(mo + 1)}-${pad2(r.d)}`;
+      const log = dc.logs && dc.logs[dk];
+      const moodObj = log && log.mood ? moodMap.get(log.mood) : null;
+      if (moodObj) paintedCnt++;
+      const fill = moodObj ? moodObj.color : 'var(--card)';
+      const isSel = dk === moodCatSelectedDay;
+      const doneN = log && log.done ? Object.keys(log.done).filter(k => log.done[k]).length : 0;
+      return `
+        <g data-act="mood-cat-pick" data-day="${dk}">
+          <path class="mood-cat-tile ${isSel ? 'selected' : ''}" d="${r.path}" fill="${esc(fill)}" fill-opacity="${moodObj ? '0.88' : '1'}" stroke="var(--line)" stroke-width="1.4">
+            <title>${dk}${moodObj ? ' · ' + moodObj.label : ' · no mood yet'}${doneN ? ' · ' + doneN + ' check-ins' : ''}</title>
+          </path>
+          <text class="mood-cat-num ${moodObj ? 'painted' : ''}" x="${r.tx}" y="${r.ty}">${r.d}</text>
+        </g>`;
+    }).join('');
+
+    const selLog = (dc.logs && dc.logs[moodCatSelectedDay]) || { done: {}, mood: '' };
+    const selMood = selLog.mood ? moodMap.get(selLog.mood) : null;
+    const selDoneN = selLog.done ? Object.keys(selLog.done).filter(k => selLog.done[k]).length : 0;
+    const selNice = parseKey(moodCatSelectedDay).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+    openModal(`
+      <div class="modal-head">
+        <h3>monthly mood cat <span class="badge">${paintedCnt}/${daysInMonth} painted</span></h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <button class="ghost sm" data-act="mood-cat-nav" data-dir="-1">‹ prev</button>
+        <strong style="font-size:14px">${esc(monthLabel)}</strong>
+        <button class="ghost sm" data-act="mood-cat-nav" data-dir="1">next ›</button>
+      </div>
+      <div class="mood-cat-stage">
+        <svg class="mood-cat-svg" viewBox="48 16 244 282" role="img" aria-label="monthly mood cat mosaic">
+          ${tilesHtml}
+          <!-- Cute cat facial features overlaid cleanly on top -->
+          <circle cx="122" cy="112" r="4.2" fill="#3a2d37"/>
+          <circle cx="178" cy="112" r="4.2" fill="#3a2d37"/>
+          <circle cx="123.5" cy="110.5" r="1.4" fill="#fff"/>
+          <circle cx="179.5" cy="110.5" r="1.4" fill="#fff"/>
+          <path d="M146,120 L150,124 L154,120 Z" fill="#e889a2"/>
+          <path d="M141,126 Q146,131 150,125 Q154,131 159,126" fill="none" stroke="#3a2d37" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M74,114 L92,116 M72,122 L90,121 M226,114 L208,116 M228,122 L210,121" stroke="#3a2d37" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+        </svg>
+        <div class="mute" style="font-size:11.5px;text-align:center">tap any numbered patch on the cat to view or paint that day's mood~</div>
+      </div>
+      <div style="padding:10px 12px;border-radius:15px;background:var(--bg);border:1.5px solid var(--line)">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <strong style="font-size:13px">${esc(selNice)} ${selMood ? '· ' + esc(selMood.label) : '· unpainted'}</strong>
+          <span class="mute" style="font-size:11.5px">${selDoneN} check-in${selDoneN === 1 ? '' : 's'}</span>
+        </div>
+        <div class="dc-mood-grid">
+          ${moods.map(m => `
+            <button type="button" class="dc-mood-pill ${selLog.mood === m.id ? 'active' : ''}" style="--m-col:${esc(m.color)}" data-act="mood-cat-paint" data-day="${esc(moodCatSelectedDay)}" data-mood="${esc(m.id)}">
+              <span class="dc-mood-dot"></span><span>${esc(m.label)}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+    `);
+  }
+
   function renderAll() {
     renderHeader();
+    renderQuickLinks();
     renderSpotlight();
     renderDailyCheck();
     renderGCal();
@@ -9536,6 +9974,129 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       return;
     }
 
+    // Quick-Links Bar Actions
+    if (act === 'ql-open-modal') { openQuickLinksModal(null); return; }
+    if (act === 'ql-edit') { openQuickLinksModal(btn.dataset.id); return; }
+    if (act === 'ql-pick-icon' && draftQuickLink) {
+      draftQuickLink.icon = btn.dataset.val || 'globe';
+      document.querySelectorAll('[data-act="ql-pick-icon"]').forEach(elI => elI.classList.toggle('active', elI.dataset.val === draftQuickLink.icon));
+      return;
+    }
+    if (act === 'ql-pick-color' && draftQuickLink) {
+      draftQuickLink.color = btn.dataset.val || '#e47397';
+      document.querySelectorAll('[data-act="ql-pick-color"]').forEach(sw => sw.classList.toggle('active', sw.dataset.val.toLowerCase() === draftQuickLink.color.toLowerCase()));
+      return;
+    }
+    if (act === 'ql-save' && draftQuickLink) {
+      const label = (document.getElementById('qlLabelInput')?.value || '').trim().toLowerCase();
+      const url = (document.getElementById('qlUrlInput')?.value || '').trim();
+      if (!label) return showToast('enter a link name first');
+      if (!url) return showToast('enter a url first');
+      if (!Array.isArray(S.quickLinks)) S.quickLinks = [];
+      const item = { id: draftQuickLink.id, label, url, icon: draftQuickLink.icon || 'globe', color: draftQuickLink.color || '#e47397' };
+      const idx = S.quickLinks.findIndex(x => x.id === item.id);
+      if (idx >= 0) S.quickLinks[idx] = item;
+      else S.quickLinks.push(item);
+      S.quickLinksUpdatedAt = Date.now();
+      saveState();
+      renderQuickLinks();
+      openQuickLinksModal(null);
+      showToast(idx >= 0 ? 'link updated' : 'link added');
+      return;
+    }
+    if (act === 'ql-del') {
+      S.quickLinks = (S.quickLinks || []).filter(x => x.id !== btn.dataset.id);
+      S.quickLinksUpdatedAt = Date.now();
+      saveState();
+      renderQuickLinks();
+      openQuickLinksModal(null);
+      showToast('link removed');
+      return;
+    }
+
+    // Mini Focus Timer Actions
+    if (act === 'open-focus') { openFocusModal(); return; }
+    if (act === 'focus-preset') {
+      const mins = Math.max(1, Math.min(180, Number(btn.dataset.min) || 25));
+      focusTimer.running = false;
+      focusTimer.totalSec = mins * 60;
+      focusTimer.remainSec = mins * 60;
+      focusTimer.endAt = 0;
+      updateFocusPillUi();
+      openFocusModal();
+      return;
+    }
+    if (act === 'focus-set-custom') {
+      const mins = Math.max(1, Math.min(180, parseInt(document.getElementById('focusCustomMin')?.value, 10) || 25));
+      focusTimer.running = false;
+      focusTimer.totalSec = mins * 60;
+      focusTimer.remainSec = mins * 60;
+      focusTimer.endAt = 0;
+      updateFocusPillUi();
+      openFocusModal();
+      return;
+    }
+    if (act === 'focus-toggle-run') {
+      if (focusTimer.running) {
+        focusTimer.remainSec = getFocusRemainingSec();
+        focusTimer.running = false;
+        focusTimer.endAt = 0;
+        if (focusTimer.noiseOn) setBrownNoise(false);
+      } else {
+        if (focusTimer.remainSec <= 0) focusTimer.remainSec = focusTimer.totalSec;
+        focusTimer.endAt = Date.now() + focusTimer.remainSec * 1000;
+        focusTimer.running = true;
+        playCozySound('pop');
+      }
+      updateFocusPillUi();
+      openFocusModal();
+      return;
+    }
+    if (act === 'focus-reset') {
+      focusTimer.running = false;
+      focusTimer.remainSec = focusTimer.totalSec;
+      focusTimer.endAt = 0;
+      if (focusTimer.noiseOn) setBrownNoise(false);
+      updateFocusPillUi();
+      openFocusModal();
+      return;
+    }
+
+    // Monthly Mood Cat Actions
+    if (act === 'dc-mood-cat') {
+      const nowD = parseKey(getEstTodayKey());
+      openMoodCatModal(nowD.getFullYear(), nowD.getMonth(), getEstTodayKey());
+      return;
+    }
+    if (act === 'mood-cat-nav') {
+      const dir = Number(btn.dataset.dir || 0);
+      const dt = new Date(moodCatYear, moodCatMonth + dir, 1);
+      openMoodCatModal(dt.getFullYear(), dt.getMonth(), null);
+      return;
+    }
+    if (act === 'mood-cat-pick') {
+      openMoodCatModal(moodCatYear, moodCatMonth, btn.dataset.day);
+      return;
+    }
+    if (act === 'mood-cat-paint') {
+      const dk = btn.dataset.day;
+      const mid = btn.dataset.mood;
+      if (dk && mid) {
+        const log = getDailyCheckDayLog(dk);
+        const wasSame = log.mood === mid;
+        log.mood = wasSame ? '' : mid;
+        S.dailyCheckUpdatedAt = Date.now();
+        saveState();
+        if (!wasSame) {
+          playCozySound('pop');
+          spawnCuteBurst(btn, 6, 'hearts');
+        }
+        renderDailyCheck();
+        openMoodCatModal(moodCatYear, moodCatMonth, dk);
+      }
+      return;
+    }
+
     // Interactive Mewo Mascot, Sound Toggle & Sticker Boops
     if (act === 'pet-mascot') {
       const wrap = document.getElementById('mascotWrap');
@@ -10061,11 +10622,61 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       }
       return;
     }
+    if (act === 'bd-toggle-collapse') {
+      if (!S.notes) S.notes = { pages: [], migratedV2: true };
+      S.notes.collapsed = !S.notes.collapsed;
+      S.notesUpdatedAt = Date.now();
+      saveState();
+      renderNotes();
+      return;
+    }
+    if (act === 'bd-copy-page') {
+      const pg = getNoteById(bdSelectedId);
+      if (!pg) return;
+      const txt = pageToPlainText(pg);
+      if (navigator.clipboard && txt) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          playCozySound('pop');
+          showToast('copied note to clipboard');
+        } catch (_) {
+          showToast('could not access clipboard');
+        }
+      } else {
+        showToast('note is empty');
+      }
+      return;
+    }
+    if (act === 'bd-undo-delete') {
+      if (bdLastDeleted && Array.isArray(bdLastDeleted.pages)) {
+        if (!S.notes || !Array.isArray(S.notes.pages)) S.notes = { pages: [], migratedV2: true };
+        S.notes.pages = [...bdLastDeleted.pages, ...S.notes.pages];
+        bdSelectedId = bdLastDeleted.prevSelectedId || bdLastDeleted.pages[0]?.id || bdSelectedId;
+        bdLastDeleted = null;
+        clearTimeout(bdUndoTimer);
+        S.notesUpdatedAt = Date.now();
+        saveState();
+        renderNotes();
+        playCozySound('chime');
+        showToast('restored deleted page');
+      }
+      return;
+    }
+    if (act === 'bd-dismiss-undo') {
+      bdLastDeleted = null;
+      clearTimeout(bdUndoTimer);
+      renderNotes();
+      return;
+    }
     if (act === 'bd-delete-page') {
       const pg = getNoteById(bdSelectedId);
       if (!pg) return;
       const desc = getNoteDescendantIds(pg.id);
       desc.add(pg.id);
+      const removedPages = S.notes.pages.filter(p => desc.has(p.id));
+      bdLastDeleted = { title: pg.title || 'untitled', pages: structuredClone(removedPages), prevSelectedId: pg.id };
+      clearTimeout(bdUndoTimer);
+      bdUndoTimer = setTimeout(() => { bdLastDeleted = null; renderNotes(); }, 12000);
       const fallbackParent = pg.parentId || null;
       S.notes.pages = S.notes.pages.filter(p => !desc.has(p.id));
       bdSelectedId = fallbackParent || (S.notes.pages[0] ? S.notes.pages[0].id : null);
@@ -10073,7 +10684,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       S.notesUpdatedAt = Date.now();
       saveState();
       renderNotes();
-      showToast(desc.size > 1 ? `Deleted page and ${desc.size - 1} sub-page(s)` : 'Page deleted');
+      showToast(desc.size > 1 ? `deleted page + ${desc.size - 1} sub-page(s)` : 'page deleted (tap undo to restore)');
       return;
     }
     if (act === 'bd-fmt') {
@@ -11458,6 +12069,10 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       }
       return;
     }
+    if (t.id === 'focusNoiseToggle') {
+      setBrownNoise(!!t.checked);
+      return;
+    }
     if (t.id === 'toggleAutoTheme') {
       S.profile.autoTheme = !!t.checked;
       S.profile.manualThemePeriod = '';
@@ -12033,7 +12648,22 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       renderAll();
       return;
     }
-    if (S.runningTimer) {
+    if (focusTimer.running) {
+      const rem = getFocusRemainingSec();
+      updateFocusPillUi();
+      document.title = `${fmtFocusMMSS(rem)} · ${S.profile.title || 'mcc'}`;
+      if (rem <= 0) {
+        focusTimer.running = false;
+        focusTimer.remainSec = focusTimer.totalSec;
+        focusTimer.endAt = 0;
+        if (focusTimer.noiseOn) setBrownNoise(false);
+        updateFocusPillUi();
+        playCozySound('celebrate');
+        creditPetHeart(`focus:${Date.now()}`, 1, 'focus session complete!!');
+        renderDailyCheck();
+        if (backdrop.classList.contains('open') && document.getElementById('focusBigClock')) openFocusModal();
+      }
+    } else if (S.runningTimer) {
       const el = getRunningElapsed();
       const disp = S.runningTimer.mode === 'pomodoro'
         ? Math.max(0, S.runningTimer.targetSec - el)
