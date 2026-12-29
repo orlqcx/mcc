@@ -343,14 +343,24 @@ body {
 .mascot-btn:active { transform: scale(0.92) rotate(2deg); }
 .mascot-btn.petted { animation: dcSquishPop 0.48s cubic-bezier(.34,1.56,.64,1); }
 .mascot-bubble {
-  position: absolute; left: 50%; top: -14px; transform: translate(-50%, -100%);
+  position: absolute; left: -4px; top: -12px; transform: translateY(-100%);
   background: var(--card); border: 2px solid var(--accent); color: var(--ink);
-  font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-  white-space: nowrap; box-shadow: 0 5px 14px -4px var(--shadow);
-  pointer-events: none; z-index: 20; animation: dcSquishPop 0.34s cubic-bezier(.34,1.56,.64,1);
+  font-size: 12px; font-weight: 800; padding: 7px 11px; border-radius: 16px;
+  min-width: 140px; max-width: min(320px, 78vw); width: max-content;
+  display: inline-flex; align-items: center; gap: 8px; line-height: 1.35;
+  box-shadow: 0 6px 18px -6px var(--shadow);
+  pointer-events: auto; z-index: 30; animation: dcSquishPop 0.34s cubic-bezier(.34,1.56,.64,1);
 }
+.mascot-bubble-txt { flex: 1; min-width: 0; white-space: normal; word-break: break-word; }
+.mascot-bubble-edit {
+  padding: 2px 7px; font-size: 10.5px; font-weight: 800; border-radius: 999px;
+  background: var(--accent-soft); border: 1px solid var(--line); color: var(--accent-deep);
+  flex-shrink: 0; cursor: pointer;
+}
+:root[data-theme="dark"] .mascot-bubble-edit { color: var(--accent); }
+.mascot-bubble-edit:hover { border-color: var(--accent); }
 .mascot-bubble::after {
-  content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%) rotate(45deg);
+  content: ""; position: absolute; left: 24px; bottom: -6px; transform: rotate(45deg);
   width: 9px; height: 9px; background: var(--card); border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
 }
 .greet-pill {
@@ -2645,7 +2655,7 @@ input, textarea, code,
 .bd-blk-input, .bd-title-input, .bd-blk-toggle-title, .bd-blk-toggle-body,
 .bd-tree-title, .bd-subpage-card, .task-txt, .spot-txt,
 .sh-item-title, .sh-item-note, .sh-layer-name, .hl-text, .dl-title,
-.gcal-ev-block, .gcal-ag-title, .gcal-mo-ev, .ev-detail-val {
+.gcal-ev-block, .gcal-ag-title, .gcal-mo-ev, .ev-detail-val, .mascot-bubble-txt {
   text-transform: none !important;
 }
 
@@ -3234,6 +3244,19 @@ input, textarea, code,
     if (!['dots', 'grid', 'gingham', 'clean'].includes(s.profile.bgPattern)) s.profile.bgPattern = 'dots';
     if (!['paper', 'glass'].includes(s.profile.cardStyle)) s.profile.cardStyle = 'paper';
     if (!['sparkles', 'petals', 'snow', 'rain', 'off'].includes(s.profile.ambientSky)) s.profile.ambientSky = 'sparkles';
+    if (!Array.isArray(s.profile.mascotQuotes)) {
+      s.profile.mascotQuotes = [
+        'small steps still move you forward.',
+        "you don't have to finish everything today, just begin.",
+        "be gentle with yourself — you're growing.",
+        'progress, not perfection.',
+        'rest is part of the work too.',
+        'every good day starts with one kind moment.',
+        'future you is already proud of you.'
+      ];
+    } else {
+      s.profile.mascotQuotes = s.profile.mascotQuotes.map(q => String(q || '').trim()).filter(Boolean);
+    }
     if (!Array.isArray(s.profile.stickers)) s.profile.stickers = [];
     if (!s.gcal) s.gcal = {};
     if (s.gcal.tasksMode !== 'cloud') s.gcal.tasksMode = 'google';
@@ -3907,6 +3930,56 @@ input, textarea, code,
   }
 
   let mascotBubbleTimer = null;
+  let mascotLastQuoteIdx = -1;
+  let mascotEditingIdx = -1;
+  const DEFAULT_MASCOT_QUOTES = [
+    'small steps still move you forward.',
+    "you don't have to finish everything today, just begin.",
+    "be gentle with yourself — you're growing.",
+    'progress, not perfection.',
+    'rest is part of the work too.',
+    'every good day starts with one kind moment.',
+    'future you is already proud of you.'
+  ];
+
+  function openMascotQuotesModal(editIdx = -1) {
+    mascotEditingIdx = editIdx;
+    const quotes = Array.isArray(S.profile.mascotQuotes) ? S.profile.mascotQuotes : [];
+    const editingVal = (editIdx >= 0 && editIdx < quotes.length) ? quotes[editIdx] : '';
+    openModal(`
+      <div class="modal-head">
+        <h3>icon inspirational quotes</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="mute" style="font-size:12px;margin-bottom:10px">tap your header icon anytime to pop up one of your saved quotes.</div>
+      <div class="field">
+        <label>your quotes (${quotes.length})</label>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:240px;overflow-y:auto">
+          ${quotes.map((q, idx) => `
+            <div class="drink-manage-row">
+              <div class="mascot-bubble-txt" style="font-size:13px;font-weight:700;padding-right:6px">"${esc(q)}"</div>
+              <div class="row" style="gap:5px;flex-shrink:0">
+                <button class="sm ghost" data-act="mq-edit" data-idx="${idx}">edit</button>
+                <button class="sm danger" data-act="mq-del" data-idx="${idx}">×</button>
+              </div>
+            </div>`).join('') || '<div class="mute" style="font-size:12px">no quotes yet — add your favorite one below!</div>'}
+        </div>
+        <div class="drink-editor-box">
+          <div style="font-weight:800;font-size:13px;margin-bottom:6px">${editIdx >= 0 ? 'edit quote' : 'add a quote'}</div>
+          <div class="field" style="margin-bottom:8px">
+            <textarea id="mqQuoteInput" rows="2" placeholder="write an inspirational quote or reminder...">${esc(editingVal)}</textarea>
+          </div>
+          <div class="row" style="justify-content:space-between">
+            <button class="sm ghost" data-act="mq-reset-defaults">restore defaults</button>
+            <div class="row" style="gap:6px">
+              ${editIdx >= 0 ? '<button class="sm ghost" data-act="mq-open-modal">cancel edit</button>' : ''}
+              <button class="primary sm" data-act="mq-save">${editIdx >= 0 ? 'save quote' : '+ add quote'}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `);
+  }
 
   // 1. Header + Banner + Stickers
   function renderHeader() {
@@ -8997,12 +9070,15 @@ input, textarea, code,
         </div>
       </div>
       <div class="field">
-        <label>Mascot / Profile PNG</label>
+        <label>Mascot / Profile PNG &amp; Quotes</label>
         <div class="upload-box">
           <div class="upload-preview">${S.profile.mascotPng ? `<img src="${S.profile.mascotPng}" alt="">` : `<img src="icon-192.png" alt="Mascot">`}</div>
           <div style="flex:1;min-width:150px">
             <input type="file" id="mascotPngFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;width:100%">
-            ${S.profile.mascotPng ? '<div class="row" style="margin-top:6px"><button class="sm ghost" data-act="recrop-mascot">Crop</button><button class="sm ghost" data-act="clear-mascot-png">Reset Default</button></div>' : ''}
+            <div class="row" style="margin-top:6px">
+              <button class="sm ghost" data-act="mq-open-modal">edit icon quotes (${(S.profile.mascotQuotes || []).length})</button>
+              ${S.profile.mascotPng ? '<button class="sm ghost" data-act="recrop-mascot">Crop</button><button class="sm ghost" data-act="clear-mascot-png">Reset Default</button>' : ''}
+            </div>
           </div>
         </div>
       </div>
@@ -10363,19 +10439,16 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       return;
     }
 
-    // Interactive Mewo Mascot, Sound Toggle & Sticker Boops
+    // Interactive Mewo Mascot (Inspirational Quotes), Sound Toggle & Sticker Boops
     if (act === 'pet-mascot') {
       const wrap = document.getElementById('mascotWrap');
       const mBtn = document.getElementById('mascotBtn');
-      const lines = [
-        'mew~ u got this!',
-        'purr... proud of u!',
-        'soft paws cheering~',
-        'cozy vibes only~',
-        'take a little sip of water~',
-        'one tiny step at a time~',
-        'mewo loves u~'
-      ];
+      const lines = (S.profile.mascotQuotes && S.profile.mascotQuotes.length) ? S.profile.mascotQuotes : DEFAULT_MASCOT_QUOTES;
+      let pickIdx = Math.floor(Math.random() * lines.length);
+      if (lines.length > 1 && pickIdx === mascotLastQuoteIdx) {
+        pickIdx = (pickIdx + 1) % lines.length;
+      }
+      mascotLastQuoteIdx = pickIdx;
       if (mBtn) {
         mBtn.classList.remove('petted');
         void mBtn.offsetWidth;
@@ -10386,13 +10459,59 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       if (wrap) {
         const old = wrap.querySelector('.mascot-bubble');
         if (old) old.remove();
-        const bub = document.createElement('span');
+        const bub = document.createElement('div');
         bub.className = 'mascot-bubble';
-        bub.textContent = lines[Math.floor(Math.random() * lines.length)];
+        bub.innerHTML = `<span class="mascot-bubble-txt">${esc(lines[pickIdx])}</span><button type="button" class="mascot-bubble-edit" data-act="mq-open-modal" title="add or edit quotes">edit</button>`;
+        const scheduleHide = () => {
+          clearTimeout(mascotBubbleTimer);
+          mascotBubbleTimer = setTimeout(() => bub.remove(), 4600);
+        };
+        bub.addEventListener('mouseenter', () => clearTimeout(mascotBubbleTimer));
+        bub.addEventListener('mouseleave', scheduleHide);
         wrap.appendChild(bub);
-        clearTimeout(mascotBubbleTimer);
-        mascotBubbleTimer = setTimeout(() => bub.remove(), 2400);
+        scheduleHide();
       }
+      return;
+    }
+    if (act === 'mq-open-modal') {
+      const old = document.querySelector('#mascotWrap .mascot-bubble');
+      if (old) old.remove();
+      openMascotQuotesModal(-1);
+      return;
+    }
+    if (act === 'mq-edit') {
+      openMascotQuotesModal(Number(btn.dataset.idx));
+      return;
+    }
+    if (act === 'mq-save') {
+      const txt = (document.getElementById('mqQuoteInput')?.value || '').trim();
+      if (!txt) return showToast('write a quote first~');
+      if (!Array.isArray(S.profile.mascotQuotes)) S.profile.mascotQuotes = [...DEFAULT_MASCOT_QUOTES];
+      if (mascotEditingIdx >= 0 && mascotEditingIdx < S.profile.mascotQuotes.length) {
+        S.profile.mascotQuotes[mascotEditingIdx] = txt;
+      } else {
+        S.profile.mascotQuotes.push(txt);
+      }
+      saveState();
+      playCozySound('chime');
+      openMascotQuotesModal(-1);
+      showToast('quote saved~');
+      return;
+    }
+    if (act === 'mq-del') {
+      const idx = Number(btn.dataset.idx);
+      if (Array.isArray(S.profile.mascotQuotes) && idx >= 0 && idx < S.profile.mascotQuotes.length) {
+        S.profile.mascotQuotes.splice(idx, 1);
+        saveState();
+        openMascotQuotesModal(-1);
+      }
+      return;
+    }
+    if (act === 'mq-reset-defaults') {
+      S.profile.mascotQuotes = [...DEFAULT_MASCOT_QUOTES];
+      saveState();
+      openMascotQuotesModal(-1);
+      showToast('default quotes restored~');
       return;
     }
     if (act === 'toggle-sounds') {
