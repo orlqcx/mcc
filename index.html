@@ -2693,13 +2693,45 @@ input, textarea, code,
 .bd-blk-input, .bd-title-input, .bd-blk-toggle-title, .bd-blk-toggle-body,
 .bd-tree-title, .bd-subpage-card, .task-txt, .spot-txt,
 .sh-item-title, .sh-item-note, .sh-layer-name, .hl-text, .dl-title,
-.gcal-ev-block, .gcal-ag-title, .gcal-mo-ev, .ev-detail-val, .mascot-bubble-txt {
+.gcal-ev-block, .gcal-ag-title, .gcal-mo-ev, .ev-detail-val, .mascot-bubble-txt,
+#bdPrintSheet, #bdPrintSheet * {
   text-transform: none !important;
+}
+
+/* Clean In-Page Print / Save-as-PDF Sheet (zero popups — works inside macOS & iOS web apps!) */
+#bdPrintSheet { display: none; }
+@media print {
+  body.printing-note {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #221c21 !important;
+  }
+  body.printing-note > *:not(#bdPrintSheet) { display: none !important; }
+  body.printing-note #bdPrintSheet {
+    display: block !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    color: #221c21;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 8px 4px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  #bdPrintSheet .bdp-page { margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid #ddd; }
+  #bdPrintSheet .bdp-page:last-child { border-bottom: 0; }
+  #bdPrintSheet h1 { font-size: 21px; margin: 0 0 6px; font-weight: 800; }
+  #bdPrintSheet h2 { font-size: 16px; margin: 14px 0 5px; font-weight: 800; }
+  #bdPrintSheet .bdp-tags { font-size: 11.5px; color: #666; margin-bottom: 10px; }
+  #bdPrintSheet .bdp-line { margin: 3px 0; white-space: pre-wrap; word-break: break-word; }
+  #bdPrintSheet .bdp-done { text-decoration: line-through; color: #777; }
+  #bdPrintSheet .bdp-toggle { margin: 10px 0; padding: 8px 12px; border-left: 3px solid #d8c8d4; background: #faf8fa; }
+  #bdPrintSheet .bdp-toggle-title { font-weight: 800; margin-bottom: 4px; }
 }
 
 </style>
 </head>
 <body>
+<div id="bdPrintSheet" aria-hidden="true"></div>
 <div class="cozy-motes" id="ambientSky" aria-hidden="true"></div>
 <div class="app">
   <!-- Optional Custom PNG Cover Banner -->
@@ -6833,8 +6865,45 @@ input, textarea, code,
     }
   }
 
+  function buildNotesPrintHtml(scope = 'page') {
+    const pages = getNotePages();
+    const cur = getNoteById(bdSelectedId);
+    const ordered = [];
+    const seen = new Set();
+    const collect = (pg, depth = 0) => {
+      if (!pg || seen.has(pg.id)) return;
+      seen.add(pg.id);
+      ordered.push({ pg, depth });
+      if (scope !== 'page') {
+        sortNoteList(getNoteChildren(pg.id)).forEach(ch => collect(ch, depth + 1));
+      }
+    };
+    if (scope === 'page' || scope === 'subtree') {
+      if (cur) collect(cur, 0);
+    } else {
+      sortNoteList(getNoteChildren(null)).forEach(r => collect(r, 0));
+      pages.forEach(p => collect(p, 0));
+    }
+    const renderBlk = b => {
+      const inner = b.html ? sanitizeInlineHtml(b.html) : esc(b.text || '');
+      if (b.type === 'toggle') {
+        const kids = ensureToggleChildren(b).map(renderBlk).join('');
+        return `<div class="bdp-toggle"><div class="bdp-toggle-title">▸ ${esc(b.title || 'toggle')}</div>${kids}</div>`;
+      }
+      if (b.type === 'heading') return `<h2>${inner}</h2>`;
+      if (b.type === 'todo') return `<div class="bdp-line ${b.done ? 'bdp-done' : ''}">${b.done ? '☑' : '☐'} ${inner}</div>`;
+      if (b.type === 'bullet') return `<div class="bdp-line">• ${inner}</div>`;
+      return inner ? `<div class="bdp-line">${inner}</div>` : '<div class="bdp-line">&nbsp;</div>';
+    };
+    return ordered.map(({ pg, depth }) => {
+      const pad = depth ? ` style="margin-left:${Math.min(depth, 3) * 16}px"` : '';
+      const tags = (pg.tags && pg.tags.length) ? `<div class="bdp-tags">${pg.tags.map(t => '#' + esc(t)).join(' ')}</div>` : '';
+      return `<article class="bdp-page"${pad}><h1>${esc(pg.title || 'Untitled')}</h1>${tags}${ensurePageBlocks(pg).map(renderBlk).join('')}</article>`;
+    }).join('');
+  }
+
   let bdExportScope = 'page';
-  let bdExportFmt = 'md';
+  let bdExportFmt = 'txt';
   function openNoteExportModal(scope = bdExportScope, fmt = bdExportFmt) {
     const cur = getNoteById(bdSelectedId);
     const pages = getNotePages();
@@ -11653,21 +11722,33 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
       playCozySound('chime');
       showToast(`downloaded ${slug}.${ext}`);
       return;
     }
     if (act === 'bd-exp-print') {
-      const txt = buildNotesExportText(bdExportScope, 'txt');
-      if (!txt) return showToast('nothing to print yet');
-      const w = window.open('', '_blank', 'noopener,noreferrer');
-      if (!w) return showToast('allow popups to open print/pdf view');
+      const htmlOut = buildNotesPrintHtml(bdExportScope);
+      if (!htmlOut) return showToast('nothing to print yet');
+      const sheet = document.getElementById('bdPrintSheet');
+      if (!sheet) return;
       const cur = getNoteById(bdSelectedId);
+      const prevTitle = document.title;
       const docTitle = bdExportScope === 'all' ? 'brain dump' : ((cur && cur.title) || 'brain dump note');
-      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(docTitle)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;max-width:740px;margin:36px auto;padding:0 24px;color:#332a30;line-height:1.65;white-space:pre-wrap;font-size:14px}@media print{body{margin:18px}}</style></head><body>${esc(txt)}</body></html>`);
-      w.document.close();
-      setTimeout(() => { try { w.print(); } catch (_) {} }, 180);
+      sheet.innerHTML = htmlOut;
+      document.body.classList.add('printing-note');
+      document.title = docTitle;
+      const cleanup = () => {
+        document.body.classList.remove('printing-note');
+        sheet.innerHTML = '';
+        document.title = prevTitle;
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(() => {
+        try { window.print(); } catch (_) {}
+        setTimeout(cleanup, 1200);
+      }, 60);
       return;
     }
     if (act === 'bd-undo-delete') {
