@@ -6723,26 +6723,164 @@ input, textarea, code,
   let bdLastDeleted = null;
   let bdUndoTimer = null;
 
-  function pageToPlainText(pg) {
+  function htmlToMarkdownInline(raw) {
+    if (!raw) return '';
+    const tmp = document.createElement('div');
+    tmp.innerHTML = String(raw);
+    const walk = node => {
+      if (node.nodeType === 3) return node.nodeValue || '';
+      if (node.nodeType !== 1) return '';
+      const tag = node.tagName.toUpperCase();
+      if (tag === 'BR') return '\n';
+      const inner = Array.from(node.childNodes).map(walk).join('');
+      if (!inner) return '';
+      if (tag === 'STRONG' || tag === 'B') return `**${inner}**`;
+      if (tag === 'EM' || tag === 'I') return `*${inner}*`;
+      if (tag === 'S' || tag === 'STRIKE') return `~~${inner}~~`;
+      return inner;
+    };
+    return Array.from(tmp.childNodes).map(walk).join('').replace(/\n+$/, '');
+  }
+
+  function formatSinglePageExport(pg, fmt = 'md', depth = 0) {
     if (!pg) return '';
     const out = [];
-    if ((pg.title || '').trim()) out.push(pg.title.trim(), '');
+    const title = (pg.title || 'Untitled').trim();
+    const hPrefix = '#'.repeat(Math.min(depth + 1, 4));
+    if (fmt === 'md') {
+      out.push(`${hPrefix} ${title}`);
+      if (pg.tags && pg.tags.length) out.push(pg.tags.map(t => `#${t}`).join(' '));
+      out.push('');
+    } else {
+      out.push(depth > 0 ? `${'  '.repeat(depth)}${title}` : title);
+      if (pg.tags && pg.tags.length) out.push(`${'  '.repeat(depth)}${pg.tags.map(t => `#${t}`).join(' ')}`);
+      out.push('');
+    }
     const fmtBlk = (b, indent = '') => {
+      const txt = (fmt === 'md' && b.html) ? htmlToMarkdownInline(b.html) : (b.text || '');
       if (b.type === 'toggle') {
-        out.push(`${indent}> ${b.title || 'toggle'}`);
+        const tTitle = b.title || 'toggle';
+        out.push(fmt === 'md' ? `${indent}### ${tTitle}` : `${indent}▸ ${tTitle}`);
         ensureToggleChildren(b).forEach(ch => fmtBlk(ch, indent + '  '));
       } else if (b.type === 'todo') {
-        out.push(`${indent}[${b.done ? 'x' : ' '}] ${b.text || ''}`);
+        out.push(fmt === 'md' ? `${indent}- [${b.done ? 'x' : ' '}] ${txt}` : `${indent}${b.done ? '☑' : '☐'} ${txt}`);
       } else if (b.type === 'bullet') {
-        out.push(`${indent}- ${b.text || ''}`);
+        out.push(fmt === 'md' ? `${indent}- ${txt}` : `${indent}• ${txt}`);
       } else if (b.type === 'heading') {
-        out.push(`${indent}# ${b.text || ''}`);
+        out.push(fmt === 'md' ? `${indent}## ${txt}` : `${indent}${txt}`);
       } else {
-        out.push(`${indent}${b.text || ''}`);
+        out.push(`${indent}${txt}`);
       }
     };
     ensurePageBlocks(pg).forEach(b => fmtBlk(b, ''));
     return out.join('\n').trim();
+  }
+
+  function buildNotesExportText(scope = 'page', fmt = 'md') {
+    const pages = getNotePages();
+    const cur = getNoteById(bdSelectedId);
+    const collectSubtree = (rootPg, depth = 0, acc = []) => {
+      if (!rootPg) return acc;
+      acc.push(formatSinglePageExport(rootPg, fmt, depth));
+      sortNoteList(getNoteChildren(rootPg.id)).forEach(ch => collectSubtree(ch, depth + 1, acc));
+      return acc;
+    };
+    const sep = fmt === 'md' ? '\n\n---\n\n' : '\n\n────────────────────\n\n';
+    if (scope === 'page') {
+      return cur ? formatSinglePageExport(cur, fmt, 0) : '';
+    }
+    if (scope === 'subtree') {
+      return cur ? collectSubtree(cur, 0, []).join(sep) : '';
+    }
+    const roots = sortNoteList(getNoteChildren(null));
+    const allChunks = [];
+    const seen = new Set();
+    const walkAll = (pg, depth = 0) => {
+      if (!pg || seen.has(pg.id)) return;
+      seen.add(pg.id);
+      allChunks.push(formatSinglePageExport(pg, fmt, depth));
+      sortNoteList(getNoteChildren(pg.id)).forEach(ch => walkAll(ch, depth + 1));
+    };
+    roots.forEach(r => walkAll(r, 0));
+    pages.forEach(p => { if (!seen.has(p.id)) walkAll(p, 0); });
+    return allChunks.join(sep);
+  }
+
+  function pageToPlainText(pg) {
+    return formatSinglePageExport(pg, 'txt', 0);
+  }
+
+  async function copyTextReliable(txt) {
+    if (!txt) return false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        return true;
+      } catch (_) {}
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  let bdExportScope = 'page';
+  let bdExportFmt = 'md';
+  function openNoteExportModal(scope = bdExportScope, fmt = bdExportFmt) {
+    const cur = getNoteById(bdSelectedId);
+    const pages = getNotePages();
+    if (!cur && scope !== 'all') scope = 'all';
+    bdExportScope = scope;
+    bdExportFmt = fmt;
+    const subCount = cur ? getNoteDescendantIds(cur.id).size : 0;
+    const preview = buildNotesExportText(scope, fmt);
+    const ext = fmt === 'md' ? '.md' : '.txt';
+    const curTitle = cur ? (cur.title || 'untitled') : 'brain dump';
+
+    openModal(`
+      <div class="modal-head">
+        <h3>export brain dump</h3>
+        <button class="icon-btn sm" data-act="close-modal">✕</button>
+      </div>
+      <div class="row" style="align-items:flex-start;margin-bottom:10px;gap:12px">
+        <div class="field" style="flex:1.4;margin:0">
+          <label>what to export</label>
+          <div class="theme-seg-row">
+            ${cur ? `<button type="button" class="theme-seg-btn ${scope === 'page' ? 'active' : ''}" data-act="bd-exp-scope" data-val="page">this page</button>` : ''}
+            ${cur && subCount ? `<button type="button" class="theme-seg-btn ${scope === 'subtree' ? 'active' : ''}" data-act="bd-exp-scope" data-val="subtree">+ ${subCount} sub-page${subCount === 1 ? '' : 's'}</button>` : ''}
+            <button type="button" class="theme-seg-btn ${scope === 'all' ? 'active' : ''}" data-act="bd-exp-scope" data-val="all">all pages (${pages.length})</button>
+          </div>
+        </div>
+        <div class="field" style="flex:1;margin:0">
+          <label>format</label>
+          <div class="theme-seg-row">
+            <button type="button" class="theme-seg-btn ${fmt === 'md' ? 'active' : ''}" data-act="bd-exp-fmt" data-val="md">markdown (.md)</button>
+            <button type="button" class="theme-seg-btn ${fmt === 'txt' ? 'active' : ''}" data-act="bd-exp-fmt" data-val="txt">plain text (.txt)</button>
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>copyable preview (select any part or copy all)</label>
+        <textarea id="bdExportPreview" readonly rows="11" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.5;white-space:pre-wrap;background:var(--bg)">${esc(preview)}</textarea>
+      </div>
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span class="mute" style="font-size:11.5px">${scope === 'all' ? `${pages.length} pages` : esc(curTitle)} · ${preview.length} chars</span>
+        <div class="row" style="gap:6px">
+          <button type="button" class="ghost sm" data-act="bd-exp-print">print / pdf</button>
+          <button type="button" class="ghost sm" data-act="bd-exp-download">download ${ext}</button>
+          <button type="button" class="primary sm" data-act="bd-exp-copy">copy all</button>
+        </div>
+      </div>
+    `);
   }
 
   const makeNoteBlockId = () => 'blk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
@@ -7459,6 +7597,7 @@ input, textarea, code,
             <div class="row" style="gap:5px">
               <span class="mute" id="bdSaveStatus" style="font-size:11px"></span>
               <button type="button" class="sm ghost" data-act="bd-copy-page" title="copy page text to clipboard">copy</button>
+              <button type="button" class="sm ghost" data-act="bd-open-export" data-scope="page" title="export or select text as .md, .txt, or pdf">export</button>
               <button type="button" class="sm ghost" data-act="bd-save-as-tpl" title="Save this page layout as a reusable template">Save Template</button>
               <button type="button" class="sm ${cur.pinned ? 'primary' : 'ghost'}" data-act="bd-toggle-pin" title="Pin to top">${cur.pinned ? 'Pinned' : 'Pin'}</button>
               <button type="button" class="sm danger" data-act="bd-delete-page" title="Delete page">Delete</button>
@@ -7549,6 +7688,7 @@ input, textarea, code,
             <option value="title" ${bdSortBy === 'title' ? 'selected' : ''}>Sort: A–Z</option>
             <option value="tag" ${bdSortBy === 'tag' ? 'selected' : ''}>Sort: By Tag</option>
           </select>
+          <button class="ghost sm" data-act="bd-open-export" data-scope="all">export</button>
           <button class="ghost sm" data-act="bd-open-templates">Templates</button>
           <button class="primary sm" data-act="bd-new-page">+ New Page</button>
           <button class="ghost sm" data-act="bd-toggle-collapse">condense ▴</button>
@@ -11461,17 +11601,73 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       const pg = getNoteById(bdSelectedId);
       if (!pg) return;
       const txt = pageToPlainText(pg);
-      if (navigator.clipboard && txt) {
-        try {
-          await navigator.clipboard.writeText(txt);
-          playCozySound('pop');
-          showToast('copied note to clipboard');
-        } catch (_) {
-          showToast('could not access clipboard');
-        }
+      if (!txt) return showToast('note is empty');
+      const ok = await copyTextReliable(txt);
+      if (ok) {
+        playCozySound('pop');
+        showToast('copied note to clipboard');
       } else {
-        showToast('note is empty');
+        openNoteExportModal('page', 'txt');
       }
+      return;
+    }
+    if (act === 'bd-open-export') {
+      openNoteExportModal(btn.dataset.scope || 'page', bdExportFmt);
+      return;
+    }
+    if (act === 'bd-exp-scope') {
+      openNoteExportModal(btn.dataset.val || 'page', bdExportFmt);
+      return;
+    }
+    if (act === 'bd-exp-fmt') {
+      openNoteExportModal(bdExportScope, btn.dataset.val || 'md');
+      return;
+    }
+    if (act === 'bd-exp-copy') {
+      const ta = document.getElementById('bdExportPreview');
+      const txt = ta ? ta.value : buildNotesExportText(bdExportScope, bdExportFmt);
+      if (!txt) return showToast('nothing to copy yet');
+      const ok = await copyTextReliable(txt);
+      if (ok) {
+        playCozySound('chime');
+        showToast('copied to clipboard~');
+      } else if (ta) {
+        ta.focus();
+        ta.select();
+        showToast('selected text — press cmd+c to copy');
+      }
+      return;
+    }
+    if (act === 'bd-exp-download') {
+      const txt = buildNotesExportText(bdExportScope, bdExportFmt);
+      if (!txt) return showToast('nothing to export yet');
+      const cur = getNoteById(bdSelectedId);
+      const slug = (bdExportScope === 'all' ? 'brain-dump-all' : ((cur && cur.title) || 'note'))
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'note';
+      const ext = bdExportFmt === 'md' ? 'md' : 'txt';
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      playCozySound('chime');
+      showToast(`downloaded ${slug}.${ext}`);
+      return;
+    }
+    if (act === 'bd-exp-print') {
+      const txt = buildNotesExportText(bdExportScope, 'txt');
+      if (!txt) return showToast('nothing to print yet');
+      const w = window.open('', '_blank', 'noopener,noreferrer');
+      if (!w) return showToast('allow popups to open print/pdf view');
+      const cur = getNoteById(bdSelectedId);
+      const docTitle = bdExportScope === 'all' ? 'brain dump' : ((cur && cur.title) || 'brain dump note');
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(docTitle)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;max-width:740px;margin:36px auto;padding:0 24px;color:#332a30;line-height:1.65;white-space:pre-wrap;font-size:14px}@media print{body{margin:18px}}</style></head><body>${esc(txt)}</body></html>`);
+      w.document.close();
+      setTimeout(() => { try { w.print(); } catch (_) {} }, 180);
       return;
     }
     if (act === 'bd-undo-delete') {
