@@ -9878,8 +9878,15 @@ body.in-goals-view #goals2027Shell { display: block; }
     peach: 'linear-gradient(135deg, #fde2cf 0%, #fbe8c6 55%, #f9d0dd 100%)',
     mint: 'linear-gradient(135deg, #cdeee1 0%, #d8e9fb 55%, #f5ddf0 100%)'
   };
+  const G27_VALID_TABS = ['home', 'year', 'goals', 'habits', 'memories', 'balance', 'dreams', 'addsup'];
   let inGoalsView = false;
-  let g27Tab = 'home'; // home | year | goals | habits | memories | balance | dreams | addsup
+  let g27Tab = 'home';
+  try {
+    inGoalsView = localStorage.getItem('mcc.view.v1') === 'goals2027';
+    const savedTab = localStorage.getItem('mcc.g27tab.v1');
+    if (savedTab && G27_VALID_TABS.includes(savedTab)) g27Tab = savedTab;
+  } catch (_) {}
+  if (inGoalsView) document.body.classList.add('in-goals-view');
   let g27YearCatFilter = '';
   let g27MemFilter = 'all'; // all | sketch | memory
   let g27SelectedBigId = null;
@@ -9962,6 +9969,7 @@ body.in-goals-view #goals2027Shell { display: block; }
 
   function openGoals2027View(forceSplash = false) {
     inGoalsView = true;
+    try { localStorage.setItem('mcc.view.v1', 'goals2027'); } catch (_) {}
     document.body.classList.add('in-goals-view');
     renderGoals2027();
     if (forceSplash || !S.goals2027.introSeen) {
@@ -9974,6 +9982,7 @@ body.in-goals-view #goals2027Shell { display: block; }
   function closeGoals2027View() {
     closeG27Splash(true);
     inGoalsView = false;
+    try { localStorage.setItem('mcc.view.v1', 'home'); } catch (_) {}
     document.body.classList.remove('in-goals-view');
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -12420,6 +12429,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     if (act === 'g27-replay-splash') { playG27Splash(); return; }
     if (act === 'g27-nav') {
       g27Tab = btn.dataset.tab || 'home';
+      try { localStorage.setItem('mcc.g27tab.v1', g27Tab); } catch (_) {}
       playCozySound('pop');
       renderGoals2027();
       return;
@@ -12688,6 +12698,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     if (act === 'g27-open-big') {
       g27SelectedBigId = btn.dataset.id;
       g27Tab = 'goals';
+      try { localStorage.setItem('mcc.g27tab.v1', g27Tab); } catch (_) {}
       renderGoals2027();
       return;
     }
