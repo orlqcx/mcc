@@ -4055,6 +4055,21 @@ body.in-goals-view #goals2027Shell { display: block; }
       const legacyCat = { money: 'study', love: 'memories', work: 'study', home: 'reset' };
       g.littleGoals.forEach(it => { if (legacyCat[it.cat]) it.cat = legacyCat[it.cat]; });
       g.bigGoals.forEach(bg => { if (legacyCat[bg.cat]) bg.cat = legacyCat[bg.cat]; });
+      // Auto-heal any already-flipped memory that still left an old "saved a new sketch" little goal
+      g.littleGoals.forEach(lg => {
+        if (lg.text === 'saved a new sketch' && lg.cat === 'art' && lg.date) {
+          const hasSkOnDay = g.memories.some(m => m.date === lg.date && m.kind === 'sketch');
+          const hasMemOnDay = g.memories.some(m => m.date === lg.date && m.kind !== 'sketch');
+          if (!hasSkOnDay && hasMemOnDay) {
+            const matchedMem = g.memories.find(m => m.date === lg.date && m.kind !== 'sketch');
+            lg.text = (matchedMem && matchedMem.caption) || 'saved a 2027 memory';
+            lg.cat = 'memories';
+            lg.bigGoalId = '';
+            const skHab = g.habits.find(h => h.id === 'gh-sketch');
+            if (skHab && skHab.logs && skHab.logs[lg.date]) skHab.logs[lg.date] = false;
+          }
+        }
+      });
     }
     return s;
   }
@@ -9866,6 +9881,39 @@ body.in-goals-view #goals2027Shell { display: block; }
     return { goal, thisWeekCount: thisWeek.length, thisWeek, thisYearCount, total: logs.length };
   }
 
+  function syncG27MemorySideEffects(m, wasSketch) {
+    if (!m) return;
+    const isSketch = m.kind === 'sketch';
+    if (wasSketch !== isSketch) {
+      const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
+      if (skBg) skBg.hoursLogged = Math.max(0, (Number(skBg.hoursLogged) || 0) + (isSketch ? 1 : -1));
+    }
+    // Sync the sketching habit for that date
+    const skHab = (S.goals2027.habits || []).find(h => h.id === 'gh-sketch');
+    if (skHab && m.date) {
+      if (!skHab.logs) skHab.logs = {};
+      const anySketchThatDay = (S.goals2027.memories || []).some(x => x.date === m.date && x.kind === 'sketch');
+      if (isSketch) skHab.logs[m.date] = true;
+      else if (wasSketch && !anySketchThatDay) skHab.logs[m.date] = false;
+    }
+    // Sync the auto-logged little goal linked to this memory/sketch
+    const lg = (S.goals2027.littleGoals || []).find(x =>
+      x.memId === m.id ||
+      (!x.memId && x.date === m.date && (x.text === 'saved a new sketch' || x.text === 'saved a 2027 memory' || (m.caption && x.text === m.caption)))
+    );
+    if (lg) {
+      lg.memId = m.id;
+      lg.cat = isSketch ? 'art' : 'memories';
+      lg.bigGoalId = isSketch ? 'bg-sketch' : '';
+      lg.date = m.date || lg.date;
+      if (m.caption) {
+        lg.text = m.caption;
+      } else if (lg.text === 'saved a new sketch' || lg.text === 'saved a 2027 memory') {
+        lg.text = isSketch ? 'saved a new sketch' : 'saved a 2027 memory';
+      }
+    }
+  }
+
   function g27Touch() {
     S.goals2027UpdatedAt = Date.now();
     saveState();
@@ -12390,7 +12438,8 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       const caption = (document.getElementById('g27MemCap')?.value || '').trim();
       const note = (document.getElementById('g27MemNote')?.value || '').trim();
       if (!Array.isArray(S.goals2027.memories)) S.goals2027.memories = [];
-      S.goals2027.memories.unshift({ id: 'mem-' + Date.now(), kind, date, caption, note, photo: pendingG27MemPhoto, createdAt: Date.now() });
+      const memId = 'mem-' + Date.now();
+      S.goals2027.memories.unshift({ id: memId, kind, date, caption, note, photo: pendingG27MemPhoto, createdAt: Date.now() });
       pendingG27MemPhoto = '';
       if (kind === 'sketch') {
         const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
@@ -12400,6 +12449,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       }
       S.goals2027.littleGoals.unshift({
         id: 'lg-m-' + Date.now(),
+        memId,
         text: caption || (kind === 'sketch' ? 'saved a new sketch' : 'saved a 2027 memory'),
         cat: kind === 'sketch' ? 'art' : 'memories',
         date,
@@ -12418,8 +12468,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       if (m) {
         const wasSketch = m.kind === 'sketch';
         m.kind = wasSketch ? 'memory' : 'sketch';
-        const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
-        if (skBg) skBg.hoursLogged = Math.max(0, (Number(skBg.hoursLogged) || 0) + (wasSketch ? -1 : 1));
+        syncG27MemorySideEffects(m, wasSketch);
         g27Touch();
         playCozySound('pop');
         renderGoals2027();
@@ -12462,10 +12511,7 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
         m.note = (document.getElementById('g27MemEditNote')?.value || '').trim();
         m.date = document.getElementById('g27MemEditDate')?.value || m.date;
         m.kind = nextKind;
-        if (wasSketch !== (nextKind === 'sketch')) {
-          const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
-          if (skBg) skBg.hoursLogged = Math.max(0, (Number(skBg.hoursLogged) || 0) + (wasSketch ? -1 : 1));
-        }
+        syncG27MemorySideEffects(m, wasSketch);
         g27Touch();
         closeModal();
         renderGoals2027();
@@ -12474,7 +12520,18 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       return;
     }
     if (act === 'g27-del-mem') {
+      const removed = (S.goals2027.memories || []).find(x => x.id === btn.dataset.id);
       S.goals2027.memories = (S.goals2027.memories || []).filter(x => x.id !== btn.dataset.id);
+      if (removed) {
+        if (removed.kind === 'sketch') {
+          const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
+          if (skBg) skBg.hoursLogged = Math.max(0, (Number(skBg.hoursLogged) || 0) - 1);
+          const skHab = (S.goals2027.habits || []).find(h => h.id === 'gh-sketch');
+          const anyLeft = (S.goals2027.memories || []).some(x => x.date === removed.date && x.kind === 'sketch');
+          if (skHab && skHab.logs && removed.date && !anyLeft) skHab.logs[removed.date] = false;
+        }
+        S.goals2027.littleGoals = (S.goals2027.littleGoals || []).filter(lg => lg.memId !== removed.id);
+      }
       g27Touch();
       closeModal();
       renderGoals2027();
