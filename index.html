@@ -2799,9 +2799,9 @@ body.in-goals-view #goals2027Shell { display: block; }
   .g27-frame { grid-template-columns: 1fr; }
 }
 .g27-serif {
-  font-family: "Iowan Old Style", "New York", "Palatino Linotype", Georgia, serif;
-  font-style: italic;
-  font-weight: 500;
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 900;
   color: var(--accent-deep);
 }
 :root[data-theme="dark"] .g27-serif { color: var(--accent); }
@@ -3132,7 +3132,7 @@ body.in-goals-view #goals2027Shell { display: block; }
     </div>
     <div class="sticker-shelf" id="stickerShelf"></div>
     <div class="top-actions">
-      <button class="ghost sm goals-pill-btn" id="goalsViewBtn" data-act="open-goals-view" title="open 2027 goals & year studio">✦ 2027 goals</button>
+      <button class="ghost sm goals-pill-btn" id="goalsViewBtn" data-act="open-goals-view" title="open 2027 goals & year studio">2027 goals</button>
       <button class="ghost sm focus-pill" id="focusPillBtn" data-act="open-focus" title="mini focus timer (+1 pet heart when finished)">focus 25:00</button>
       <button class="ghost sm" id="soundBtn" data-act="toggle-sounds" title="toggle cozy tap chimes">sound on</button>
       <button class="ghost sm" id="syncStatusBtn" data-act="open-sync">Cloud Sync</button>
@@ -10883,7 +10883,7 @@ body.in-goals-view #goals2027Shell { display: block; }
       bodyHtml = `
         <div class="g27-hero-head">
           <h1 class="g27-hero-title">and it all <span class="g27-serif">adds up</span></h1>
-          <button class="${g27ShowDecember ? 'primary' : 'ghost'} sm" data-act="g27-toggle-dec">${g27ShowDecember ? 'showing december ✦' : 'show me december →'}</button>
+          <button class="${g27ShowDecember ? 'primary' : 'ghost'} sm" data-act="g27-toggle-dec">${g27ShowDecember ? 'showing december' : 'show me december →'}</button>
         </div>
         <div class="g27-glass">
           <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
@@ -10920,7 +10920,7 @@ body.in-goals-view #goals2027Shell { display: block; }
           <div class="g27-nav-list">
             ${navItems.map(n => `
               <button type="button" class="g27-nav-btn ${g27Tab === n.id ? 'active' : ''}" data-act="g27-nav" data-tab="${n.id}">
-                <span class="g27-nav-ico">${n.ico}</span><span>${n.label}</span>
+                <span>${n.label}</span>
               </button>`).join('')}
           </div>
           <div class="g27-side-foot">
@@ -10928,7 +10928,7 @@ body.in-goals-view #goals2027Shell { display: block; }
             <div style="font-size:24px;font-weight:900;line-height:1">${stats.pct}%</div>
             <div class="mute" style="font-size:11px">${stats.totalDone} of 365 little goals</div>
             <div class="g27-mini-bar"><i style="width:${stats.pct}%"></i></div>
-            <button type="button" class="ghost sm" style="margin-top:4px;font-size:11px;padding:4px 8px" data-act="g27-replay-splash">✦ replay 2027 intro</button>
+            <button type="button" class="ghost sm" style="margin-top:4px;font-size:11px;padding:4px 8px" data-act="g27-replay-splash">replay 2027 intro</button>
           </div>
         </aside>
 
