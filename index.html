@@ -4080,16 +4080,18 @@ body.in-goals-view #goals2027Shell { display: block; }
       g.littleGoals.forEach(it => { if (legacyCat[it.cat]) it.cat = legacyCat[it.cat]; });
       g.bigGoals.forEach(bg => { if (legacyCat[bg.cat]) bg.cat = legacyCat[bg.cat]; });
       // One-time cleanup: move auto-logged sketch/memory/gym items out of daily littleGoals into the weekly mix
-      if (!g.weeklyMixV1) {
+      if (!g.weeklyMixV2) {
         const autoDropIds = new Set(['lg-sketch', 'lg-mem']);
         g.littleGoals = g.littleGoals.filter(lg => {
           if (autoDropIds.has(lg.id)) return false;
           if (lg.memId) return false;
           if (String(lg.id || '').startsWith('lg-m-') || String(lg.id || '').startsWith('lg-gym-')) return false;
           if (lg.text === 'saved a new sketch' || lg.text === 'saved a 2027 memory') return false;
+          if (g.memories.some(m => m.caption && m.caption === lg.text && m.date === lg.date)) return false;
           return true;
         });
         g.weeklyMixV1 = true;
+        g.weeklyMixV2 = true;
       }
     }
     return s;
