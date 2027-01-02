@@ -3032,6 +3032,41 @@ body.in-goals-view #goals2027Shell { display: block; }
 }
 .g27-dream-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
+/* Flexible 3x/Week Gym Dots & Sketches/Memories Scrapbook Dump */
+.g27-gym-dots { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; }
+.g27-gym-dot {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px dashed var(--line);
+  background: var(--bg); display: grid; place-items: center; font-size: 12px; font-weight: 900; color: transparent;
+  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), background 0.2s ease, border-color 0.2s ease;
+}
+.g27-gym-dot.on {
+  border-style: solid; border-color: transparent;
+  background: linear-gradient(135deg, #ee7ca8, #6cb4ee); color: #fff;
+  box-shadow: 0 4px 10px -3px rgba(108, 180, 238, 0.55);
+}
+.g27-mem-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 13px;
+}
+.g27-mem-card {
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+  padding: 9px 9px 11px; display: flex; flex-direction: column; gap: 7px;
+  box-shadow: 0 8px 20px -14px var(--shadow);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.g27-mem-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.g27-mem-thumb {
+  width: 100%; aspect-ratio: 4 / 3; border-radius: 11px; overflow: hidden;
+  background: var(--bg-soft); cursor: pointer; position: relative;
+}
+.g27-mem-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.g27-mem-cap {
+  font-size: 12.5px; font-weight: 700; line-height: 1.35; color: var(--ink);
+  word-break: break-word; text-transform: none !important;
+}
+.g27-mem-drop {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+
 /* Animated 2027 Floating Pills Intro Splash */
 #g27Splash {
   position: fixed; inset: 0; z-index: 200;
@@ -3942,67 +3977,105 @@ body.in-goals-view #goals2027Shell { display: block; }
       })).filter(q => q.label && q.url);
     }
     const todayEstKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const makeFreshGoalsV2 = () => ({
+      introSeen: false,
+      presetV2Applied: true,
+      year: 2027,
+      gymWeeklyGoal: 3,
+      gymLogs: [],
+      memories: [],
+      littleGoals: [
+        { id: 'lg-sleep', text: 'get 8+ hours of sleep tonight', cat: 'body', date: todayEstKey, done: false, bigGoalId: 'bg-sleep' },
+        { id: 'lg-water', text: 'drink plenty of water today', cat: 'body', date: todayEstKey, done: false, bigGoalId: 'bg-sleep' },
+        { id: 'lg-sketch', text: '15 min quick sketch', cat: 'art', date: todayEstKey, done: false, bigGoalId: 'bg-sketch' },
+        { id: 'lg-mem', text: 'capture 1 little memory photo', cat: 'memories', date: todayEstKey, done: false, bigGoalId: '' }
+      ],
+      bigGoals: [
+        {
+          id: 'bg-gym', title: 'consistent gym routine (3x/week)', cat: 'body', unit: 'workouts', hoursLogged: 0, targetHours: 150, weeklyHours: 3,
+          milestones: [
+            { id: 'ms-g1', text: 'first 3-workout week', done: false },
+            { id: 'ms-g2', text: '1 month consistent', done: false },
+            { id: 'ms-g3', text: '50 workouts logged', done: false },
+            { id: 'ms-g4', text: '150 workouts in 2027!', done: false }
+          ]
+        },
+        {
+          id: 'bg-sketch', title: 'sketching practice', cat: 'art', unit: 'sketches', hoursLogged: 0, targetHours: 100, weeklyHours: 2.5,
+          milestones: [
+            { id: 'ms-s1', text: 'first 10 sketches dumped', done: false },
+            { id: 'ms-s2', text: 'try a new style', done: false },
+            { id: 'ms-s3', text: '50 sketches saved', done: false },
+            { id: 'ms-s4', text: '100 sketches in 2027!', done: false }
+          ]
+        },
+        {
+          id: 'bg-sleep', title: '8+ hrs sleep & hydration', cat: 'body', unit: 'days', hoursLogged: 0, targetHours: 200, weeklyHours: 5,
+          milestones: [
+            { id: 'ms-r1', text: 'first 7-day 8hr streak', done: false },
+            { id: 'ms-r2', text: '30 rested & hydrated days', done: false },
+            { id: 'ms-r3', text: '100 rested nights', done: false },
+            { id: 'ms-r4', text: '200 rested nights!', done: false }
+          ]
+        },
+        {
+          id: 'bg-reset', title: 'weekly sunday reset', cat: 'reset', unit: 'resets', hoursLogged: 0, targetHours: 52, weeklyHours: 1,
+          milestones: [
+            { id: 'ms-u1', text: 'january resets done', done: false },
+            { id: 'ms-u2', text: 'spring room refresh', done: false },
+            { id: 'ms-u3', text: '26 cozy sundays', done: false },
+            { id: 'ms-u4', text: 'full year of resets!', done: false }
+          ]
+        }
+      ],
+      habits: [
+        { id: 'gh-sleep', name: 'sleep 8+ hrs', color: '#b28ae8', logs: {} },
+        { id: 'gh-water', name: 'drink water', color: '#6cb4ee', logs: {} },
+        { id: 'gh-sketch', name: 'sketching', color: '#ee7ca8', logs: {} },
+        { id: 'gh-gym', name: 'gym workout', color: '#f29ab4', logs: {} },
+        { id: 'gh-reset', name: 'sunday reset', color: '#72c4a8', logs: {} }
+      ],
+      dreams: [
+        { id: 'dr-sketchbook', title: 'a full 2027 sketchbook', sub: 'sketches & doodles all year', pct: 5, cover: 'rose', photo: '' },
+        { id: 'dr-album', title: '2027 memory album', sub: 'little moments worth keeping', pct: 5, cover: 'sky', photo: '' },
+        { id: 'dr-strong', title: 'strong & well-rested', sub: '3x/wk gym · 8h+ sleep · hydrated', pct: 10, cover: 'lavender', photo: '' },
+        { id: 'dr-sunday', title: 'peaceful cozy weeks', sub: 'sunday resets & calm spaces', pct: 10, cover: 'mint', photo: '' }
+      ]
+    });
     if (!s.goals2027 || typeof s.goals2027 !== 'object') {
-      s.goals2027 = {
-        introSeen: false,
-        year: 2027,
-        savings: { title: 'dream trip fund', saved: 150, target: 1200 },
-        littleGoals: [
-          { id: 'lg-1', text: 'read 15 pages before bed', cat: 'mind', date: todayEstKey, done: false, bigGoalId: 'bg-books' },
-          { id: 'lg-2', text: '20 min sunny walk or stretch', cat: 'body', date: todayEstKey, done: false, bigGoalId: 'bg-run' },
-          { id: 'lg-3', text: 'tidy one little corner', cat: 'home', date: todayEstKey, done: false, bigGoalId: '' }
-        ],
-        bigGoals: [
-          {
-            id: 'bg-books', title: 'read 24 books', cat: 'mind', hoursLogged: 8, targetHours: 96, weeklyHours: 3,
-            milestones: [
-              { id: 'ms-1', text: 'pick first 3 books', done: true },
-              { id: 'ms-2', text: 'finish 6 books', done: false },
-              { id: 'ms-3', text: 'halfway · 12 books', done: false },
-              { id: 'ms-4', text: 'reach 24 books!', done: false }
-            ]
-          },
-          {
-            id: 'bg-run', title: 'run 5 kilometers', cat: 'body', hoursLogged: 4, targetHours: 40, weeklyHours: 2.5,
-            milestones: [
-              { id: 'ms-5', text: 'walk + jog 2k', done: true },
-              { id: 'ms-6', text: '3k nonstop', done: false },
-              { id: 'ms-7', text: '4k steady pace', done: false },
-              { id: 'ms-8', text: 'full 5k finish!', done: false }
-            ]
-          },
-          {
-            id: 'bg-save', title: 'save for a dreamy trip', cat: 'money', hoursLogged: 6, targetHours: 48, weeklyHours: 2,
-            milestones: [
-              { id: 'ms-9', text: 'set travel budget', done: true },
-              { id: 'ms-10', text: 'save first $400', done: false },
-              { id: 'ms-11', text: 'book flights & stay', done: false },
-              { id: 'ms-12', text: 'pack & go!', done: false }
-            ]
-          }
-        ],
-        habits: [
-          { id: 'gh-1', name: 'read 10 pages', color: '#ee7ca8', logs: {} },
-          { id: 'gh-2', name: 'move for 20 min', color: '#6cb4ee', logs: {} },
-          { id: 'gh-3', name: 'drink water', color: '#72c4a8', logs: {} },
-          { id: 'gh-4', name: 'phone away early', color: '#b28ae8', logs: {} }
-        ],
-        dreams: [
-          { id: 'dr-1', title: 'a dreamy week away', sub: 'cafe mornings & slow walks', pct: 25, cover: 'sky', photo: '' },
-          { id: 'dr-2', title: '24 cozy books', sub: 'stories that stay with me', pct: 15, cover: 'rose', photo: '' },
-          { id: 'dr-3', title: 'pottery or art class', sub: 'making something by hand', pct: 10, cover: 'lavender', photo: '' },
-          { id: 'dr-4', title: 'a home i love', sub: 'soft light, plants & calm', pct: 40, cover: 'peach', photo: '' }
-        ]
-      };
+      s.goals2027 = makeFreshGoalsV2();
     } else {
       const g = s.goals2027;
       g.introSeen = !!g.introSeen;
       g.year = Number(g.year) || 2027;
-      if (!g.savings || typeof g.savings !== 'object') g.savings = { title: 'dream trip fund', saved: 0, target: 1200 };
+      if (typeof g.gymWeeklyGoal !== 'number' || g.gymWeeklyGoal < 1) g.gymWeeklyGoal = 3;
+      if (!Array.isArray(g.gymLogs)) g.gymLogs = [];
+      if (!Array.isArray(g.memories)) g.memories = [];
       if (!Array.isArray(g.littleGoals)) g.littleGoals = [];
       if (!Array.isArray(g.bigGoals)) g.bigGoals = [];
       if (!Array.isArray(g.habits)) g.habits = [];
       if (!Array.isArray(g.dreams)) g.dreams = [];
+      // One-time upgrade from initial placeholder defaults to personalized 2027 goals (preserves any custom items!)
+      if (!g.presetV2Applied) {
+        const fresh = makeFreshGoalsV2();
+        const oldBgIds = new Set(['bg-books', 'bg-run', 'bg-save']);
+        const oldHabIds = new Set(['gh-1', 'gh-2', 'gh-3', 'gh-4']);
+        const oldDrIds = new Set(['dr-1', 'dr-2', 'dr-3', 'dr-4']);
+        const oldLgIds = new Set(['lg-1', 'lg-2', 'lg-3']);
+        const customBgs = g.bigGoals.filter(b => !oldBgIds.has(b.id));
+        const customHabs = g.habits.filter(h => !oldHabIds.has(h.id));
+        const customDrs = g.dreams.filter(d => !oldDrIds.has(d.id));
+        const customLgs = g.littleGoals.filter(l => !oldLgIds.has(l.id));
+        g.bigGoals = [...fresh.bigGoals, ...customBgs];
+        g.habits = [...fresh.habits, ...customHabs];
+        g.dreams = [...fresh.dreams, ...customDrs];
+        g.littleGoals = [...fresh.littleGoals, ...customLgs];
+        g.presetV2Applied = true;
+      }
+      // Map any legacy category ids gracefully
+      const legacyCat = { money: 'study', love: 'memories', work: 'study', home: 'reset' };
+      g.littleGoals.forEach(it => { if (legacyCat[it.cat]) it.cat = legacyCat[it.cat]; });
+      g.bigGoals.forEach(bg => { if (legacyCat[bg.cat]) bg.cat = legacyCat[bg.cat]; });
     }
     return s;
   }
@@ -9773,12 +9846,12 @@ body.in-goals-view #goals2027Shell { display: block; }
 
   // ========= 2027 GOALS DREAMY CLOUDS STUDIO & ANIMATED INTRO =========
   const G27_CATS = [
-    { id: 'mind', label: 'mind', color: '#ee7ca8' },
-    { id: 'money', label: 'money', color: '#8a95e8' },
-    { id: 'love', label: 'love', color: '#f29ab4' },
     { id: 'body', label: 'body', color: '#6cb4ee' },
-    { id: 'work', label: 'work', color: '#b28ae8' },
-    { id: 'home', label: 'home', color: '#72c4a8' }
+    { id: 'art', label: 'sketching', color: '#ee7ca8' },
+    { id: 'memories', label: 'memories', color: '#f29ab4' },
+    { id: 'reset', label: 'reset', color: '#72c4a8' },
+    { id: 'mind', label: 'mind', color: '#b28ae8' },
+    { id: 'study', label: 'study', color: '#8a95e8' }
   ];
   const G27_CAT_MAP = Object.fromEntries(G27_CATS.map(c => [c.id, c]));
   const G27_DREAM_COVERS = {
@@ -9789,12 +9862,30 @@ body.in-goals-view #goals2027Shell { display: block; }
     mint: 'linear-gradient(135deg, #cdeee1 0%, #d8e9fb 55%, #f5ddf0 100%)'
   };
   let inGoalsView = false;
-  let g27Tab = 'home'; // home | year | goals | habits | balance | dreams | addsup
+  let g27Tab = 'home'; // home | year | goals | habits | memories | balance | dreams | addsup
   let g27YearCatFilter = '';
+  let g27MemFilter = 'all'; // all | sketch | memory
   let g27SelectedBigId = null;
   let g27ShowDecember = false;
   let g27SplashRaf = 0;
   let draftG27Dream = null;
+  let pendingG27MemPhoto = '';
+
+  function getG27GymStats() {
+    const logs = Array.isArray(S.goals2027.gymLogs) ? S.goals2027.gymLogs : [];
+    const goal = Math.max(1, Number(S.goals2027.gymWeeklyGoal) || 3);
+    const todayEst = getEstTodayKey();
+    const wkStartKey = getWeekStart(todayEst);
+    const wkStartD = parseKey(wkStartKey);
+    const wkEndD = new Date(wkStartD.getFullYear(), wkStartD.getMonth(), wkStartD.getDate() + 6);
+    const thisWeek = logs.filter(l => {
+      const d = parseKey(l.date);
+      return d >= wkStartD && d <= wkEndD;
+    });
+    const yrPrefix = String(S.goals2027.year || 2027) + '-';
+    const thisYearCount = logs.filter(l => String(l.date || '').startsWith(yrPrefix)).length;
+    return { goal, thisWeekCount: thisWeek.length, thisWeek, thisYearCount, total: logs.length };
+  }
 
   function g27Touch() {
     S.goals2027UpdatedAt = Date.now();
@@ -10024,6 +10115,7 @@ body.in-goals-view #goals2027Shell { display: block; }
       { id: 'year', label: 'my year', ico: '◔' },
       { id: 'goals', label: 'my goals', ico: '✦' },
       { id: 'habits', label: 'habits', ico: '◎' },
+      { id: 'memories', label: 'memories & art', ico: '✎' },
       { id: 'balance', label: 'balance', ico: '◈' },
       { id: 'dreams', label: 'dreams', ico: '♡' },
       { id: 'addsup', label: 'it adds up', ico: '↗' }
@@ -10034,8 +10126,7 @@ body.in-goals-view #goals2027Shell { display: block; }
     // ===== TAB 1: HOME =====
     if (g27Tab === 'home') {
       const todayList = (g.littleGoals || []).filter(it => it.date === todayEst);
-      const sav = g.savings || { title: 'dream trip fund', saved: 0, target: 1200 };
-      const savPct = Math.min(100, Math.round(((Number(sav.saved) || 0) / Math.max(1, Number(sav.target) || 1)) * 100));
+      const gymSt = getG27GymStats();
 
       // Last 8 weeks stacked bars
       const weekBuckets = [];
@@ -10105,18 +10196,22 @@ body.in-goals-view #goals2027Shell { display: block; }
 
             <div class="g27-glass" style="flex:1">
               <div class="g27-card-label">
-                <span>${esc(sav.title || 'savings fund')}</span>
-                <button class="ghost sm" style="padding:2px 8px;font-size:11px" data-act="g27-edit-savings">edit</button>
+                <span>gym this week</span>
+                <span class="badge">${gymSt.thisYearCount} in ${g.year}</span>
               </div>
-              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px">
-                <strong style="font-size:24px;letter-spacing:-0.02em">$${Number(sav.saved || 0).toLocaleString()}</strong>
-                <span class="mute" style="font-size:11.5px">of $${Number(sav.target || 0).toLocaleString()}</span>
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+                <strong style="font-size:24px;letter-spacing:-0.02em">${gymSt.thisWeekCount} / ${gymSt.goal}</strong>
+                <span class="mute" style="font-size:11.5px">any days u want~</span>
               </div>
-              <div class="g27-mini-bar" style="height:9px;margin-bottom:9px"><i style="width:${savPct}%"></i></div>
+              <div class="g27-gym-dots">
+                ${Array.from({ length: Math.max(gymSt.goal, gymSt.thisWeekCount) }, (_, idx) => {
+                  const on = idx < gymSt.thisWeekCount;
+                  return `<span class="g27-gym-dot ${on ? 'on' : ''}">${on ? '✓' : ''}</span>`;
+                }).join('')}
+              </div>
               <div class="row" style="gap:6px">
-                <button class="ghost sm" style="font-size:11px;padding:3px 9px" data-act="g27-add-savings" data-amt="10">+$10</button>
-                <button class="ghost sm" style="font-size:11px;padding:3px 9px" data-act="g27-add-savings" data-amt="25">+$25</button>
-                <button class="ghost sm" style="font-size:11px;padding:3px 9px" data-act="g27-add-savings" data-amt="50">+$50</button>
+                <button class="primary sm" style="font-size:11.5px;padding:4px 11px" data-act="g27-log-gym">+ log workout</button>
+                ${gymSt.thisWeekCount > 0 ? '<button class="ghost sm" style="font-size:11px;padding:4px 9px" data-act="g27-undo-gym">undo</button>' : ''}
               </div>
             </div>
           </div>
@@ -10139,7 +10234,7 @@ body.in-goals-view #goals2027Shell { display: block; }
                       <strong style="font-size:12px">${p}%</strong>
                     </div>
                     <strong style="font-size:13.5px;margin-top:2px;text-transform:none">${esc(bg.title)}</strong>
-                    <div class="mute" style="font-size:11px">${bg.hoursLogged || 0} of ${bg.targetHours || 40} hrs</div>
+                    <div class="mute" style="font-size:11px">${bg.hoursLogged || 0} of ${bg.targetHours || 40} ${esc(bg.unit || 'hrs')}</div>
                     <div class="g27-mini-bar" style="width:100%;margin-top:3px"><i style="width:${p}%;background:${c.color}"></i></div>
                   </button>`;
               }).join('') || '<div class="mute">add your first big 2027 goal in my goals~</div>'}
@@ -10315,15 +10410,15 @@ body.in-goals-view #goals2027Shell { display: block; }
             <div class="g27-bento-even">
               <div class="g27-glass">
                 <div class="g27-card-label">
-                  <span>hours that add up</span>
+                  <span>progress that adds up</span>
                   <div class="row" style="gap:5px">
-                    <button class="ghost sm" style="font-size:11px;padding:2px 8px" data-act="g27-log-hrs" data-id="${esc(curBg.id)}" data-hrs="0.5">+0.5h</button>
-                    <button class="primary sm" style="font-size:11px;padding:2px 8px" data-act="g27-log-hrs" data-id="${esc(curBg.id)}" data-hrs="1">+1h</button>
+                    <button class="ghost sm" style="font-size:11px;padding:2px 8px" data-act="g27-log-hrs" data-id="${esc(curBg.id)}" data-hrs="1">+1</button>
+                    <button class="primary sm" style="font-size:11px;padding:2px 8px" data-act="g27-log-hrs" data-id="${esc(curBg.id)}" data-hrs="2">+2</button>
                   </div>
                 </div>
                 <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:8px">
-                  <strong style="font-size:26px">${hrs}h</strong>
-                  <span class="mute" style="font-size:12px">of ${tgtHrs}h goal (${Math.min(100, Math.round((hrs / tgtHrs) * 100))}%)</span>
+                  <strong style="font-size:26px">${hrs}</strong>
+                  <span class="mute" style="font-size:12px">of ${tgtHrs} ${esc(curBg.unit || 'hrs')} (${Math.min(100, Math.round((hrs / tgtHrs) * 100))}%)</span>
                 </div>
                 <svg width="100%" height="96" viewBox="0 0 240 96" preserveAspectRatio="none">
                   <defs>
@@ -10344,18 +10439,18 @@ body.in-goals-view #goals2027Shell { display: block; }
               </div>
 
               <div class="g27-glass" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
-                <div class="g27-card-label" style="margin-bottom:0"><span>how much time do i give it?</span></div>
+                <div class="g27-card-label" style="margin-bottom:0"><span>my weekly pace</span></div>
                 <div>
                   <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:6px">
                     <strong style="font-size:28px" id="g27SliderVal">${wkHrs}</strong>
-                    <span class="mute" style="font-size:13px;font-weight:700">hours a week</span>
+                    <span class="mute" style="font-size:13px;font-weight:700">${esc(curBg.unit || 'hrs')} a week</span>
                   </div>
-                  <input type="range" id="g27WeeklySlider" data-id="${esc(curBg.id)}" min="0.5" max="20" step="0.5" value="${wkHrs}" style="width:100%;accent-color:${cat.color};cursor:pointer">
+                  <input type="range" id="g27WeeklySlider" data-id="${esc(curBg.id)}" min="0.5" max="14" step="0.5" value="${wkHrs}" style="width:100%;accent-color:${cat.color};cursor:pointer">
                 </div>
                 <div style="padding:10px 12px;border-radius:14px;background:var(--accent-soft);border:1.5px solid var(--line)">
                   <div class="mute" style="font-size:11px;font-weight:800">at this pace, i reach it in</div>
                   <div class="g27-serif" id="g27EtaMonth" style="font-size:26px;line-height:1.15;margin-top:2px">${esc(etaMonth)}</div>
-                  <div class="mute" id="g27EtaSub" style="font-size:11px;margin-top:2px">${remHrs <= 0 ? 'goal complete!' : `${monthsFromNow} ${monthsFromNow === 1 ? 'month' : 'months'} from now · ${Math.ceil(remHrs)}h to go`}</div>
+                  <div class="mute" id="g27EtaSub" style="font-size:11px;margin-top:2px">${remHrs <= 0 ? 'goal complete!' : `${monthsFromNow} ${monthsFromNow === 1 ? 'month' : 'months'} from now · ${Math.ceil(remHrs)} ${esc(curBg.unit || 'hrs')} to go`}</div>
                 </div>
               </div>
             </div>
@@ -10396,7 +10491,7 @@ body.in-goals-view #goals2027Shell { display: block; }
                     <strong style="font-size:11.5px;color:var(--mute)">${p}%</strong>
                   </div>
                   <strong style="font-size:13px;text-transform:none">${esc(bg.title)}</strong>
-                  <span class="mute" style="font-size:11px">${bg.hoursLogged || 0} of ${bg.targetHours || 40} hrs</span>
+                  <span class="mute" style="font-size:11px">${bg.hoursLogged || 0} of ${bg.targetHours || 40} ${esc(bg.unit || 'hrs')}</span>
                 </button>`;
             }).join('')}
           </div>
@@ -10530,6 +10625,74 @@ body.in-goals-view #goals2027Shell { display: block; }
             </div>
           </div>
         </div>
+      `;
+    }
+
+    // ===== TAB 4.5: MEMORIES & SKETCHES DUMP =====
+    else if (g27Tab === 'memories') {
+      const mems = Array.isArray(g.memories) ? g.memories : [];
+      const sketchCnt = mems.filter(m => m.kind === 'sketch').length;
+      const memCnt = mems.filter(m => m.kind !== 'sketch').length;
+      const shown = mems.filter(m => g27MemFilter === 'all' ? true : (g27MemFilter === 'sketch' ? m.kind === 'sketch' : m.kind !== 'sketch'));
+
+      bodyHtml = `
+        <div class="g27-hero-head">
+          <h1 class="g27-hero-title">sketches &amp; <span class="g27-serif">memories</span></h1>
+          <div class="row" style="gap:5px">
+            <button type="button" class="sh-tag-pill ${g27MemFilter === 'all' ? 'active' : ''}" data-act="g27-mem-filter" data-val="all">all (${mems.length})</button>
+            <button type="button" class="sh-tag-pill ${g27MemFilter === 'sketch' ? 'active' : ''}" data-act="g27-mem-filter" data-val="sketch"><span class="sh-tag-dot" style="background:#ee7ca8"></span>sketches (${sketchCnt})</button>
+            <button type="button" class="sh-tag-pill ${g27MemFilter === 'memory' ? 'active' : ''}" data-act="g27-mem-filter" data-val="memory"><span class="sh-tag-dot" style="background:#6cb4ee"></span>memories (${memCnt})</button>
+          </div>
+        </div>
+
+        <div class="g27-glass">
+          <div class="g27-card-label">
+            <span>dump a sketch or memory photo</span>
+            <span class="mute" style="font-size:11px">auto-compressed &amp; synced to your account~</span>
+          </div>
+          <div class="g27-mem-drop">
+            <input type="file" id="g27MemFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;max-width:220px">
+            <select id="g27MemKind" style="padding:6px 10px;font-size:12.5px">
+              <option value="sketch">sketch</option>
+              <option value="memory">memory</option>
+            </select>
+            <input type="date" id="g27MemDate" value="${todayEst}" style="padding:5px 9px;font-size:12px">
+            <input type="text" id="g27MemCap" placeholder="little caption or note (optional)..." style="flex:1;min-width:170px;padding:6px 10px;font-size:12.5px">
+            <button type="button" class="primary sm" data-act="g27-add-mem">+ save to gallery</button>
+          </div>
+          ${pendingG27MemPhoto ? `
+            <div class="row" style="margin-top:9px;gap:8px">
+              <img src="${pendingG27MemPhoto}" alt="preview" style="height:48px;width:64px;object-fit:cover;border-radius:10px;border:1.5px solid var(--accent)">
+              <span class="mute" style="font-size:12px">photo ready — add a caption or tap <strong>+ save to gallery</strong>!</span>
+            </div>` : ''}
+        </div>
+
+        ${shown.length ? `
+          <div class="g27-mem-grid">
+            ${shown.map(m => {
+              const isSk = m.kind === 'sketch';
+              const col = isSk ? '#ee7ca8' : '#6cb4ee';
+              const niceD = m.date ? parseKey(m.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase() : '';
+              return `
+                <div class="g27-mem-card">
+                  <div class="g27-mem-thumb" data-act="g27-view-mem" data-id="${esc(m.id)}">
+                    <img src="${m.photo}" alt="${esc(m.caption || m.kind)}">
+                  </div>
+                  ${m.caption ? `<div class="g27-mem-cap">${esc(m.caption)}</div>` : ''}
+                  <div class="row" style="justify-content:space-between;margin-top:auto">
+                    <span class="g27-cat-pill" style="--cat-c:${col}">${isSk ? 'sketch' : 'memory'}</span>
+                    <div class="row" style="gap:5px">
+                      <span class="mute" style="font-size:10.5px">${esc(niceD)}</span>
+                      <button type="button" class="task-del" data-act="g27-del-mem" data-id="${esc(m.id)}" aria-label="delete">×</button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>` : `
+          <div class="g27-glass" style="text-align:center;padding:34px 16px">
+            <div class="g27-serif" style="font-size:24px;margin-bottom:6px">your 2027 scrapbook</div>
+            <div class="mute" style="font-size:12.5px">drop your sketches &amp; cozy everyday photos above to watch your year fill up~</div>
+          </div>`}
       `;
     }
 
@@ -10714,6 +10877,8 @@ body.in-goals-view #goals2027Shell { display: block; }
 
       const milestonesDone = (g.bigGoals || []).reduce((s, b) => s + (b.milestones || []).filter(m => m.done).length, 0);
       const totalPearls = (g.habits || []).reduce((s, h) => s + Object.values(h.logs || {}).filter(Boolean).length, 0);
+      const gymTotal = getG27GymStats().thisYearCount;
+      const memTotal = (g.memories || []).length;
 
       bodyHtml = `
         <div class="g27-hero-head">
@@ -10738,9 +10903,9 @@ body.in-goals-view #goals2027Shell { display: block; }
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
           <div class="g27-glass"><strong style="font-size:26px">${g27ShowDecember ? headlineTotal : stats.totalDone}</strong><div class="mute" style="font-size:11.5px">little goals</div></div>
-          <div class="g27-glass"><strong style="font-size:26px">${milestonesDone}</strong><div class="mute" style="font-size:11.5px">milestones reached</div></div>
-          <div class="g27-glass"><strong style="font-size:26px">$${Number((g.savings && g.savings.saved) || 0).toLocaleString()}</strong><div class="mute" style="font-size:11.5px">${esc((g.savings && g.savings.title) || 'saved')}</div></div>
-          <div class="g27-glass"><strong style="font-size:26px">${totalPearls}</strong><div class="mute" style="font-size:11.5px">habit pearls strung</div></div>
+          <div class="g27-glass"><strong style="font-size:26px">${gymTotal}</strong><div class="mute" style="font-size:11.5px">gym workouts</div></div>
+          <div class="g27-glass"><strong style="font-size:26px">${memTotal}</strong><div class="mute" style="font-size:11.5px">sketches &amp; memories</div></div>
+          <div class="g27-glass"><strong style="font-size:26px">${totalPearls}</strong><div class="mute" style="font-size:11.5px">habit pearls (${milestonesDone} steps)</div></div>
         </div>
       `;
     }
@@ -12201,40 +12366,103 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       renderGoals2027();
       return;
     }
-    if (act === 'g27-add-savings') {
-      const amt = Number(btn.dataset.amt) || 0;
-      S.goals2027.savings.saved = Math.max(0, (Number(S.goals2027.savings.saved) || 0) + amt);
+    if (act === 'g27-log-gym') {
+      const dk = getEstTodayKey();
+      if (!Array.isArray(S.goals2027.gymLogs)) S.goals2027.gymLogs = [];
+      S.goals2027.gymLogs.push({ id: 'gym-' + Date.now(), date: dk });
+      const gymBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-gym');
+      if (gymBg) gymBg.hoursLogged = (Number(gymBg.hoursLogged) || 0) + 1;
+      const gymHab = (S.goals2027.habits || []).find(h => h.id === 'gh-gym');
+      if (gymHab) { if (!gymHab.logs) gymHab.logs = {}; gymHab.logs[dk] = true; }
+      S.goals2027.littleGoals.unshift({ id: 'lg-gym-' + Date.now(), text: 'gym workout', cat: 'body', date: dk, done: true, bigGoalId: gymBg ? gymBg.id : '' });
       g27Touch();
-      playCozySound('chime');
-      spawnCuteBurst(btn, 7, 'hearts');
+      const st = getG27GymStats();
+      playCozySound(st.thisWeekCount >= st.goal ? 'celebrate' : 'chime');
+      spawnCuteBurst(btn, st.thisWeekCount >= st.goal ? 16 : 8, st.thisWeekCount >= st.goal ? 'confetti' : 'hearts');
+      renderGoals2027();
+      showToast(st.thisWeekCount >= st.goal ? `weekly gym goal hit (${st.thisWeekCount}/${st.goal})!` : `workout logged (${st.thisWeekCount}/${st.goal} this week)~`);
+      return;
+    }
+    if (act === 'g27-undo-gym') {
+      if (Array.isArray(S.goals2027.gymLogs) && S.goals2027.gymLogs.length) {
+        S.goals2027.gymLogs.pop();
+        const gymBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-gym');
+        if (gymBg) gymBg.hoursLogged = Math.max(0, (Number(gymBg.hoursLogged) || 0) - 1);
+        g27Touch();
+        renderGoals2027();
+        showToast('removed last workout');
+      }
+      return;
+    }
+    if (act === 'g27-mem-filter') {
+      g27MemFilter = btn.dataset.val || 'all';
       renderGoals2027();
       return;
     }
-    if (act === 'g27-edit-savings') {
-      const sav = S.goals2027.savings || { title: 'dream trip fund', saved: 0, target: 1200 };
+    if (act === 'g27-add-mem') {
+      if (!pendingG27MemPhoto) return showToast('choose a sketch or photo first~');
+      const kind = document.getElementById('g27MemKind')?.value || 'sketch';
+      const date = document.getElementById('g27MemDate')?.value || getEstTodayKey();
+      const caption = (document.getElementById('g27MemCap')?.value || '').trim();
+      if (!Array.isArray(S.goals2027.memories)) S.goals2027.memories = [];
+      S.goals2027.memories.unshift({ id: 'mem-' + Date.now(), kind, date, caption, photo: pendingG27MemPhoto, createdAt: Date.now() });
+      pendingG27MemPhoto = '';
+      if (kind === 'sketch') {
+        const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
+        if (skBg) skBg.hoursLogged = (Number(skBg.hoursLogged) || 0) + 1;
+        const skHab = (S.goals2027.habits || []).find(h => h.id === 'gh-sketch');
+        if (skHab) { if (!skHab.logs) skHab.logs = {}; skHab.logs[date] = true; }
+      }
+      S.goals2027.littleGoals.unshift({
+        id: 'lg-m-' + Date.now(),
+        text: caption || (kind === 'sketch' ? 'saved a new sketch' : 'saved a 2027 memory'),
+        cat: kind === 'sketch' ? 'art' : 'memories',
+        date,
+        done: true,
+        bigGoalId: kind === 'sketch' ? 'bg-sketch' : ''
+      });
+      g27Touch();
+      playCozySound('chime');
+      spawnCuteBurst(btn, 10, 'hearts');
+      renderGoals2027();
+      showToast(kind === 'sketch' ? 'sketch dumped into gallery~' : 'memory saved~');
+      return;
+    }
+    if (act === 'g27-view-mem') {
+      const m = (S.goals2027.memories || []).find(x => x.id === btn.dataset.id);
+      if (!m) return;
+      const niceD = m.date ? parseKey(m.date).toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }).toLowerCase() : '';
       openModal(`
         <div class="modal-head">
-          <h3>savings goal</h3>
+          <h3>${m.kind === 'sketch' ? 'sketch' : 'memory'} <span class="badge">${esc(niceD)}</span></h3>
           <button class="icon-btn sm" data-act="close-modal">✕</button>
         </div>
-        <div class="field"><label>goal name</label><input type="text" id="g27SavTitle" value="${esc(sav.title || '')}" placeholder="e.g., trip to japan, cozy apartment"></div>
-        <div class="row" style="margin-bottom:12px">
-          <div class="field" style="flex:1;margin:0"><label>saved so far ($)</label><input type="number" id="g27SavNow" min="0" value="${Number(sav.saved) || 0}"></div>
-          <div class="field" style="flex:1;margin:0"><label>target ($)</label><input type="number" id="g27SavTgt" min="1" value="${Number(sav.target) || 1000}"></div>
+        <img src="${m.photo}" alt="${esc(m.caption || m.kind)}" style="width:100%;max-height:60vh;object-fit:contain;border-radius:16px;background:var(--bg);margin-bottom:10px;display:block">
+        <div class="row" style="margin-bottom:10px">
+          <input type="text" id="g27MemEditCap" value="${esc(m.caption || '')}" placeholder="add a caption..." style="flex:1">
+          <select id="g27MemEditKind"><option value="sketch" ${m.kind === 'sketch' ? 'selected' : ''}>sketch</option><option value="memory" ${m.kind !== 'sketch' ? 'selected' : ''}>memory</option></select>
         </div>
-        <div class="row" style="justify-content:flex-end">
-          <button class="ghost" data-act="close-modal">cancel</button>
-          <button class="primary" data-act="g27-save-savings">save</button>
+        <div class="row" style="justify-content:space-between">
+          <button class="danger sm" data-act="g27-del-mem" data-id="${esc(m.id)}">delete</button>
+          <button class="primary sm" data-act="g27-save-mem-edit" data-id="${esc(m.id)}">save changes</button>
         </div>
       `);
       return;
     }
-    if (act === 'g27-save-savings') {
-      S.goals2027.savings = {
-        title: (document.getElementById('g27SavTitle')?.value || '').trim() || 'savings fund',
-        saved: Math.max(0, Number(document.getElementById('g27SavNow')?.value) || 0),
-        target: Math.max(1, Number(document.getElementById('g27SavTgt')?.value) || 100)
-      };
+    if (act === 'g27-save-mem-edit') {
+      const m = (S.goals2027.memories || []).find(x => x.id === btn.dataset.id);
+      if (m) {
+        m.caption = (document.getElementById('g27MemEditCap')?.value || '').trim();
+        m.kind = document.getElementById('g27MemEditKind')?.value || 'memory';
+        g27Touch();
+        closeModal();
+        renderGoals2027();
+        showToast('updated~');
+      }
+      return;
+    }
+    if (act === 'g27-del-mem') {
+      S.goals2027.memories = (S.goals2027.memories || []).filter(x => x.id !== btn.dataset.id);
       g27Touch();
       closeModal();
       renderGoals2027();
@@ -15280,6 +15508,19 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
         onApply: dataUrl => { draftClass.png = dataUrl; renderClassEditor(isEdit); },
         onCancel: () => renderClassEditor(isEdit)
       });
+      return;
+    }
+    if (t.id === 'g27MemFile' && t.files[0]) {
+      try {
+        pendingG27MemPhoto = await compressImageFile(t.files[0], 640);
+        const capVal = document.getElementById('g27MemCap')?.value || '';
+        const kindVal = document.getElementById('g27MemKind')?.value || 'sketch';
+        const dateVal = document.getElementById('g27MemDate')?.value || getEstTodayKey();
+        renderGoals2027();
+        const ci = document.getElementById('g27MemCap'); if (ci) ci.value = capVal;
+        const ki = document.getElementById('g27MemKind'); if (ki) ki.value = kindVal;
+        const di = document.getElementById('g27MemDate'); if (di) di.value = dateVal;
+      } catch (_) { showToast('could not read image'); }
       return;
     }
     if (t.id === 'g27DreamPhotoFile' && t.files[0] && draftG27Dream) {
