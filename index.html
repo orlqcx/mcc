@@ -3060,9 +3060,18 @@ body.in-goals-view #goals2027Shell { display: block; }
 }
 .g27-mem-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .g27-mem-cap {
-  font-size: 12.5px; font-weight: 700; line-height: 1.35; color: var(--ink);
+  font-size: 12.5px; font-weight: 800; line-height: 1.35; color: var(--ink);
   word-break: break-word; text-transform: none !important;
 }
+.g27-mem-note {
+  font-size: 11.5px; line-height: 1.4; color: var(--mute);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  word-break: break-word; text-transform: none !important;
+}
+.g27-mem-swap {
+  cursor: pointer; transition: transform 0.14s ease, filter 0.14s ease;
+}
+.g27-mem-swap:hover { filter: brightness(0.95); transform: scale(1.03); }
 .g27-mem-drop {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
 }
@@ -10657,13 +10666,16 @@ body.in-goals-view #goals2027Shell { display: block; }
               <option value="memory">memory</option>
             </select>
             <input type="date" id="g27MemDate" value="${todayEst}" style="padding:5px 9px;font-size:12px">
-            <input type="text" id="g27MemCap" placeholder="little caption or note (optional)..." style="flex:1;min-width:170px;padding:6px 10px;font-size:12.5px">
+            <input type="text" id="g27MemCap" placeholder="title / caption (optional)..." style="flex:1;min-width:155px;padding:6px 10px;font-size:12.5px">
             <button type="button" class="primary sm" data-act="g27-add-mem">+ save to gallery</button>
+          </div>
+          <div style="margin-top:7px">
+            <input type="text" id="g27MemNote" placeholder="short note or description (optional — where it was, pens used, how it felt...)" style="width:100%;padding:6px 10px;font-size:12px">
           </div>
           ${pendingG27MemPhoto ? `
             <div class="row" style="margin-top:9px;gap:8px">
               <img src="${pendingG27MemPhoto}" alt="preview" style="height:48px;width:64px;object-fit:cover;border-radius:10px;border:1.5px solid var(--accent)">
-              <span class="mute" style="font-size:12px">photo ready — add a caption or tap <strong>+ save to gallery</strong>!</span>
+              <span class="mute" style="font-size:12px">photo ready — add a caption/note or tap <strong>+ save to gallery</strong>!</span>
             </div>` : ''}
         </div>
 
@@ -10679,10 +10691,12 @@ body.in-goals-view #goals2027Shell { display: block; }
                     <img src="${m.photo}" alt="${esc(m.caption || m.kind)}">
                   </div>
                   ${m.caption ? `<div class="g27-mem-cap">${esc(m.caption)}</div>` : ''}
+                  ${m.note ? `<div class="g27-mem-note">${esc(m.note)}</div>` : ''}
                   <div class="row" style="justify-content:space-between;margin-top:auto">
-                    <span class="g27-cat-pill" style="--cat-c:${col}">${isSk ? 'sketch' : 'memory'}</span>
+                    <button type="button" class="g27-cat-pill g27-mem-swap" style="--cat-c:${col}" data-act="g27-flip-mem-kind" data-id="${esc(m.id)}" title="tap to switch between sketch and memory">${isSk ? 'sketch' : 'memory'} ⇄</button>
                     <div class="row" style="gap:5px">
                       <span class="mute" style="font-size:10.5px">${esc(niceD)}</span>
+                      <button type="button" class="task-del" style="font-size:10.5px;font-weight:800" data-act="g27-view-mem" data-id="${esc(m.id)}" title="edit caption, note, or type">edit</button>
                       <button type="button" class="task-del" data-act="g27-del-mem" data-id="${esc(m.id)}" aria-label="delete">×</button>
                     </div>
                   </div>
@@ -12404,8 +12418,9 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       const kind = document.getElementById('g27MemKind')?.value || 'sketch';
       const date = document.getElementById('g27MemDate')?.value || getEstTodayKey();
       const caption = (document.getElementById('g27MemCap')?.value || '').trim();
+      const note = (document.getElementById('g27MemNote')?.value || '').trim();
       if (!Array.isArray(S.goals2027.memories)) S.goals2027.memories = [];
-      S.goals2027.memories.unshift({ id: 'mem-' + Date.now(), kind, date, caption, photo: pendingG27MemPhoto, createdAt: Date.now() });
+      S.goals2027.memories.unshift({ id: 'mem-' + Date.now(), kind, date, caption, note, photo: pendingG27MemPhoto, createdAt: Date.now() });
       pendingG27MemPhoto = '';
       if (kind === 'sketch') {
         const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
@@ -12428,6 +12443,20 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       showToast(kind === 'sketch' ? 'sketch dumped into gallery~' : 'memory saved~');
       return;
     }
+    if (act === 'g27-flip-mem-kind') {
+      const m = (S.goals2027.memories || []).find(x => x.id === btn.dataset.id);
+      if (m) {
+        const wasSketch = m.kind === 'sketch';
+        m.kind = wasSketch ? 'memory' : 'sketch';
+        const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
+        if (skBg) skBg.hoursLogged = Math.max(0, (Number(skBg.hoursLogged) || 0) + (wasSketch ? -1 : 1));
+        g27Touch();
+        playCozySound('pop');
+        renderGoals2027();
+        showToast(`switched to ${m.kind}~`);
+      }
+      return;
+    }
     if (act === 'g27-view-mem') {
       const m = (S.goals2027.memories || []).find(x => x.id === btn.dataset.id);
       if (!m) return;
@@ -12437,10 +12466,15 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
           <h3>${m.kind === 'sketch' ? 'sketch' : 'memory'} <span class="badge">${esc(niceD)}</span></h3>
           <button class="icon-btn sm" data-act="close-modal">✕</button>
         </div>
-        <img src="${m.photo}" alt="${esc(m.caption || m.kind)}" style="width:100%;max-height:60vh;object-fit:contain;border-radius:16px;background:var(--bg);margin-bottom:10px;display:block">
-        <div class="row" style="margin-bottom:10px">
-          <input type="text" id="g27MemEditCap" value="${esc(m.caption || '')}" placeholder="add a caption..." style="flex:1">
+        <img src="${m.photo}" alt="${esc(m.caption || m.kind)}" style="width:100%;max-height:54vh;object-fit:contain;border-radius:16px;background:var(--bg);margin-bottom:10px;display:block">
+        <div class="row" style="margin-bottom:8px">
+          <input type="text" id="g27MemEditCap" value="${esc(m.caption || '')}" placeholder="title / caption (optional)..." style="flex:1">
           <select id="g27MemEditKind"><option value="sketch" ${m.kind === 'sketch' ? 'selected' : ''}>sketch</option><option value="memory" ${m.kind !== 'sketch' ? 'selected' : ''}>memory</option></select>
+          <input type="date" id="g27MemEditDate" value="${esc(m.date || getEstTodayKey())}" style="padding:5px 8px;font-size:12px">
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label>short note / description (optional)</label>
+          <textarea id="g27MemEditNote" rows="2" placeholder="add a little story, location, or note about this...">${esc(m.note || '')}</textarea>
         </div>
         <div class="row" style="justify-content:space-between">
           <button class="danger sm" data-act="g27-del-mem" data-id="${esc(m.id)}">delete</button>
@@ -12452,8 +12486,16 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
     if (act === 'g27-save-mem-edit') {
       const m = (S.goals2027.memories || []).find(x => x.id === btn.dataset.id);
       if (m) {
+        const wasSketch = m.kind === 'sketch';
+        const nextKind = document.getElementById('g27MemEditKind')?.value || 'memory';
         m.caption = (document.getElementById('g27MemEditCap')?.value || '').trim();
-        m.kind = document.getElementById('g27MemEditKind')?.value || 'memory';
+        m.note = (document.getElementById('g27MemEditNote')?.value || '').trim();
+        m.date = document.getElementById('g27MemEditDate')?.value || m.date;
+        m.kind = nextKind;
+        if (wasSketch !== (nextKind === 'sketch')) {
+          const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
+          if (skBg) skBg.hoursLogged = Math.max(0, (Number(skBg.hoursLogged) || 0) + (wasSketch ? -1 : 1));
+        }
         g27Touch();
         closeModal();
         renderGoals2027();
@@ -15514,10 +15556,12 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       try {
         pendingG27MemPhoto = await compressImageFile(t.files[0], 640);
         const capVal = document.getElementById('g27MemCap')?.value || '';
+        const noteVal = document.getElementById('g27MemNote')?.value || '';
         const kindVal = document.getElementById('g27MemKind')?.value || 'sketch';
         const dateVal = document.getElementById('g27MemDate')?.value || getEstTodayKey();
         renderGoals2027();
         const ci = document.getElementById('g27MemCap'); if (ci) ci.value = capVal;
+        const ni = document.getElementById('g27MemNote'); if (ni) ni.value = noteVal;
         const ki = document.getElementById('g27MemKind'); if (ki) ki.value = kindVal;
         const di = document.getElementById('g27MemDate'); if (di) di.value = dateVal;
       } catch (_) { showToast('could not read image'); }
