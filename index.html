@@ -3004,18 +3004,29 @@ body.in-goals-view #goals2027Shell { display: block; }
 }
 .g27-dream-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
-/* Flexible 3x/Week Gym Dots & Sketches/Memories Scrapbook Dump */
-.g27-gym-dots { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; }
-.g27-gym-dot {
-  width: 26px; height: 26px; border-radius: 50%; border: 2px dashed var(--line);
-  background: var(--bg); display: grid; place-items: center; font-size: 12px; font-weight: 900; color: transparent;
-  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), background 0.2s ease, border-color 0.2s ease;
+/* Flexible Weekly Mix Strip (Gym + Sketching + Memories + Sunday Reset) */
+.g27-mix-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
 }
-.g27-gym-dot.on {
-  border-style: solid; border-color: transparent;
-  background: var(--accent); color: #fff;
-  box-shadow: 0 4px 10px -3px var(--shadow);
+@media (max-width: 900px) { .g27-mix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .g27-mix-grid { grid-template-columns: 1fr; } }
+.g27-mix-tile {
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px;
+  padding: 11px 12px; display: flex; flex-direction: column; gap: 7px;
+  transition: border-color 0.15s ease;
 }
+.g27-mix-tile:hover { border-color: var(--mix-c, var(--accent)); }
+.g27-mix-tile.met {
+  background: color-mix(in srgb, var(--mix-c, var(--accent)) 12%, var(--card));
+  border-color: var(--mix-c, var(--accent));
+}
+.g27-mix-segs { display: flex; gap: 4px; }
+.g27-mix-seg {
+  flex: 1; height: 7px; border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 85%, transparent);
+  transition: background 0.18s ease;
+}
+.g27-mix-seg.on { background: var(--mix-c, var(--accent)); }
 .g27-mem-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 13px;
 }
@@ -3959,15 +3970,16 @@ body.in-goals-view #goals2027Shell { display: block; }
     const makeFreshGoalsV2 = () => ({
       introSeen: false,
       presetV2Applied: true,
+      weeklyMixV1: true,
       year: 2027,
       gymWeeklyGoal: 3,
+      weeklyTargets: { gym: 3, sketch: 3, memory: 2, reset: 1 },
+      weeklyLogs: { sketch: [], memory: [], reset: [] },
       gymLogs: [],
       memories: [],
       littleGoals: [
         { id: 'lg-sleep', text: 'get 8+ hours of sleep tonight', cat: 'body', date: todayEstKey, done: false, bigGoalId: 'bg-sleep' },
-        { id: 'lg-water', text: 'drink plenty of water today', cat: 'body', date: todayEstKey, done: false, bigGoalId: 'bg-sleep' },
-        { id: 'lg-sketch', text: '15 min quick sketch', cat: 'art', date: todayEstKey, done: false, bigGoalId: 'bg-sketch' },
-        { id: 'lg-mem', text: 'capture 1 little memory photo', cat: 'memories', date: todayEstKey, done: false, bigGoalId: '' }
+        { id: 'lg-water', text: 'drink plenty of water today', cat: 'body', date: todayEstKey, done: false, bigGoalId: 'bg-sleep' }
       ],
       bigGoals: [
         {
@@ -4028,6 +4040,18 @@ body.in-goals-view #goals2027Shell { display: block; }
       g.introSeen = !!g.introSeen;
       g.year = Number(g.year) || 2027;
       if (typeof g.gymWeeklyGoal !== 'number' || g.gymWeeklyGoal < 1) g.gymWeeklyGoal = 3;
+      if (!g.weeklyTargets || typeof g.weeklyTargets !== 'object') {
+        g.weeklyTargets = { gym: g.gymWeeklyGoal || 3, sketch: 3, memory: 2, reset: 1 };
+      } else {
+        if (!g.weeklyTargets.gym) g.weeklyTargets.gym = g.gymWeeklyGoal || 3;
+        if (!g.weeklyTargets.sketch) g.weeklyTargets.sketch = 3;
+        if (!g.weeklyTargets.memory) g.weeklyTargets.memory = 2;
+        if (!g.weeklyTargets.reset) g.weeklyTargets.reset = 1;
+      }
+      if (!g.weeklyLogs || typeof g.weeklyLogs !== 'object') g.weeklyLogs = { sketch: [], memory: [], reset: [] };
+      if (!Array.isArray(g.weeklyLogs.sketch)) g.weeklyLogs.sketch = [];
+      if (!Array.isArray(g.weeklyLogs.memory)) g.weeklyLogs.memory = [];
+      if (!Array.isArray(g.weeklyLogs.reset)) g.weeklyLogs.reset = [];
       if (!Array.isArray(g.gymLogs)) g.gymLogs = [];
       if (!Array.isArray(g.memories)) g.memories = [];
       if (!Array.isArray(g.littleGoals)) g.littleGoals = [];
@@ -4055,21 +4079,18 @@ body.in-goals-view #goals2027Shell { display: block; }
       const legacyCat = { money: 'study', love: 'memories', work: 'study', home: 'reset' };
       g.littleGoals.forEach(it => { if (legacyCat[it.cat]) it.cat = legacyCat[it.cat]; });
       g.bigGoals.forEach(bg => { if (legacyCat[bg.cat]) bg.cat = legacyCat[bg.cat]; });
-      // Auto-heal any already-flipped memory that still left an old "saved a new sketch" little goal
-      g.littleGoals.forEach(lg => {
-        if (lg.text === 'saved a new sketch' && lg.cat === 'art' && lg.date) {
-          const hasSkOnDay = g.memories.some(m => m.date === lg.date && m.kind === 'sketch');
-          const hasMemOnDay = g.memories.some(m => m.date === lg.date && m.kind !== 'sketch');
-          if (!hasSkOnDay && hasMemOnDay) {
-            const matchedMem = g.memories.find(m => m.date === lg.date && m.kind !== 'sketch');
-            lg.text = (matchedMem && matchedMem.caption) || 'saved a 2027 memory';
-            lg.cat = 'memories';
-            lg.bigGoalId = '';
-            const skHab = g.habits.find(h => h.id === 'gh-sketch');
-            if (skHab && skHab.logs && skHab.logs[lg.date]) skHab.logs[lg.date] = false;
-          }
-        }
-      });
+      // One-time cleanup: move auto-logged sketch/memory/gym items out of daily littleGoals into the weekly mix
+      if (!g.weeklyMixV1) {
+        const autoDropIds = new Set(['lg-sketch', 'lg-mem']);
+        g.littleGoals = g.littleGoals.filter(lg => {
+          if (autoDropIds.has(lg.id)) return false;
+          if (lg.memId) return false;
+          if (String(lg.id || '').startsWith('lg-m-') || String(lg.id || '').startsWith('lg-gym-')) return false;
+          if (lg.text === 'saved a new sketch' || lg.text === 'saved a 2027 memory') return false;
+          return true;
+        });
+        g.weeklyMixV1 = true;
+      }
     }
     return s;
   }
@@ -9881,6 +9902,40 @@ body.in-goals-view #goals2027Shell { display: block; }
     return { goal, thisWeekCount: thisWeek.length, thisWeek, thisYearCount, total: logs.length };
   }
 
+  function getG27WeeklyMix() {
+    const g = S.goals2027;
+    const tgt = g.weeklyTargets || { gym: 3, sketch: 3, memory: 2, reset: 1 };
+    const wLogs = g.weeklyLogs || { sketch: [], memory: [], reset: [] };
+    const todayEst = getEstTodayKey();
+    const wkStartD = parseKey(getWeekStart(todayEst));
+    const wkEndD = new Date(wkStartD.getFullYear(), wkStartD.getMonth(), wkStartD.getDate() + 6);
+    const yrPrefix = String(g.year || 2027) + '-';
+    const inWeek = dk => {
+      if (!dk) return false;
+      const d = parseKey(dk);
+      return d >= wkStartD && d <= wkEndD;
+    };
+    const inYear = dk => String(dk || '').startsWith(yrPrefix);
+
+    const gymDates = (g.gymLogs || []).map(l => l.date);
+    const sketchDates = [
+      ...(g.memories || []).filter(m => m.kind === 'sketch').map(m => m.date),
+      ...(wLogs.sketch || []).map(l => l.date)
+    ];
+    const memDates = [
+      ...(g.memories || []).filter(m => m.kind !== 'sketch').map(m => m.date),
+      ...(wLogs.memory || []).map(l => l.date)
+    ];
+    const resetDates = (wLogs.reset || []).map(l => l.date);
+
+    return [
+      { id: 'gym', label: 'gym workouts', color: '#6cb4ee', cat: 'body', goal: Math.max(1, Number(tgt.gym) || 3), wk: gymDates.filter(inWeek).length, yr: gymDates.filter(inYear).length, canUndo: (g.gymLogs || []).length > 0, dumpTab: false },
+      { id: 'sketch', label: 'sketching', color: '#ee7ca8', cat: 'art', goal: Math.max(1, Number(tgt.sketch) || 3), wk: sketchDates.filter(inWeek).length, yr: sketchDates.filter(inYear).length, canUndo: (wLogs.sketch || []).length > 0, dumpTab: true },
+      { id: 'memory', label: 'memories', color: '#f29ab4', cat: 'memories', goal: Math.max(1, Number(tgt.memory) || 2), wk: memDates.filter(inWeek).length, yr: memDates.filter(inYear).length, canUndo: (wLogs.memory || []).length > 0, dumpTab: true },
+      { id: 'reset', label: 'sunday reset', color: '#72c4a8', cat: 'reset', goal: Math.max(1, Number(tgt.reset) || 1), wk: resetDates.filter(inWeek).length, yr: resetDates.filter(inYear).length, canUndo: (wLogs.reset || []).length > 0, dumpTab: false }
+    ];
+  }
+
   function syncG27MemorySideEffects(m, wasSketch) {
     if (!m) return;
     const isSketch = m.kind === 'sketch';
@@ -9888,29 +9943,13 @@ body.in-goals-view #goals2027Shell { display: block; }
       const skBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
       if (skBg) skBg.hoursLogged = Math.max(0, (Number(skBg.hoursLogged) || 0) + (isSketch ? 1 : -1));
     }
-    // Sync the sketching habit for that date
     const skHab = (S.goals2027.habits || []).find(h => h.id === 'gh-sketch');
     if (skHab && m.date) {
       if (!skHab.logs) skHab.logs = {};
-      const anySketchThatDay = (S.goals2027.memories || []).some(x => x.date === m.date && x.kind === 'sketch');
+      const anySketchThatDay = (S.goals2027.memories || []).some(x => x.date === m.date && x.kind === 'sketch')
+        || ((S.goals2027.weeklyLogs && S.goals2027.weeklyLogs.sketch) || []).some(x => x.date === m.date);
       if (isSketch) skHab.logs[m.date] = true;
       else if (wasSketch && !anySketchThatDay) skHab.logs[m.date] = false;
-    }
-    // Sync the auto-logged little goal linked to this memory/sketch
-    const lg = (S.goals2027.littleGoals || []).find(x =>
-      x.memId === m.id ||
-      (!x.memId && x.date === m.date && (x.text === 'saved a new sketch' || x.text === 'saved a 2027 memory' || (m.caption && x.text === m.caption)))
-    );
-    if (lg) {
-      lg.memId = m.id;
-      lg.cat = isSketch ? 'art' : 'memories';
-      lg.bigGoalId = isSketch ? 'bg-sketch' : '';
-      lg.date = m.date || lg.date;
-      if (m.caption) {
-        lg.text = m.caption;
-      } else if (lg.text === 'saved a new sketch' || lg.text === 'saved a 2027 memory') {
-        lg.text = isSketch ? 'saved a new sketch' : 'saved a 2027 memory';
-      }
     }
   }
 
@@ -10085,7 +10124,16 @@ body.in-goals-view #goals2027Shell { display: block; }
   function getG27Stats() {
     const g = S.goals2027;
     const yearStr = String(g.year || 2027);
-    const doneGoals = (g.littleGoals || []).filter(it => it.done && String(it.date || '').startsWith(yearStr));
+    const wLogs = g.weeklyLogs || { sketch: [], memory: [], reset: [] };
+    // Combine manual daily little goals + weekly mix activities (gym, sketches, memories, sunday resets)
+    const doneGoals = [
+      ...(g.littleGoals || []).filter(it => it.done && String(it.date || '').startsWith(yearStr)),
+      ...(g.gymLogs || []).filter(l => String(l.date || '').startsWith(yearStr)).map(l => ({ date: l.date, cat: 'body', done: true })),
+      ...(g.memories || []).filter(m => String(m.date || '').startsWith(yearStr)).map(m => ({ date: m.date, cat: m.kind === 'sketch' ? 'art' : 'memories', done: true })),
+      ...(wLogs.sketch || []).filter(l => String(l.date || '').startsWith(yearStr)).map(l => ({ date: l.date, cat: 'art', done: true })),
+      ...(wLogs.memory || []).filter(l => String(l.date || '').startsWith(yearStr)).map(l => ({ date: l.date, cat: 'memories', done: true })),
+      ...(wLogs.reset || []).filter(l => String(l.date || '').startsWith(yearStr)).map(l => ({ date: l.date, cat: 'reset', done: true }))
+    ];
     const totalDone = doneGoals.length;
     const pct = Math.min(100, Math.round((totalDone / 365) * 100));
     const byCat = Object.fromEntries(G27_CATS.map(c => [c.id, 0]));
@@ -10153,7 +10201,8 @@ body.in-goals-view #goals2027Shell { display: block; }
     // ===== TAB 1: HOME =====
     if (g27Tab === 'home') {
       const todayList = (g.littleGoals || []).filter(it => it.date === todayEst);
-      const gymSt = getG27GymStats();
+      const weeklyMix = getG27WeeklyMix();
+      const mixMetCnt = weeklyMix.filter(m => m.wk >= m.goal).length;
 
       // Last 8 weeks stacked bars
       const weekBuckets = [];
@@ -10208,39 +10257,53 @@ body.in-goals-view #goals2027Shell { display: block; }
             </div>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:14px">
-            <div class="g27-glass" style="flex:1">
-              <div class="g27-card-label"><span>good days in a row</span><span class="mute" style="font-size:11px">streak</span></div>
+          <div class="g27-glass" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div class="g27-card-label"><span>good days in a row</span><span class="mute" style="font-size:11px">streak</span></div>
+            <div>
               <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:8px">
-                <span style="font-size:32px;font-weight:900;letter-spacing:-0.03em">${stats.streak}</span>
-                <span class="mute" style="font-size:13px;font-weight:800">${stats.streak === 1 ? 'day' : 'days'}</span>
+                <span style="font-size:40px;font-weight:900;letter-spacing:-0.03em;line-height:1">${stats.streak}</span>
+                <span class="mute" style="font-size:14px;font-weight:800">${stats.streak === 1 ? 'day' : 'days'}</span>
               </div>
-              <svg width="100%" height="36" viewBox="0 0 180 36" preserveAspectRatio="none">
-                <path d="M2,30 Q34,26 62,22 T122,14 T178,6" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
-                <circle cx="178" cy="6" r="3.8" fill="var(--accent)"/>
-              </svg>
+              <div class="mute" style="font-size:11.5px;margin-bottom:10px">any check-in, workout, sketch, or memory keeps your streak alive~</div>
             </div>
+            <svg width="100%" height="44" viewBox="0 0 180 44" preserveAspectRatio="none">
+              <path d="M2,36 Q36,30 66,24 T124,15 T178,7" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="178" cy="7" r="4" fill="var(--accent)"/>
+            </svg>
+          </div>
+        </div>
 
-            <div class="g27-glass" style="flex:1">
-              <div class="g27-card-label">
-                <span>gym this week</span>
-                <span class="badge">${gymSt.thisYearCount} in ${g.year}</span>
-              </div>
-              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
-                <strong style="font-size:24px;letter-spacing:-0.02em">${gymSt.thisWeekCount} / ${gymSt.goal}</strong>
-                <span class="mute" style="font-size:11.5px">any days u want~</span>
-              </div>
-              <div class="g27-gym-dots">
-                ${Array.from({ length: Math.max(gymSt.goal, gymSt.thisWeekCount) }, (_, idx) => {
-                  const on = idx < gymSt.thisWeekCount;
-                  return `<span class="g27-gym-dot ${on ? 'on' : ''}">${on ? '✓' : ''}</span>`;
-                }).join('')}
-              </div>
-              <div class="row" style="gap:6px">
-                <button class="primary sm" style="font-size:11.5px;padding:4px 11px" data-act="g27-log-gym">+ log workout</button>
-                ${gymSt.thisWeekCount > 0 ? '<button class="ghost sm" style="font-size:11px;padding:4px 9px" data-act="g27-undo-gym">undo</button>' : ''}
-              </div>
+        <div class="g27-glass">
+          <div class="g27-card-label">
+            <span>this week's mix <span class="badge" style="margin-left:4px">${mixMetCnt}/${weeklyMix.length} hit</span></span>
+            <div class="row" style="gap:6px">
+              <span class="mute" style="font-size:11px">flexible days · adds up all year</span>
+              <button type="button" class="ghost sm" style="padding:2px 8px;font-size:11px" data-act="g27-edit-mix">edit goals</button>
             </div>
+          </div>
+          <div class="g27-mix-grid">
+            ${weeklyMix.map(mx => {
+              const isMet = mx.wk >= mx.goal;
+              const segCount = Math.max(mx.goal, mx.wk);
+              return `
+                <div class="g27-mix-tile ${isMet ? 'met' : ''}" style="--mix-c:${mx.color}">
+                  <div class="row" style="justify-content:space-between;gap:4px">
+                    <strong style="font-size:12.5px">${mx.label}</strong>
+                    <span class="mute" style="font-size:11px;font-weight:800">${mx.wk}/${mx.goal}</span>
+                  </div>
+                  <div class="g27-mix-segs">
+                    ${Array.from({ length: segCount }, (_, i) => `<span class="g27-mix-seg ${i < mx.wk ? 'on' : ''}"></span>`).join('')}
+                  </div>
+                  <div class="row" style="justify-content:space-between;margin-top:2px;gap:4px">
+                    <span class="mute" style="font-size:10.5px">${mx.yr} in ${g.year}</span>
+                    <div class="row" style="gap:4px">
+                      ${mx.dumpTab ? `<button type="button" class="ghost sm" style="padding:2px 7px;font-size:10.5px" data-act="g27-nav" data-tab="memories">dump</button>` : ''}
+                      ${mx.canUndo ? `<button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" data-act="g27-mix-undo" data-kind="${mx.id}" title="undo last">−</button>` : ''}
+                      <button type="button" class="primary sm" style="padding:2px 8px;font-size:10.5px;background:${mx.color};border-color:${mx.color}" data-act="g27-mix-add" data-kind="${mx.id}">+1</button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
           </div>
         </div>
 
@@ -10298,7 +10361,7 @@ body.in-goals-view #goals2027Shell { display: block; }
     else if (g27Tab === 'year') {
       const yr = g.year || 2027;
       const byDay = {};
-      (g.littleGoals || []).forEach(it => {
+      stats.doneGoals.forEach(it => {
         if (!it.done || !String(it.date || '').startsWith(String(yr))) return;
         if (g27YearCatFilter && it.cat !== g27YearCatFilter) return;
         if (!byDay[it.date]) byDay[it.date] = [];
@@ -12398,32 +12461,91 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
       renderGoals2027();
       return;
     }
-    if (act === 'g27-log-gym') {
+    if (act === 'g27-mix-add') {
+      const kind = btn.dataset.kind;
       const dk = getEstTodayKey();
-      if (!Array.isArray(S.goals2027.gymLogs)) S.goals2027.gymLogs = [];
-      S.goals2027.gymLogs.push({ id: 'gym-' + Date.now(), date: dk });
-      const gymBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-gym');
-      if (gymBg) gymBg.hoursLogged = (Number(gymBg.hoursLogged) || 0) + 1;
-      const gymHab = (S.goals2027.habits || []).find(h => h.id === 'gh-gym');
-      if (gymHab) { if (!gymHab.logs) gymHab.logs = {}; gymHab.logs[dk] = true; }
-      S.goals2027.littleGoals.unshift({ id: 'lg-gym-' + Date.now(), text: 'gym workout', cat: 'body', date: dk, done: true, bigGoalId: gymBg ? gymBg.id : '' });
+      if (!S.goals2027.weeklyLogs) S.goals2027.weeklyLogs = { sketch: [], memory: [], reset: [] };
+      if (kind === 'gym') {
+        if (!Array.isArray(S.goals2027.gymLogs)) S.goals2027.gymLogs = [];
+        S.goals2027.gymLogs.push({ id: 'gym-' + Date.now(), date: dk });
+        const bg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-gym');
+        if (bg) bg.hoursLogged = (Number(bg.hoursLogged) || 0) + 1;
+        const hab = (S.goals2027.habits || []).find(h => h.id === 'gh-gym');
+        if (hab) { if (!hab.logs) hab.logs = {}; hab.logs[dk] = true; }
+      } else if (kind === 'sketch' || kind === 'memory' || kind === 'reset') {
+        if (!Array.isArray(S.goals2027.weeklyLogs[kind])) S.goals2027.weeklyLogs[kind] = [];
+        S.goals2027.weeklyLogs[kind].push({ id: 'wl-' + Date.now(), date: dk });
+        if (kind === 'sketch') {
+          const bg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
+          if (bg) bg.hoursLogged = (Number(bg.hoursLogged) || 0) + 1;
+          const hab = (S.goals2027.habits || []).find(h => h.id === 'gh-sketch');
+          if (hab) { if (!hab.logs) hab.logs = {}; hab.logs[dk] = true; }
+        } else if (kind === 'reset') {
+          const bg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-reset');
+          if (bg) bg.hoursLogged = (Number(bg.hoursLogged) || 0) + 1;
+          const hab = (S.goals2027.habits || []).find(h => h.id === 'gh-reset');
+          if (hab) { if (!hab.logs) hab.logs = {}; hab.logs[dk] = true; }
+        }
+      }
       g27Touch();
-      const st = getG27GymStats();
-      playCozySound(st.thisWeekCount >= st.goal ? 'celebrate' : 'chime');
-      spawnCuteBurst(btn, st.thisWeekCount >= st.goal ? 16 : 8, st.thisWeekCount >= st.goal ? 'confetti' : 'hearts');
+      const mx = getG27WeeklyMix().find(x => x.id === kind);
+      const hit = mx && mx.wk >= mx.goal;
+      playCozySound(hit ? 'celebrate' : 'chime');
+      spawnCuteBurst(btn, hit ? 14 : 7, hit ? 'confetti' : 'hearts');
       renderGoals2027();
-      showToast(st.thisWeekCount >= st.goal ? `weekly gym goal hit (${st.thisWeekCount}/${st.goal})!` : `workout logged (${st.thisWeekCount}/${st.goal} this week)~`);
+      if (mx) showToast(hit ? `${mx.label} weekly goal hit (${mx.wk}/${mx.goal})!` : `${mx.label} +1 (${mx.wk}/${mx.goal} this week)~`);
       return;
     }
-    if (act === 'g27-undo-gym') {
-      if (Array.isArray(S.goals2027.gymLogs) && S.goals2027.gymLogs.length) {
+    if (act === 'g27-mix-undo') {
+      const kind = btn.dataset.kind;
+      if (kind === 'gym' && Array.isArray(S.goals2027.gymLogs) && S.goals2027.gymLogs.length) {
         S.goals2027.gymLogs.pop();
-        const gymBg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-gym');
-        if (gymBg) gymBg.hoursLogged = Math.max(0, (Number(gymBg.hoursLogged) || 0) - 1);
-        g27Touch();
-        renderGoals2027();
-        showToast('removed last workout');
+        const bg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-gym');
+        if (bg) bg.hoursLogged = Math.max(0, (Number(bg.hoursLogged) || 0) - 1);
+      } else if (S.goals2027.weeklyLogs && Array.isArray(S.goals2027.weeklyLogs[kind]) && S.goals2027.weeklyLogs[kind].length) {
+        S.goals2027.weeklyLogs[kind].pop();
+        if (kind === 'sketch') {
+          const bg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-sketch');
+          if (bg) bg.hoursLogged = Math.max(0, (Number(bg.hoursLogged) || 0) - 1);
+        } else if (kind === 'reset') {
+          const bg = (S.goals2027.bigGoals || []).find(b => b.id === 'bg-reset');
+          if (bg) bg.hoursLogged = Math.max(0, (Number(bg.hoursLogged) || 0) - 1);
+        }
       }
+      g27Touch();
+      renderGoals2027();
+      return;
+    }
+    if (act === 'g27-edit-mix') {
+      const t = S.goals2027.weeklyTargets || { gym: 3, sketch: 3, memory: 2, reset: 1 };
+      openModal(`
+        <div class="modal-head"><h3>weekly mix targets</h3><button class="icon-btn sm" data-act="close-modal">✕</button></div>
+        <div class="mute" style="font-size:12px;margin-bottom:10px">choose how many times per week you want to aim for each (any days of the week!).</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+          <div class="field" style="margin:0"><label>gym workouts / wk</label><input type="number" id="g27MixGym" min="1" max="14" value="${t.gym || 3}"></div>
+          <div class="field" style="margin:0"><label>sketching / wk</label><input type="number" id="g27MixSketch" min="1" max="14" value="${t.sketch || 3}"></div>
+          <div class="field" style="margin:0"><label>memories / wk</label><input type="number" id="g27MixMem" min="1" max="14" value="${t.memory || 2}"></div>
+          <div class="field" style="margin:0"><label>sunday reset / wk</label><input type="number" id="g27MixReset" min="1" max="7" value="${t.reset || 1}"></div>
+        </div>
+        <div class="row" style="justify-content:flex-end">
+          <button class="ghost" data-act="close-modal">cancel</button>
+          <button class="primary" data-act="g27-save-mix">save targets</button>
+        </div>
+      `);
+      return;
+    }
+    if (act === 'g27-save-mix') {
+      S.goals2027.weeklyTargets = {
+        gym: Math.max(1, Number(document.getElementById('g27MixGym')?.value) || 3),
+        sketch: Math.max(1, Number(document.getElementById('g27MixSketch')?.value) || 3),
+        memory: Math.max(1, Number(document.getElementById('g27MixMem')?.value) || 2),
+        reset: Math.max(1, Number(document.getElementById('g27MixReset')?.value) || 1)
+      };
+      S.goals2027.gymWeeklyGoal = S.goals2027.weeklyTargets.gym;
+      g27Touch();
+      closeModal();
+      renderGoals2027();
+      showToast('weekly targets saved~');
       return;
     }
     if (act === 'g27-mem-filter') {
@@ -12447,15 +12569,6 @@ create policy "owner_only" on daily_nest_sync for all to authenticated using (au
         const skHab = (S.goals2027.habits || []).find(h => h.id === 'gh-sketch');
         if (skHab) { if (!skHab.logs) skHab.logs = {}; skHab.logs[date] = true; }
       }
-      S.goals2027.littleGoals.unshift({
-        id: 'lg-m-' + Date.now(),
-        memId,
-        text: caption || (kind === 'sketch' ? 'saved a new sketch' : 'saved a 2027 memory'),
-        cat: kind === 'sketch' ? 'art' : 'memories',
-        date,
-        done: true,
-        bigGoalId: kind === 'sketch' ? 'bg-sketch' : ''
-      });
       g27Touch();
       playCozySound('chime');
       spawnCuteBurst(btn, 10, 'hearts');
